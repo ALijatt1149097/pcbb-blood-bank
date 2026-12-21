@@ -1,5 +1,5 @@
 # Stage 1: build the React app into plain HTML, CSS and JavaScript files.
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
