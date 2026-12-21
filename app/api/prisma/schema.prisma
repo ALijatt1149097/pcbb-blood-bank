@@ -1,0 +1,76 @@
+// The database design. Each "model" becomes one table in PostgreSQL.
+// After changing this file run: npm run db:push
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  BANK_STAFF
+  HOSPITAL_STAFF
+  LAB_TECH
+  DONOR
+  AUDITOR
+}
+
+model Hospital {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  city      String
+  users     User[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  fullName     String
+  role         Role
+  hospital     Hospital?  @relation(fields: [hospitalId], references: [id])
+  hospitalId   String?
+  donors       Donor[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now())
+}
+
+model Donor {
+  id             String    @id @default(cuid())
+  cnic           String    @unique
+  fullName       String
+  fatherName     String
+  dateOfBirth    DateTime  @db.Date
+  gender         String
+  bloodGroup     String
+  phone          String
+  city           String
+  address        String
+  nadraVerified  Boolean   @default(false)
+  lastDonationAt DateTime?
+  createdBy      User?     @relation(fields: [createdById], references: [id])
+  createdById    String?
+  createdAt      DateTime  @default(now())
+
+  @@index([bloodGroup])
+  @@index([fullName])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

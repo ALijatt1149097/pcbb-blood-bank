@@ -1,0 +1,57 @@
+// The frame around every signed-in screen: top bar, menu, footer.
+import { NavLink, Outlet } from 'react-router-dom';
+import { ROLE_LABELS } from '../api';
+import { canReadDonors, useAuth } from '../auth';
+import { Button } from './ui';
+
+export function Layout() {
+  const { user, signOut } = useAuth();
+  if (!user) return null;
+
+  const link = ({ isActive }: { isActive: boolean }) =>
+    `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-100'}`;
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:p-2">
+        Skip to content
+      </a>
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <div className="flex items-center gap-2 text-lg font-bold text-brand-700">
+            <img src="/drop.svg" alt="" className="h-6 w-6" />
+            PCBB
+          </div>
+          <nav aria-label="Main" className="flex gap-1">
+            <NavLink to="/" end className={link}>
+              Dashboard
+            </NavLink>
+            {canReadDonors(user.role) && (
+              <NavLink to="/donors" className={link}>
+                Donors
+              </NavLink>
+            )}
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="text-right text-sm leading-tight">
+              <div className="font-semibold">{user.fullName}</div>
+              <div className="text-slate-600">
+                {ROLE_LABELS[user.role]}
+                {user.hospital ? `, ${user.hospital}` : ''}
+              </div>
+            </div>
+            <Button variant="secondary" onClick={signOut}>
+              Sign out
+            </Button>
+          </div>
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <Outlet />
+      </main>
+      <footer className="border-t border-slate-200 bg-white py-3 text-center text-sm text-slate-600">
+        Demo data, not real patients. University coursework project.
+      </footer>
+    </div>
+  );
+}

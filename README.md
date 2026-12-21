@@ -34,6 +34,61 @@ A web app that connects hospitals, a central blood bank and donors. One project,
 
 The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for coursework in an isolated virtual machine lab. That mode is for education only. Never deploy it to the internet, and only test against machines you own.
 
-## Status
+## What works today
 
-Planning stage. See `docs/PLAN.md`.
+- Sign in and sign out, with six roles and permission checks on the server
+- Donor registry: search, filter by blood group, pages
+- Register a donor in two steps, with the CNIC checked against the simulated ID service
+- Audit log of sign-ins, lookups and new records
+- 15 automated API tests, run on every push by GitHub Actions
+
+Next: blood inventory, hospital requests, simulated payment. See `docs/PLAN.md`.
+
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first.
+
+## Run it with Docker (easiest)
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+cp .env.example .env          # then open .env and replace every value
+docker compose up --build     # starts database, ID service, API and web
+docker compose run --rm seed  # once: creates demo accounts and 300 fake donors
+```
+
+Open http://localhost:8080 and sign in as one of the demo accounts below, using the `SEED_PASSWORD` you put in `.env`.
+
+| Email | Role |
+| --- | --- |
+| `admin@pcbb.test` | Super admin |
+| `bank@pcbb.test` | Blood bank staff |
+| `lab@pcbb.test` | Lab technician |
+| `hospital@pcbb.test` | Hospital staff |
+| `donor@pcbb.test` | Donor |
+| `auditor@pcbb.test` | Auditor |
+
+## Run it for development (without Docker)
+
+You need Node.js 22 and PostgreSQL 16. Use three terminals.
+
+```bash
+# Terminal 1: simulated ID service
+cd services/fake-nadra
+npm install
+PORT=4100 NADRA_API_KEY=<same key as in app/api/.env> npm start
+
+# Terminal 2: API
+cd app/api
+cp .env.example .env    # then edit it
+npm install
+npm run db:push         # creates the tables
+npm run db:seed         # demo accounts and donors
+npm run dev
+
+# Terminal 3: web
+cd app/web
+npm install
+npm run dev             # open http://localhost:5173
+```
+
+Run the API tests with `npm test` inside `app/api`. Point `DATABASE_URL` at a throwaway database first, because the tests delete all rows.

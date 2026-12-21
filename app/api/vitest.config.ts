@@ -1,0 +1,13 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    // Tests share one database, so run the files one after another.
+    fileParallelism: false,
+    env: {
+      JWT_SECRET: 'test-only-secret-that-is-long-enough-123456',
+      NADRA_URL: 'http://nadra.invalid',
+      NADRA_API_KEY: 'test-key',
+    },
+  },
+});

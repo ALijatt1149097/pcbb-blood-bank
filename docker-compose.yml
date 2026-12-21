@@ -1,0 +1,65 @@
+# Runs the whole system with one command:  docker compose up --build
+# Copy .env.example to .env first and fill in the values.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pcbb
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: pcbb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pcbb -d pcbb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  fake-nadra:
+    build: ./services/fake-nadra
+    environment:
+      NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY in .env}
+
+  api:
+    build: ./app/api
+    depends_on:
+      db:
+        condition: service_healthy
+      fake-nadra:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      NADRA_URL: http://fake-nadra:4100
+      NADRA_API_KEY: ${NADRA_API_KEY}
+      # Plain HTTP on localhost: allow the login cookie without HTTPS.
+      # The cloud deployment sets NODE_ENV=production instead.
+      NODE_ENV: development
+    # Create or update the tables, then start the server.
+    command: sh -c "npx prisma db push --skip-generate && node dist/server.js"
+
+  # Fills the database with demo data. Run once, on demand:
+  #   docker compose run --rm seed
+  seed:
+    build: ./app/api
+    profiles: ["seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+      CITIZENS_FILE: /data/citizens.json
+    volumes:
+      - ./services/fake-nadra/data:/data:ro
+    command: sh -c "npx prisma db push --skip-generate && node dist/seed.js"
+
+  web:
+    build: ./app/web
+    depends_on:
+      - api
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:
