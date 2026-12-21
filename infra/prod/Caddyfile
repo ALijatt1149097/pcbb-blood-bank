@@ -7,8 +7,10 @@
 # SITE_ADDRESS and ACME_EMAIL come from the env file (see .env.example here).
 
 {$SITE_ADDRESS} {
-	# Contact address for the certificate authority. Optional.
-	tls {$ACME_EMAIL}
+	# If ACME_EMAIL is set, the next line becomes "tls you@example.com", which
+	# gives the certificate authority a contact address. If it is not set, the
+	# line is empty. docker-compose.yml builds the value (CADDY_TLS_LINE).
+	{$CADDY_TLS_LINE}
 
 	# Compress responses so pages load faster.
 	encode zstd gzip

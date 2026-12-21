@@ -105,6 +105,8 @@ The web app hides menu items you cannot use, but that is only for convenience. T
 
 Each of the four programs needs its own setup. **Docker** packages each one into a **container**: a sealed box with the program and everything it needs. `docker-compose.yml` lists the four boxes and how they connect, so `docker compose up` starts the whole system on any computer, and later on the cloud, in the same way.
 
+The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that adds HTTPS. GitHub builds the boxes once, tests them, and the server downloads exactly those. How that works, step by step, is in [`docs/cloud/DEPLOYMENT.md`](cloud/DEPLOYMENT.md).
+
 ## Where things are
 
 | Path | What it is |

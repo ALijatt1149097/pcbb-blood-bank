@@ -22,7 +22,8 @@ A web app that connects hospitals, a central blood bank and donors. One project,
 | `app/api` | Node.js + Express API, Prisma, PostgreSQL |
 | `services/fake-nadra` | Simulated national ID lookup service (fake data) |
 | `services/fake-pay` | Simulated payment gateway (test cards only) |
-| `infra` | Cloud deployment (Docker, CI/CD, infrastructure as code) |
+| `infra/prod` | The live Docker setup: HTTPS, deploy, backup and check scripts |
+| `infra/aws` | AWS infrastructure as code (one CloudFormation template) |
 | `lab` | Network Security lab setup guides (VMs, firewall, monitoring) |
 | `docs/cloud` | Cloud Computing report, slides, brief, demo script |
 | `docs/software-engineering` | SRS, UML diagrams, test plan, report, slides |
@@ -40,7 +41,9 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Donor registry: search, filter by blood group, pages
 - Register a donor in two steps, with the CNIC checked against the simulated ID service
 - Audit log of sign-ins, lookups and new records
-- 15 automated API tests, run on every push by GitHub Actions
+- 16 automated API tests, run on every pull request by GitHub Actions
+- The Docker images are built and the whole system is started and checked on every pull request
+- Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: blood inventory, hospital requests, simulated payment. See `docs/PLAN.md`.
 
@@ -66,6 +69,10 @@ Open http://localhost:8080 and sign in as one of the demo accounts below, using 
 | `hospital@pcbb.test` | Hospital staff |
 | `donor@pcbb.test` | Donor |
 | `auditor@pcbb.test` | Auditor |
+
+## Put it on the cloud (AWS)
+
+Every push to `main` is tested, built into Docker images and deployed to an AWS server over HTTPS. The step-by-step setup, the reasons behind each piece and the costs are in [`docs/cloud/DEPLOYMENT.md`](docs/cloud/DEPLOYMENT.md).
 
 ## Run it for development (without Docker)
 

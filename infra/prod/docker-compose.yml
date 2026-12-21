@@ -45,7 +45,16 @@ services:
       - "443:443"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in the env file}
-      ACME_EMAIL: ${ACME_EMAIL:-}
+      # "tls <email>" when ACME_EMAIL is set, otherwise nothing. See Caddyfile.
+      CADDY_TLS_LINE: ${ACME_EMAIL:+tls ${ACME_EMAIL}}
+    # Healthy = Caddy loaded its configuration and is running. Without this a
+    # broken Caddyfile would go unnoticed, because Docker keeps restarting it.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data # certificates live here, so they survive restarts
