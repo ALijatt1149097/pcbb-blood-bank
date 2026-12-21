@@ -1,0 +1,23 @@
+# Dependabot opens a pull request when a library, a Docker base image or a
+# GitHub Action has a newer version. Small updates are grouped, so you get at
+# most a few pull requests a week. CI tests each one before you merge it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/app/api, /app/web, /services/fake-nadra]
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directories: [/app/api, /app/web, /services/fake-nadra]
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 2
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ['*']

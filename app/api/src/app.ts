@@ -3,13 +3,16 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { config } from './config.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // we sit behind Nginx, which passes the real client address
+  // We sit behind one or more reverse proxies that pass on the visitor's real
+  // address. See TRUST_PROXY_HOPS in config.ts.
+  app.set('trust proxy', config.trustProxyHops);
 
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));

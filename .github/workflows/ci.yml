@@ -1,16 +1,17 @@
-# Runs on every push and pull request: tests the API and builds the web app.
+# The checks. They run on every pull request, and again (called by
+# deploy.yml) before anything is published or deployed from main.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   api:
+    name: API tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -41,6 +42,7 @@ jobs:
       - run: npm test
 
   web:
+    name: Web build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -54,3 +56,94 @@ jobs:
           cache-dependency-path: app/web/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  # Builds the real Docker images and runs the whole system twice: once the
+  # way it runs on a laptop, once the way it runs on the live server (HTTPS,
+  # locked-down containers). If this passes, the images are safe to publish.
+  containers:
+    name: Containers (build, run, smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE_PREFIX: pcbb-ci
+      IMAGE_TAG: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make throwaway settings
+        run: |
+          {
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -hex 48)"
+            echo "NADRA_API_KEY=$(openssl rand -hex 16)"
+            echo "SEED_PASSWORD=Ci-$(openssl rand -hex 8)"
+            echo "SITE_ADDRESS=localhost"
+            echo "IMAGE_PREFIX=$IMAGE_PREFIX"
+            echo "IMAGE_TAG=$IMAGE_TAG"
+          } > .env
+
+      - name: Build the images
+        run: docker compose build
+
+      - name: Laptop setup - start, load demo data, check
+        run: |
+          docker compose up --detach --wait --wait-timeout 180
+          docker compose run --rm seed
+          infra/prod/smoke-test.sh http://localhost:8080 "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
+
+      - name: Laptop setup - logs if it failed
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+
+      - name: Laptop setup - stop
+        run: docker compose down --volumes
+
+      - name: Live setup - start with HTTPS, load demo data, check
+        env:
+          # The test certificate is self-made, so tell curl to accept it.
+          SMOKE_CURL_OPTS: --insecure --resolve localhost:443:127.0.0.1 --resolve localhost:80:127.0.0.1
+        run: |
+          live() { docker compose --env-file .env -f infra/prod/docker-compose.yml "$@"; }
+          live up --detach --wait --wait-timeout 180
+          live --profile seed run --rm seed
+          infra/prod/smoke-test.sh https://localhost "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
+
+          # The sign-in above went through Caddy and Nginx. The audit log must
+          # still show the visitor's own address, not the address of a proxy.
+          visitor="$(docker network inspect pcbb_edge --format '{{(index .IPAM.Config 0).Gateway}}')"
+          logged="$(live exec -T db psql -U pcbb -d pcbb -tAc \
+            "select ip from \"AuditLog\" where action = 'LOGIN' order by \"createdAt\" desc limit 1")"
+          echo "Visitor address in the audit log: $logged (expected $visitor)"
+          test "$logged" = "$visitor"
+
+          # The database must not be reachable from outside its own network.
+          if (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null; then
+            echo "The database port is open on the server. It must not be." >&2
+            exit 1
+          fi
+          echo "Database port is closed to the outside, as intended."
+
+      - name: Live setup - logs if it failed
+        if: failure()
+        run: docker compose --env-file .env -f infra/prod/docker-compose.yml logs --no-color --tail 100
+
+  # Lists known security problems in the libraries the app uses. It reports
+  # only: a finding shows as a warning on the run and does not block a deploy.
+  audit:
+    name: Library security report (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [app/api, app/web, services/fake-nadra]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if ! npm audit --omit=dev --audit-level=high; then
+            echo "::warning title=Library security report::${{ matrix.dir }} uses a library with a known high-severity problem. See this job's log, then update the library."
+          fi

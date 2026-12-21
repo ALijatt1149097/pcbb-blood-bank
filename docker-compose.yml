@@ -1,5 +1,9 @@
-# Runs the whole system with one command:  docker compose up --build
+# Runs the whole system on your own computer with one command:
+#   docker compose up --build
 # Copy .env.example to .env first and fill in the values.
+#
+# This file BUILDS the images from the source code. The live server uses
+# infra/prod/docker-compose.yml instead, which downloads ready-made images.
 services:
   db:
     image: postgres:16-alpine
@@ -16,17 +20,19 @@ services:
       retries: 10
 
   fake-nadra:
+    image: ${IMAGE_PREFIX:-pcbb}/pcbb-fake-nadra:${IMAGE_TAG:-dev}
     build: ./services/fake-nadra
     environment:
       NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY in .env}
 
   api:
+    image: ${IMAGE_PREFIX:-pcbb}/pcbb-api:${IMAGE_TAG:-dev}
     build: ./app/api
     depends_on:
       db:
         condition: service_healthy
       fake-nadra:
-        condition: service_started
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -41,6 +47,7 @@ services:
   # Fills the database with demo data. Run once, on demand:
   #   docker compose run --rm seed
   seed:
+    image: ${IMAGE_PREFIX:-pcbb}/pcbb-api:${IMAGE_TAG:-dev}
     build: ./app/api
     profiles: ["seed"]
     depends_on:
@@ -55,9 +62,11 @@ services:
     command: sh -c "npx prisma db push --skip-generate && node dist/seed.js"
 
   web:
+    image: ${IMAGE_PREFIX:-pcbb}/pcbb-web:${IMAGE_TAG:-dev}
     build: ./app/web
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
       - "8080:8080"
 
