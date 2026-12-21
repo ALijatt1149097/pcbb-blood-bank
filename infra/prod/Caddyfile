@@ -1,0 +1,33 @@
+# Caddy is the front door of the live site.
+#
+# For a real hostname it gets a free HTTPS certificate from Let's Encrypt on
+# its own, renews it before it expires, and redirects http:// to https://.
+# For "localhost" (used in tests) it makes its own test certificate instead.
+#
+# SITE_ADDRESS and ACME_EMAIL come from the env file (see .env.example here).
+
+{$SITE_ADDRESS} {
+	# If ACME_EMAIL is set, the next line becomes "tls you@example.com", which
+	# gives the certificate authority a contact address. If it is not set, the
+	# line is empty. docker-compose.yml builds the value (CADDY_TLS_LINE).
+	{$CADDY_TLS_LINE}
+
+	# Compress responses so pages load faster.
+	encode zstd gzip
+
+	header {
+		# Tell browsers to use HTTPS for this site for the next year.
+		Strict-Transport-Security "max-age=31536000"
+		# Do not advertise which server software we run.
+		-Server
+		-Via
+	}
+
+	# One line per request, with the visitor's address. Useful evidence when
+	# investigating an incident.
+	log
+
+	# Caddy replaces any X-Forwarded-For a visitor sends with their real
+	# address, so the address the API logs cannot be faked.
+	reverse_proxy web:8080
+}

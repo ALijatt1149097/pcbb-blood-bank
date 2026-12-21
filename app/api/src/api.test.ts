@@ -154,3 +154,18 @@ describe('donor registry', () => {
     expect(created).toBe(1);
   });
 });
+
+describe('visitor address behind a proxy', () => {
+  // The sign-in limiter and the audit log both need the visitor's real
+  // address. Our own proxy adds it to the END of the X-Forwarded-For header.
+  // Anything before that was typed by the visitor and must not be believed.
+  it('records the address our proxy added, not one the visitor made up', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '6.6.6.6, 203.0.113.9')
+      .send({ email: 'bank@test.local', password: 'nope' });
+    expect(res.status).toBe(401);
+    expect(await prisma.auditLog.count({ where: { action: 'LOGIN_FAILED', ip: '203.0.113.9' } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { ip: '6.6.6.6' } })).toBe(0);
+  });
+});

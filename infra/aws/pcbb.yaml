@@ -1,0 +1,484 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  PCBB blood bank (university project, fake data only). One Docker server with
+  HTTPS, a firewall, daily backups, logs, alerts and deploys from GitHub.
+
+# This file is "infrastructure as code": a written description of everything
+# PCBB needs on AWS. AWS CloudFormation reads it and creates each piece, in the
+# right order. Deleting the stack removes it all again (except the backups).
+#
+# How to use it: docs/cloud/DEPLOYMENT.md
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: The basics }
+        Parameters: [GitHubRepo, AlertEmail, InstanceType]
+      - Label: { default: Optional }
+        Parameters: [DomainName, MonthlyBudgetUsd]
+      - Label: { default: Advanced (leave as they are unless the guide says otherwise) }
+        Parameters: [DeployMode, CreateGitHubOidcProvider, ExistingInstanceProfile, UbuntuAmi]
+    ParameterLabels:
+      GitHubRepo: { default: GitHub repository }
+      AlertEmail: { default: Your email address }
+      InstanceType: { default: Server size }
+      DomainName: { default: Your own domain name }
+      MonthlyBudgetUsd: { default: Monthly budget in US dollars }
+      DeployMode: { default: How new versions reach the server }
+      CreateGitHubOidcProvider: { default: Create the GitHub login link }
+      ExistingInstanceProfile: { default: Existing instance profile }
+      UbuntuAmi: { default: Server operating system image }
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: ALijatt1149097/pcbb-blood-bank
+    AllowedPattern: '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+    Description: The public repository that holds PCBB, written as owner/name.
+  AlertEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$'
+    Description: >-
+      Gets the budget warning and server alarms, and is given to the HTTPS
+      certificate authority. Leave empty to skip the budget and alarms.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small, t3.medium]
+    Description: >-
+      t3.micro (1 GB memory) is the cheapest and is enough for a demo.
+      t3.small (2 GB) costs about twice as much and is more comfortable.
+  DomainName:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+    Description: >-
+      Leave empty to get a free address made from the server's IP, like
+      13-234-5-6.sslip.io. If you own a domain, type it here and point its DNS
+      A record at the ServerPublicIp output.
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 15
+    MinValue: 0
+    Description: >-
+      You get an email when the month's spending passes 80% of this. Needs an
+      email address above. Type 0 for no budget, for example when your account
+      already has a spend limit in AWS Settings.
+  DeployMode:
+    Type: String
+    Default: github
+    AllowedValues: [github, poll]
+    Description: >-
+      github = GitHub Actions starts each deploy (needs permission to create
+      IAM roles). poll = the server itself checks GitHub every 5 minutes (use
+      this in AWS Academy Learner Lab, which cannot create roles).
+  CreateGitHubOidcProvider:
+    Type: String
+    Default: 'yes'
+    AllowedValues: ['yes', 'no']
+    Description: >-
+      An AWS account can hold only one GitHub login link. Choose no if IAM,
+      Identity providers already lists token.actions.githubusercontent.com.
+  ExistingInstanceProfile:
+    Type: String
+    Default: ''
+    Description: >-
+      Leave empty and the stack creates the server's permissions itself. In
+      AWS Academy Learner Lab type LabInstanceProfile.
+  UbuntuAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Always resolves to the newest official Ubuntu 24.04 image.
+
+Conditions:
+  CreateInstanceRole: !Equals [!Ref ExistingInstanceProfile, '']
+  GitHubDeploy: !Equals [!Ref DeployMode, github]
+  CreateOidc: !And
+    - !Condition GitHubDeploy
+    - !Equals [!Ref CreateGitHubOidcProvider, 'yes']
+  HasDomain: !Not [!Equals [!Ref DomainName, '']]
+  HasEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  HasBudget: !And
+    - !Condition HasEmail
+    - !Not [!Equals [!Ref MonthlyBudgetUsd, 0]]
+
+Resources:
+  # ---------------------------------------------------------------- Network
+  # A private network of our own, with one public street (subnet) and a gate
+  # to the internet.
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-vpc' }]
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-igw' }]
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-public' }]
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-public' }]
+  PublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+  PublicSubnetRoute:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRouteTable
+
+  # --------------------------------------------------------------- Firewall
+  # Only web traffic may come in. There is no SSH port (22): administrators
+  # connect through AWS Session Manager, which needs no open port and no key.
+  ServerFirewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: PCBB server - web traffic in, nothing else
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP - only redirects to HTTPS and proves domain ownership }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS - the site }
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-firewall' }]
+
+  # ------------------------------------------------- A fixed public address
+  # The network card and its fixed address are made before the server, so the
+  # server has its final address from the first second it runs.
+  PublicIp:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-ip' }]
+  ServerNetworkCard:
+    Type: AWS::EC2::NetworkInterface
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      GroupSet: [!Ref ServerFirewall]
+      Description: PCBB server
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-eni' }]
+  PublicIpAttachment:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt PublicIp.AllocationId
+      NetworkInterfaceId: !Ref ServerNetworkCard
+
+  # ------------------------------------------------------ Logs and backups
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub '/pcbb/${AWS::StackName}'
+      RetentionInDays: 30
+  # Daily database copies land here. Private, encrypted, and each copy is
+  # removed after 30 days. The bucket is kept when the stack is deleted.
+  BackupBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          - { Id: delete-old-backups, Status: Enabled, ExpirationInDays: 30 }
+  BackupBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BackupBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: RefuseUnencryptedConnections
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt BackupBucket.Arn, !Sub '${BackupBucket.Arn}/*']
+            Condition: { Bool: { 'aws:SecureTransport': 'false' } }
+
+  # ------------------------------------------ What the server itself may do
+  # "Least privilege": the server gets exactly these rights and no more.
+  ServerRole:
+    Type: AWS::IAM::Role
+    Condition: CreateInstanceRole
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Lets Session Manager and the deploy command reach the server.
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+      Policies:
+        - PolicyName: pcbb-server
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: WriteItsOwnLogs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents, logs:DescribeLogStreams]
+                Resource: !GetAtt LogGroup.Arn
+              - Sid: StoreBackups
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject]
+                Resource: !Sub '${BackupBucket.Arn}/db/*'
+              - Sid: ListBackups
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt BackupBucket.Arn
+              - Sid: KeepItsSecretsInParameterStore
+                Effect: Allow
+                Action: [ssm:PutParameter, ssm:GetParameter]
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/pcbb/prod/*'
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Condition: CreateInstanceRole
+    Properties:
+      Roles: [!Ref ServerRole]
+
+  # ------------------------------------------------------------- The server
+  Server:
+    Type: AWS::EC2::Instance
+    DependsOn: [PublicRoute, PublicSubnetRoute, PublicIpAttachment]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !If [CreateInstanceRole, !Ref ServerProfile, !Ref ExistingInstanceProfile]
+      NetworkInterfaces:
+        - NetworkInterfaceId: !Ref ServerNetworkCard
+          DeviceIndex: '0'
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required # IMDSv2 only
+        # Hop limit 1: programs inside containers cannot fetch the server's
+        # AWS credentials, even if one of them is broken into.
+        HttpPutResponseHopLimit: 1
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-server' }]
+      # Runs once, as root, the first time the server starts. Everything it
+      # prints is kept in /var/log/pcbb-setup.log on the server.
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            exec > >(tee -a /var/log/pcbb-setup.log) 2>&1
+            set -euo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+            for attempt in 1 2 3 4 5 6; do
+              if apt-get update -qq && apt-get install -y -qq git; then break; fi
+              sleep 10
+            done
+            if [ ! -d /opt/pcbb/app/.git ]; then
+              git clone --quiet 'https://github.com/${GitHubRepo}.git' /opt/pcbb/app
+            fi
+            GITHUB_REPO='${GitHubRepo}' \
+            SITE_ADDRESS='${SiteAddress}' \
+            ACME_EMAIL='${AlertEmail}' \
+            DEPLOY_MODE='${DeployMode}' \
+            AWS_REGION='${AWS::Region}' \
+            LOG_GROUP='${LogGroup}' \
+            BACKUP_BUCKET='${BackupBucket}' \
+              bash /opt/pcbb/app/infra/prod/setup-server.sh
+          - SiteAddress: !If
+              - HasDomain
+              - !Ref DomainName
+              - !Join ['', [!Join ['-', !Split ['.', !GetAtt PublicIp.PublicIp]], .sslip.io]]
+
+  # ---------------------------------------- Deploys started by GitHub Actions
+  # The one command GitHub may run on the server: "deploy this version".
+  # The version must look like a commit id, so nothing else can be slipped in.
+  DeployCommand:
+    Type: AWS::SSM::Document
+    Condition: GitHubDeploy
+    Properties:
+      DocumentType: Command
+      DocumentFormat: YAML
+      TargetType: /AWS::EC2::Instance
+      Content:
+        schemaVersion: '2.2'
+        description: Put one published PCBB version live. Started by GitHub Actions.
+        parameters:
+          ImageTag:
+            type: String
+            description: The 40-character commit id to deploy.
+            allowedPattern: '^[0-9a-f]{40}$'
+        mainSteps:
+          - action: aws:runShellScript
+            name: deploy
+            inputs:
+              timeoutSeconds: '900'
+              runCommand:
+                - '/opt/pcbb/app/infra/prod/deploy.sh {{ ImageTag }}'
+  # Lets AWS trust short-lived login tokens that GitHub Actions hands out.
+  # No AWS password or key is ever stored in GitHub.
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList:
+        - 6938fd4d98bab03faadb97b34396831e3780aea1
+        - 1c58a3a8518e8759bf075b76b750d4f2df264fcd
+  # The role GitHub Actions takes on. It can be used only by this repository's
+  # "production" environment, and it can do only one thing: run the deploy
+  # command above on this one server.
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Condition: GitHubDeploy
+    Properties:
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateOidc
+                - !Ref GitHubOidcProvider
+                - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'token.actions.githubusercontent.com:aud': sts.amazonaws.com
+              StringEqualsIgnoreCase:
+                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepo}:environment:production'
+      Policies:
+        - PolicyName: pcbb-deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: RunOnlyTheDeployCommandOnOnlyThisServer
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/${DeployCommand}'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}'
+              - Sid: ReadTheResult
+                Effect: Allow
+                Action: [ssm:GetCommandInvocation, ssm:ListCommandInvocations]
+                Resource: '*'
+
+  # --------------------------------------------------------- Alerts by email
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasEmail
+    Properties:
+      Subscription:
+        - { Protocol: email, Endpoint: !Ref AlertEmail }
+  ServerDownAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasEmail
+    Properties:
+      AlarmDescription: The PCBB server failed AWS's health checks for 3 minutes.
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions: [{ Name: InstanceId, Value: !Ref Server }]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+  HighCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasEmail
+    Properties:
+      AlarmDescription: The PCBB server has been very busy for 15 minutes. Heavy use, or possibly an attack.
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions: [{ Name: InstanceId, Value: !Ref Server }]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions: [!Ref AlertTopic]
+  # Counts spending before free credits are taken off, so you see what the
+  # project really uses even while credits pay for it.
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudget
+    Properties:
+      Budget:
+        BudgetName: !Sub '${AWS::StackName}-monthly'
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref MonthlyBudgetUsd, Unit: USD }
+        CostTypes: { IncludeCredit: false, IncludeRefund: false }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+
+Outputs:
+  SiteUrl:
+    Description: The live site. Also the value for the GitHub variable SITE_URL.
+    Value: !Sub
+      - 'https://${Address}'
+      - Address: !If
+          - HasDomain
+          - !Ref DomainName
+          - !Join ['', [!Join ['-', !Split ['.', !GetAtt PublicIp.PublicIp]], .sslip.io]]
+  ServerPublicIp:
+    Description: The server's fixed address. Point your domain's A record here if you use one.
+    Value: !GetAtt PublicIp.PublicIp
+  AwsRegion:
+    Description: Value for the GitHub variable AWS_REGION.
+    Value: !Ref AWS::Region
+  InstanceId:
+    Description: Value for the GitHub variable AWS_INSTANCE_ID.
+    Value: !Ref Server
+  DeployRoleArn:
+    Condition: GitHubDeploy
+    Description: Value for the GitHub variable AWS_DEPLOY_ROLE_ARN.
+    Value: !GetAtt GitHubDeployRole.Arn
+  DeployCommandName:
+    Condition: GitHubDeploy
+    Description: Value for the GitHub variable AWS_DEPLOY_COMMAND.
+    Value: !Ref DeployCommand
+  ConnectToServer:
+    Description: Opens a terminal on the server in your browser (Session Manager). No SSH key needed.
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/systems-manager/session-manager/${Server}?region=${AWS::Region}'
+  LogsUrl:
+    Description: Container logs in CloudWatch.
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#logsV2:log-groups/log-group/${LogGroup}'
+  BackupBucketName:
+    Description: Daily database backups are stored here, under db/.
+    Value: !Ref BackupBucket

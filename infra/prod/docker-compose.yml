@@ -1,0 +1,174 @@
+# The live (production) stack. It runs on any Linux server that has Docker.
+#
+# Unlike the docker-compose.yml in the project root, this file never builds
+# anything. It downloads the images that GitHub Actions already built, tested
+# and published, so the server runs exactly what was tested.
+#
+# You normally do not start it by hand: infra/prod/deploy.sh does it.
+#   docker compose --env-file /opt/pcbb/.env -f infra/prod/docker-compose.yml up -d
+#
+# What is different from the laptop version, and why:
+#   - Caddy sits in front and provides HTTPS with a free, auto-renewed certificate.
+#   - Only Caddy is reachable from the internet (ports 80 and 443).
+#   - Three separate networks, so a break-in at the front cannot reach the database.
+#   - Every container runs with the fewest permissions it needs.
+#   - Containers restart on their own after a crash or a server reboot.
+
+name: pcbb
+
+# Settings shared by our containers. "&name" defines a block and "<<: *name"
+# pastes it in, so the same rules are written once.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m" # keep logs from filling the disk
+    max-file: "5"
+
+x-locked-down: &locked-down
+  restart: unless-stopped
+  logging: *logging
+  security_opt:
+    - no-new-privileges:true # a process can never gain more rights than it started with
+  cap_drop:
+    - ALL # remove every special Linux permission
+  pids_limit: 200 # a runaway or attacked container cannot exhaust the server
+
+services:
+  # The front door. Terminates HTTPS and passes requests to the web container.
+  caddy:
+    image: caddy:2-alpine
+    <<: *locked-down
+    cap_add:
+      - NET_BIND_SERVICE # the one permission it needs: listen on ports 80 and 443
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in the env file}
+      # "tls <email>" when ACME_EMAIL is set, otherwise nothing. See Caddyfile.
+      CADDY_TLS_LINE: ${ACME_EMAIL:+tls ${ACME_EMAIL}}
+    # Healthy = Caddy loaded its configuration and is running. Without this a
+    # broken Caddyfile would go unnoticed, because Docker keeps restarting it.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates live here, so they survive restarts
+      - caddy-config:/config
+    mem_limit: 128m
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  web:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in the env file}/pcbb-web:${IMAGE_TAG:?Set IMAGE_TAG}
+    <<: *locked-down
+    read_only: true # the container cannot change its own files
+    tmpfs:
+      - /tmp # the one place Nginx needs to write, kept in memory
+    mem_limit: 128m
+    networks: [edge, app]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    image: ${IMAGE_PREFIX}/pcbb-api:${IMAGE_TAG}
+    <<: *locked-down
+    environment:
+      NODE_ENV: production # HTTPS-only login cookie
+      DATABASE_URL: postgresql://pcbb:${DB_PASSWORD:?Set DB_PASSWORD}@db:5432/pcbb
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      NADRA_URL: http://fake-nadra:4100
+      NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY}
+      # Two proxies stand in front of the API here: Caddy, then Nginx.
+      TRUST_PROXY_HOPS: "2"
+      # The API has no internet access (see networks below), so do not let
+      # Prisma try to phone home for update notices.
+      CHECKPOINT_DISABLE: "1"
+    # Create or update the tables, then start the server.
+    command: sh -c "npx prisma db push --skip-generate && node dist/server.js"
+    mem_limit: 512m
+    networks: [app, data]
+    depends_on:
+      db:
+        condition: service_healthy
+      fake-nadra:
+        condition: service_healthy
+
+  fake-nadra:
+    image: ${IMAGE_PREFIX}/pcbb-fake-nadra:${IMAGE_TAG}
+    <<: *locked-down
+    read_only: true
+    environment:
+      NADRA_API_KEY: ${NADRA_API_KEY}
+    mem_limit: 128m
+    networks: [data]
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    environment:
+      POSTGRES_USER: pcbb
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: pcbb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pcbb -d pcbb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 512m
+    # No "ports:" here on purpose. The database is not reachable from the
+    # internet or even from the server's own network card, only from the API.
+    networks: [data]
+
+  # Fills the database with demo data. Run once, on demand:
+  #   docker compose ... --profile seed run --rm seed
+  seed:
+    image: ${IMAGE_PREFIX}/pcbb-api:${IMAGE_TAG}
+    profiles: ["seed"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+      CITIZENS_FILE: /data/citizens.json
+      CHECKPOINT_DISABLE: "1"
+    volumes:
+      - ../../services/fake-nadra/data:/data:ro
+    command: sh -c "npx prisma db push --skip-generate && node dist/seed.js"
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+# Three networks, like three rooms with doors between them:
+#   edge: Caddy <-> web                 (the only one with internet access)
+#   app:  web   <-> API
+#   data: API   <-> database, ID service
+# "internal: true" means containers on that network cannot open connections
+# to the internet at all. So even a compromised API could not send data out.
+networks:
+  edge:
+  app:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

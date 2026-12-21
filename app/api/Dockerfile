@@ -21,4 +21,7 @@ COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 4000
+# Docker asks this every few seconds. "healthy" means the API answers requests.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 \
+  CMD wget -qO- http://127.0.0.1:4000/api/health || exit 1
 CMD ["node", "dist/server.js"]
