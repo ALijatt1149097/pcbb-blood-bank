@@ -68,19 +68,32 @@ flowchart TB
 
 ## What it costs
 
-These are estimates. Check the [AWS Pricing Calculator](https://calculator.aws/) for your region before relying on them.
+These are estimates for the Sydney region, before tax, in December 2026. Prices differ a little between regions. Check the [AWS Pricing Calculator](https://calculator.aws/) before relying on them.
 
 | Item | About, per month |
 | --- | --- |
-| Server, `t3.small` (2 GB memory) | $15 to $17 |
+| Server, `t3.micro` (1 GB memory) | $10 |
 | Disk, 20 GB | $2 |
 | Fixed public address | $4 |
 | Backups, logs, alerts | under $1 |
-| **Total** | **about $21** (about $13 with the smaller `t3.micro`) |
+| **Total** | **about $15** (about $25 with the roomier `t3.small`) |
 
-A new AWS account gets $100 in credits at sign-up and can earn $100 more, and `t3.micro` and `t3.small` are Free Tier eligible, so a new account can run this for several months without paying. Without credits you pay the amounts above.
+That is about 50 cents for a full day. AWS bills by the hour, so a server that exists for one test day costs well under a dollar.
 
-To stop spending, see [Stopping and deleting](#stopping-and-deleting).
+### Is it free?
+
+Only if your account has credits. AWS says a customer who is new to AWS gets $100 in credits at sign-up and can earn $100 more. Credits pay the bill first, so $100 runs this for about six months. Do not assume you have them. Look at the number yourself before you create anything:
+
+- Account made with the new AWS sign-up (you manage it at [settings.aws.com](https://settings.aws.com)): **Billing**, then **Available credits**.
+- Older style account: the **Billing and Cost Management** console, then **Credits**.
+
+If it says $0, everything in the table is charged to the payment card on the account.
+
+### Keeping the bill small
+
+- **Run it only when you need it.** Create the stack for a demo or a lab day, then delete it. See [Stopping and deleting](#stopping-and-deleting). Creating it again takes about 10 minutes because everything is written down in the template.
+- **Set a spend limit**, if your account has one (accounts made with the new AWS sign-up on the paid plan do). In [AWS Settings](https://settings.aws.com), **Billing**, **Set limit** on the project. The lowest limit is $20 a month. When the month's cost reaches it, AWS pauses the project and keeps the data, so the card cannot be charged more than that.
+- **The budget email** this template creates only warns you. It does not stop anything.
 
 ## First-time setup
 
@@ -107,13 +120,17 @@ Screenshot: `CLOUD-02-container-images-on-ghcr.png`
 
 ### Step 3. Create everything on AWS
 
-1. Sign in to the [AWS console](https://console.aws.amazon.com/). At the top right, pick a region. `Asia Pacific (Mumbai)` is the closest to Pakistan that every account has.
+1. Sign in to the [AWS console](https://console.aws.amazon.com/) and check the region.
+   - Account made with the new AWS sign-up: you cannot choose. AWS fixes the region from your country when the account is made. For Pakistan it is `Asia Pacific (Sydney)`. You can see it in [AWS Settings](https://settings.aws.com) under **Projects**, **Additional info**.
+   - Older style account: pick a region at the top right. `Asia Pacific (Mumbai)` is the closest to Pakistan that every such account has.
+
+   The template works in any region. From Pakistan, Sydney answers a little slower than Mumbai would, which does not matter for a demo.
 2. Search for **CloudFormation** and open it. Choose **Create stack**, then **With new resources**.
 3. Choose **Upload a template file** and upload `infra/aws/pcbb.yaml` from this repository. **Next**.
 4. Stack name: `pcbb`. Fill in:
    - **GitHub repository**: leave as is.
-   - **Your email address**: your email. It receives alerts and the budget warning.
-   - **Server size**: `t3.small`.
+   - **Your email address**: your email. It receives alerts and the budget warning. You may leave it empty; then there are no alert emails and no budget.
+   - **Server size**: `t3.micro` is the cheapest. Pick `t3.small` if the site feels slow.
    - Leave the rest as it is.
 5. **Next**, **Next**. At the bottom, tick **I acknowledge that AWS CloudFormation might create IAM resources**. **Submit**.
 6. Wait for the status `CREATE_COMPLETE`. It takes about 5 minutes.
@@ -245,12 +262,14 @@ Useful for the Network Security report. Each line says where the measure is conf
 | Setup log says it could not download the images | Images are still private, or the Deploy run has not finished | Do Step 2, then run `sudo /opt/pcbb/app/infra/prod/deploy.sh` on the server |
 | Browser warns about the certificate | The certificate has not arrived yet, or the free `sslip.io` name hit the certificate authority's weekly limit | Wait a few minutes. Check `sudo docker logs pcbb-caddy-1`. If it mentions a rate limit, use your own domain |
 | **Deploy to AWS** job says access denied | A variable has a typo, or the repository name in the stack does not match | Compare the five variables with the Outputs tab |
-| Site is slow or containers restart on `t3.micro` | 1 GB of memory is tight | Use `t3.small` |
+| Site is slow or containers restart on `t3.micro` | 1 GB of memory is tight | Update the stack and change **Server size** to `t3.small`. The data on the disk is kept |
+| You wanted Mumbai but the console only offers Sydney | The account was made with the new AWS sign-up, which fixes the region | Use Sydney. Changing it needs "advanced features", which cannot be switched off again |
 
 ## Stopping and deleting
 
 - **Pause for a while.** EC2 console, select the server, **Instance state**, **Stop instance**. You stop paying for the server but still pay about $6 a month for the disk and the fixed address. **Start instance** brings everything back, data included.
-- **Delete everything.** CloudFormation, select the `pcbb` stack, **Delete**. The server, its disk and all data on it are removed. The backup bucket is kept on purpose. To remove that too, open S3, empty the bucket, then delete it. Also delete the parameters under `/pcbb/prod/` in Parameter Store.
+- **Delete everything.** CloudFormation, select the `pcbb` stack, **Delete**. The server, its disk and all data on it are removed. The backup bucket is kept on purpose. To remove that too, open S3, empty the bucket, then delete it. Also delete the parameters under `/pcbb/prod/` in Parameter Store. After that nothing is left that costs money.
+- **Bring it back later.** Do Step 3 again, then Step 5, because the new server gets a new address and a new ID. Steps 1 and 2 are done once and stay done.
 
 ## AWS Academy Learner Lab
 

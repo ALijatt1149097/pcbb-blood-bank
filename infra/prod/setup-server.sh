@@ -48,13 +48,18 @@ main() {
 
   step "2/7 Adding swap space"
   # Extra "memory" on disk. It keeps a small server alive during short peaks.
+  # The smallest server (1 GB of real memory) gets 2 GB, larger ones 1 GB.
   if [[ -z "$(swapon --show)" ]]; then
-    fallocate -l 1G /swapfile
+    swap_gb=1
+    if (( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) < 1500000 )); then
+      swap_gb=2
+    fi
+    fallocate -l "${swap_gb}G" /swapfile
     chmod 600 /swapfile
     mkswap /swapfile >/dev/null
     swapon /swapfile
     echo '/swapfile none swap sw 0 0' >>/etc/fstab
-    echo "Added 1 GB of swap."
+    echo "Added ${swap_gb} GB of swap."
   else
     echo "Swap is already on."
   fi

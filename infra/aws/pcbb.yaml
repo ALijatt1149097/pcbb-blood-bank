@@ -44,11 +44,11 @@ Parameters:
       certificate authority. Leave empty to skip the budget and alarms.
   InstanceType:
     Type: String
-    Default: t3.small
+    Default: t3.micro
     AllowedValues: [t3.micro, t3.small, t3.medium]
     Description: >-
-      t3.small (2 GB memory) is comfortable. t3.micro (1 GB) is the cheapest
-      and works, but is tight.
+      t3.micro (1 GB memory) is the cheapest and is enough for a demo.
+      t3.small (2 GB) costs about twice as much and is more comfortable.
   DomainName:
     Type: String
     Default: ''
@@ -60,8 +60,11 @@ Parameters:
   MonthlyBudgetUsd:
     Type: Number
     Default: 15
-    MinValue: 1
-    Description: You get an email when the month's spending passes 80% of this.
+    MinValue: 0
+    Description: >-
+      You get an email when the month's spending passes 80% of this. Needs an
+      email address above. Type 0 for no budget, for example when your account
+      already has a spend limit in AWS Settings.
   DeployMode:
     Type: String
     Default: github
@@ -96,6 +99,9 @@ Conditions:
     - !Equals [!Ref CreateGitHubOidcProvider, 'yes']
   HasDomain: !Not [!Equals [!Ref DomainName, '']]
   HasEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  HasBudget: !And
+    - !Condition HasEmail
+    - !Not [!Equals [!Ref MonthlyBudgetUsd, 0]]
 
 Resources:
   # ---------------------------------------------------------------- Network
@@ -427,7 +433,7 @@ Resources:
   # project really uses even while credits pay for it.
   MonthlyBudget:
     Type: AWS::Budgets::Budget
-    Condition: HasEmail
+    Condition: HasBudget
     Properties:
       Budget:
         BudgetName: !Sub '${AWS::StackName}-monthly'
