@@ -17,13 +17,15 @@ Metadata:
       - Label: { default: Optional }
         Parameters: [DomainName, MonthlyBudgetUsd]
       - Label: { default: Advanced (leave as they are unless the guide says otherwise) }
-        Parameters: [DeployMode, CreateGitHubOidcProvider, ExistingInstanceProfile, UbuntuAmi]
+        Parameters: [GitHubOwnerId, GitHubRepoId, DeployMode, CreateGitHubOidcProvider, ExistingInstanceProfile, UbuntuAmi]
     ParameterLabels:
       GitHubRepo: { default: GitHub repository }
       AlertEmail: { default: Your email address }
       InstanceType: { default: Server size }
       DomainName: { default: Your own domain name }
       MonthlyBudgetUsd: { default: Monthly budget in US dollars }
+      GitHubOwnerId: { default: GitHub owner ID number }
+      GitHubRepoId: { default: GitHub repository ID number }
       DeployMode: { default: How new versions reach the server }
       CreateGitHubOidcProvider: { default: Create the GitHub login link }
       ExistingInstanceProfile: { default: Existing instance profile }
@@ -35,6 +37,23 @@ Parameters:
     Default: ALijatt1149097/pcbb-blood-bank
     AllowedPattern: '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
     Description: The public repository that holds PCBB, written as owner/name.
+  GitHubOwnerId:
+    Type: String
+    Default: '170621606'
+    AllowedPattern: '^$|^[0-9]+$'
+    Description: >-
+      The number GitHub gave the repository's owner. Open
+      https://api.github.com/repos/OWNER/NAME in a browser: it is the "id"
+      inside "owner". Repositories made since 15 July 2026 identify themselves
+      to AWS with these numbers. Leave both ID boxes empty only for an older
+      repository.
+  GitHubRepoId:
+    Type: String
+    Default: '1505748858'
+    AllowedPattern: '^$|^[0-9]+$'
+    Description: >-
+      The number GitHub gave the repository. On the same page it is the first
+      "id", near the top.
   AlertEmail:
     Type: String
     Default: ''
@@ -97,6 +116,9 @@ Conditions:
   CreateOidc: !And
     - !Condition GitHubDeploy
     - !Equals [!Ref CreateGitHubOidcProvider, 'yes']
+  HasGitHubIds: !And
+    - !Not [!Equals [!Ref GitHubOwnerId, '']]
+    - !Not [!Equals [!Ref GitHubRepoId, '']]
   HasDomain: !Not [!Equals [!Ref DomainName, '']]
   HasEmail: !Not [!Equals [!Ref AlertEmail, '']]
   HasBudget: !And
@@ -374,8 +396,20 @@ Resources:
             Condition:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com
+              # Who is asking. GitHub writes this "subject" into the token.
+              # Repositories made since 15 July 2026 use the form with ID
+              # numbers, repo:OWNER@OWNER_ID/NAME@REPO_ID:environment:production.
+              # The numbers never change, so a look-alike repository made
+              # later under the same name cannot pass. Older repositories
+              # use repo:OWNER/NAME:environment:production.
               StringEqualsIgnoreCase:
-                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepo}:environment:production'
+                'token.actions.githubusercontent.com:sub': !If
+                  - HasGitHubIds
+                  - !Sub
+                    - 'repo:${Owner}@${GitHubOwnerId}/${Name}@${GitHubRepoId}:environment:production'
+                    - Owner: !Select [0, !Split ['/', !Ref GitHubRepo]]
+                      Name: !Select [1, !Split ['/', !Ref GitHubRepo]]
+                  - !Sub 'repo:${GitHubRepo}:environment:production'
       Policies:
         - PolicyName: pcbb-deploy
           PolicyDocument:

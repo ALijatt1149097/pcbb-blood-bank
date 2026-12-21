@@ -129,6 +129,7 @@ Screenshot: `CLOUD-02-container-images-on-ghcr.png`
 3. Choose **Upload a template file** and upload `infra/aws/pcbb.yaml` from this repository. **Next**.
 4. Stack name: `pcbb`. Fill in:
    - **GitHub repository**: leave as is.
+   - **GitHub owner ID number** and **GitHub repository ID number** (under Advanced): leave as they are for this repository. They are how GitHub proves to AWS which repository is asking. If you use the template for another repository, open `https://api.github.com/repos/OWNER/NAME` in a browser. The first `"id"` is the repository's number and the `"id"` inside `"owner"` is the owner's number.
    - **Your email address**: your email. It receives alerts and the budget warning. You may leave it empty; then there are no alert emails and no budget.
    - **Server size**: `t3.micro` is the cheapest. Pick `t3.small` if the site feels slow.
    - Leave the rest as it is.
@@ -262,6 +263,7 @@ Useful for the Network Security report. Each line says where the measure is conf
 | Setup log says it could not download the images | Images are still private, or the Deploy run has not finished | Do Step 2, then run `sudo /opt/pcbb/app/infra/prod/deploy.sh` on the server |
 | Browser warns about the certificate | The certificate has not arrived yet, or the free `sslip.io` name hit the certificate authority's weekly limit | Wait a few minutes. Check `sudo docker logs pcbb-caddy-1`. If it mentions a rate limit, use your own domain |
 | **Deploy to AWS** job says access denied | A variable has a typo, or the repository name in the stack does not match | Compare the five variables with the Outputs tab |
+| **Deploy to AWS** job says `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The two GitHub ID numbers in the stack do not match the repository. Repositories made since 15 July 2026 sign in to AWS as `repo:OWNER@OWNER_ID/NAME@REPO_ID:...` | Update the stack with the right ID numbers (see Step 3). To see exactly what GitHub sent, run in CloudShell: `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity --max-results 1` and look for `userName` |
 | Site is slow or containers restart on `t3.micro` | 1 GB of memory is tight | Update the stack and change **Server size** to `t3.small`. The data on the disk is kept |
 | You wanted Mumbai but the console only offers Sydney | The account was made with the new AWS sign-up, which fixes the region | Use Sydney. Changing it needs "advanced features", which cannot be switched off again |
 
