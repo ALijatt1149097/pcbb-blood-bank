@@ -5,6 +5,8 @@
 //
 // What is on offer comes from the server (`/rides/options`), so the form
 // never shows a ride that would be refused.
+import { ltr } from '../lib/compatibility';
+import { rich, t } from '../lib/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
@@ -86,18 +88,19 @@ export function RideNew() {
   if (!user) return null;
   const isDonor = user.role === 'DONOR';
   const back = forDonor ? `/donors/${forDonor}` : '/rides';
-  const your = isDonor ? 'your' : "the donor's";
 
   if (!isDonor && !forDonor) {
     return (
       <>
-        <PageTitle title="Book a ride" />
+        <PageTitle title={t('Book a ride')} />
         <Alert kind="info">
-          A ride is booked for one donor. Open the donor from the{' '}
-          <Link to="/donors" className="font-semibold underline">
-            donor list
-          </Link>{' '}
-          and choose “Book a ride”.
+          {rich('A ride is booked for one donor. Open the donor from the {link} and choose “Book a ride”.', {
+            link: (
+              <Link to="/donors" className="font-semibold underline">
+                {t('donor list')}
+              </Link>
+            ),
+          })}
         </Alert>
       </>
     );
@@ -105,12 +108,12 @@ export function RideNew() {
   if (options.error) {
     return (
       <>
-        <PageTitle title="Book a ride" />
+        <PageTitle title={t('Book a ride')} />
         <Alert>{options.error}</Alert>
       </>
     );
   }
-  if (!data) return <p className="text-slate-600">Loading…</p>;
+  if (!data) return <p className="text-slate-600">{t('Loading…')}</p>;
 
   const allowance = { TO_CENTRE: data.toCentre, HOME: data.home };
   const nothingOpen = !data.toCentre.allowed && !data.home.allowed;
@@ -123,18 +126,18 @@ export function RideNew() {
 
   function check() {
     const found: typeof problems = {};
-    if (!direction) found.direction = 'Choose where the ride goes';
-    if (place === 'other' && typed.length < 8) found.otherAddress = 'Enter the full address: house, street and area';
+    if (!direction) found.direction = t('Choose where the ride goes');
+    if (place === 'other' && typed.length < 8) found.otherAddress = t('Enter the full address: house, street and area');
     if (when === 'later') {
       const chosen = pickupAt ? new Date(pickupAt) : null;
-      if (!chosen || Number.isNaN(chosen.getTime())) found.pickupAt = 'Choose the pickup date and time';
-      else if (chosen.getTime() < Date.now()) found.pickupAt = 'That time has already passed';
+      if (!chosen || Number.isNaN(chosen.getTime())) found.pickupAt = t('Choose the pickup date and time');
+      else if (chosen.getTime() < Date.now()) found.pickupAt = t('That time has already passed');
       else if (chosen.getTime() > latest.getTime()) {
-        found.pickupAt = direction === 'HOME' ? 'A ride home is for today. Choose a time within the next day' : `Choose a time within the next ${data!.rules.maxDaysAhead} days`;
+        found.pickupAt = direction === 'HOME' ? t('A ride home is for today. Choose a time within the next day') : t('Choose a time within the next {n} days', { n: data!.rules.maxDaysAhead });
       }
     }
-    if (!partner) found.partner = 'Choose a motorbike or a car';
-    if (!consent) found.consent = 'Tick the box so the driver can find and call ' + (isDonor ? 'you' : 'the donor');
+    if (!partner) found.partner = t('Choose a motorbike or a car');
+    if (!consent) found.consent = isDonor ? t('Tick the box so the driver can find and call you') : t('Tick the box so the driver can find and call the donor');
     return found;
   }
 
@@ -175,19 +178,21 @@ export function RideNew() {
     <>
       <p className="mb-2 text-sm">
         <Link to={back} className="font-medium text-blue-800 underline">
-          ← {forDonor ? 'Back to the donor' : 'Rides'}
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {forDonor ? t('Back to the donor') : t('Rides')}
         </Link>
       </p>
-      <PageTitle title={isDonor ? 'Book a ride' : `Book a ride for ${data.donor.fullName}`} tabTitle="Book a ride" />
+      <PageTitle title={isDonor ? t('Book a ride') : t('Book a ride for {name}', { name: data.donor.fullName })} tabTitle={t('Book a ride')} />
 
       {nothingOpen ? (
         <div className="max-w-2xl space-y-4">
           <Alert kind="info">
-            <p className="font-semibold">No ride can be booked right now.</p>
+            <p className="font-semibold">{t('No ride can be booked right now.')}</p>
             <p className="mt-1">{data.toCentre.reason}.</p>
             {data.home.reason && data.home.reason !== data.toCentre.reason && <p className="mt-1">{data.home.reason}.</p>}
           </Alert>
-          {data.openRide && <ButtonLink to={`/rides/${data.openRide.id}`}>Open ride {data.openRide.number}</ButtonLink>}
+          {data.openRide && <ButtonLink to={`/rides/${data.openRide.id}`}>{t('Open ride {number}', { number: ltr(data.openRide.number) })}</ButtonLink>}
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
@@ -196,7 +201,7 @@ export function RideNew() {
             {error && <Alert>{error}</Alert>}
 
             <fieldset>
-              <legend className="block text-sm font-medium text-slate-800">Where to?</legend>
+              <legend className="block text-sm font-medium text-slate-800">{t('Where to?')}</legend>
               <div className="mt-1 grid gap-2 sm:grid-cols-2">
                 {(['TO_CENTRE', 'HOME'] as const).map((way) => {
                   const open = allowance[way].allowed;
@@ -216,9 +221,9 @@ export function RideNew() {
                         }}
                       />
                       <span>
-                        <span className="block font-semibold">{DIRECTION_LABELS[way]}</span>
+                        <span className="block font-semibold">{t(DIRECTION_LABELS[way])}</span>
                         <span id={`direction-${way}-note`} className="block text-sm text-slate-700">
-                          {open ? (way === 'TO_CENTRE' ? 'From your door to the donation centre.' : 'From the centre to your door.') : `${allowance[way].reason}.`}
+                          {open ? (way === 'TO_CENTRE' ? t('From your door to the donation centre.') : t('From the centre to your door.')) : `${allowance[way].reason}.`}
                         </span>
                       </span>
                     </label>
@@ -229,7 +234,7 @@ export function RideNew() {
             </fieldset>
 
             {data.centres.length > 1 ? (
-              <Select id="centreId" label="Donation centre" value={centreId} onChange={(e) => setCentreId(e.target.value)}>
+              <Select id="centreId" label={t('Donation centre')} value={centreId} onChange={(e) => setCentreId(e.target.value)}>
                 {data.centres.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -239,7 +244,7 @@ export function RideNew() {
             ) : (
               centre && (
                 <div>
-                  <p className="text-sm font-medium text-slate-800">Donation centre</p>
+                  <p className="text-sm font-medium text-slate-800">{t('Donation centre')}</p>
                   <p className="mt-1">
                     <span className="font-semibold">{centre.name}</span>
                     <span className="block text-sm text-slate-700">{centre.address}</span>
@@ -249,26 +254,26 @@ export function RideNew() {
             )}
 
             <fieldset>
-              <legend className="block text-sm font-medium text-slate-800">{direction === 'HOME' ? 'Drop-off address' : 'Pickup address'}</legend>
+              <legend className="block text-sm font-medium text-slate-800">{direction === 'HOME' ? t('Drop-off address') : t('Pickup address')}</legend>
               <div className="mt-1 space-y-2">
                 <label className={radioCard(place === 'registered')}>
                   <input type="radio" className="mt-0.5 h-5 w-5" name="place" checked={place === 'registered'} onChange={() => setPlace('registered')} />
                   <span>
-                    <span className="block font-semibold">{isDonor ? 'My registered address' : 'Registered address'}</span>
+                    <span className="block font-semibold">{isDonor ? t('My registered address') : t('Registered address')}</span>
                     <span className="block text-sm text-slate-700">{data.donor.registeredAddress}</span>
                   </span>
                 </label>
                 <label className={radioCard(place === 'other')}>
                   <input type="radio" className="mt-0.5 h-5 w-5" name="place" checked={place === 'other'} onChange={() => setPlace('other')} />
-                  <span className="font-semibold">Another address in {data.donor.city}</span>
+                  <span className="font-semibold">{t('Another address in {city}', { city: data.donor.city })}</span>
                 </label>
               </div>
               {place === 'other' && (
                 <div className="mt-3">
                   <Field
                     id="otherAddress"
-                    label="Address"
-                    hint="House, street and area."
+                    label={t('Address')}
+                    hint={t('House, street and area.')}
                     autoComplete="street-address"
                     maxLength={200}
                     value={otherAddress}
@@ -280,22 +285,22 @@ export function RideNew() {
             </fieldset>
 
             <fieldset>
-              <legend className="block text-sm font-medium text-slate-800">When?</legend>
+              <legend className="block text-sm font-medium text-slate-800">{t('When?')}</legend>
               <div className="mt-1 grid gap-2 sm:grid-cols-2">
                 <label className={radioCard(when === 'now')}>
                   <input type="radio" className="mt-0.5 h-5 w-5" name="when" checked={when === 'now'} onChange={() => setWhen('now')} />
-                  <span className="font-semibold">As soon as possible</span>
+                  <span className="font-semibold">{t('As soon as possible')}</span>
                 </label>
                 <label className={radioCard(when === 'later')}>
                   <input type="radio" className="mt-0.5 h-5 w-5" name="when" checked={when === 'later'} onChange={() => setWhen('later')} />
-                  <span className="font-semibold">At a time I choose</span>
+                  <span className="font-semibold">{t('At a time I choose')}</span>
                 </label>
               </div>
               {when === 'later' && (
                 <div className="mt-3 max-w-xs">
                   <Field
                     id="pickupAt"
-                    label="Pickup date and time"
+                    label={t('Pickup date and time')}
                     type="datetime-local"
                     min={localStamp(now)}
                     max={localStamp(latest)}
@@ -307,16 +312,16 @@ export function RideNew() {
               )}
               {direction === 'TO_CENTRE' && waitsUntil && (
                 <p className="mt-2 text-sm text-slate-700">
-                  {isDonor ? 'You' : 'This donor'} can donate again from {formatDate(waitsUntil)}, so choose a time on or after that day.
+                  {isDonor ? t('You can donate again from {date}, so choose a time on or after that day.', { date: formatDate(waitsUntil) }) : t('This donor can donate again from {date}, so choose a time on or after that day.', { date: formatDate(waitsUntil) })}
                 </p>
               )}
             </fieldset>
 
             <fieldset>
-              <legend className="block text-sm font-medium text-slate-800">Which ride?</legend>
+              <legend className="block text-sm font-medium text-slate-800">{t('Which ride?')}</legend>
               {/* Read out when the prices arrive, so a screen reader user knows the choices are there. */}
               <p className={quotes ? 'sr-only' : 'mt-1 text-sm text-slate-600'} role="status">
-                {quotes ? `${quotes.length} rides on offer.` : addressReady ? 'Asking for prices…' : 'Enter the address to see the rides on offer.'}
+                {quotes ? t('{n} rides on offer.', { n: quotes.length }) : addressReady ? t('Asking for prices…') : t('Enter the address to see the rides on offer.')}
               </p>
               <div className="mt-1 grid gap-2 sm:grid-cols-2">
                 {quotes?.map((quote) => {
@@ -335,15 +340,15 @@ export function RideNew() {
                       <span className="flex-1">
                         <span className="flex items-center gap-2 font-semibold">
                           <VehicleIcon partner={company} />
-                          {company.vehicleLabel}
-                          <span className="font-normal text-slate-700">{company.name}, simulated</span>
+                          {t(company.vehicleLabel)}
+                          <span className="font-normal text-slate-700">{t('{company}, simulated', { company: company.name })}</span>
                         </span>
                         <span className="block text-sm text-slate-700">
-                          About {quote.minutes} minutes, {kilometres(quote.distanceKm)}
-                          {company.seats && company.seats > 1 ? `. Room for ${company.seats}.` : '.'}
+                          {t('About {n} minutes, {km}', { n: quote.minutes, km: ltr(kilometres(quote.distanceKm)) })}
+                          {company.seats && company.seats > 1 ? `. ${t('Room for {n}.', { n: company.seats })}` : '.'}
                         </span>
                         <span className="mt-1 block text-sm">
-                          <span className="font-semibold">Free for {isDonor ? 'you' : 'the donor'}.</span> PCBB pays {rupees(quote.fareRupees)}.
+                          <span className="font-semibold">{isDonor ? t('Free for you.') : t('Free for the donor.')}</span> {t('PCBB pays {amount}.', { amount: ltr(rupees(quote.fareRupees)) })}
                         </span>
                       </span>
                     </label>
@@ -366,11 +371,14 @@ export function RideNew() {
                 />
                 <span>
                   <span className="font-medium">
-                    Share {your} first name, mobile number and this address with the ride company, for this trip only.
+                    {isDonor
+                      ? t('Share your first name, mobile number and this address with the ride company, for this trip only.')
+                      : t("Share the donor's first name, mobile number and this address with the ride company, for this trip only.")}
                   </span>
                   <span id="consent-note" className="block text-sm text-slate-700">
-                    The driver needs them to find and call {isDonor ? 'you' : 'the donor'}. Nothing else is shared: no CNIC, no blood group, no
-                    health details.
+                    {isDonor
+                      ? t('The driver needs them to find and call you. Nothing else is shared: no CNIC, no blood group, no health details.')
+                      : t('The driver needs them to find and call the donor. Nothing else is shared: no CNIC, no blood group, no health details.')}
                   </span>
                 </span>
               </label>
@@ -379,10 +387,10 @@ export function RideNew() {
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={busy}>
-                {busy ? 'Booking…' : 'Book this ride'}
+                {busy ? t('Booking…') : t('Book this ride')}
               </Button>
               <ButtonLink to={back} variant="secondary">
-                Cancel
+                {t('Cancel')}
               </ButtonLink>
             </div>
             <SimulatedRides names={data.partners.map((p) => p.name)} />
@@ -392,35 +400,35 @@ export function RideNew() {
         {/* The trip so far, filling in as the choices are made. Beside the
             form on a wide screen; a phone shows the form alone, which already
             says all of this. */}
-        <aside aria-label="The trip so far" className="hidden lg:sticky lg:top-6 lg:block">
-          <Card title="Your trip">
+        <aside aria-label={t('The trip so far')} className="hidden lg:sticky lg:top-6 lg:block">
+          <Card title={t('Your trip')}>
             <TripRoute
               toCentre={direction !== 'HOME'}
-              doorstep={place === 'registered' ? data.donor.registeredAddress : typed || 'Address not entered yet'}
+              doorstep={place === 'registered' ? data.donor.registeredAddress : typed || t('Address not entered yet')}
               centre={centre ?? null}
             />
             <dl className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-600">When</dt>
-                <dd className="text-right font-medium">
-                  {when === 'now' ? 'As soon as possible' : pickupAt ? formatDateTime(new Date(pickupAt).toISOString()) : 'Time not chosen yet'}
+                <dt className="text-slate-600">{t('When')}</dt>
+                <dd className="text-end font-medium">
+                  {when === 'now' ? t('As soon as possible') : pickupAt ? formatDateTime(new Date(pickupAt).toISOString()) : t('Time not chosen yet')}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-600">Ride</dt>
-                <dd className="text-right font-medium">
-                  {picked && pickedCompany ? `${pickedCompany.vehicleLabel}, about ${picked.minutes} minutes` : 'Not chosen yet'}
+                <dt className="text-slate-600">{t('Ride')}</dt>
+                <dd className="text-end font-medium">
+                  {picked && pickedCompany ? t('{vehicle}, about {n} minutes', { vehicle: t(pickedCompany.vehicleLabel), n: picked.minutes }) : t('Not chosen yet')}
                 </dd>
               </div>
               {picked && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-slate-600">PCBB pays</dt>
+                  <dt className="text-slate-600">{t('PCBB pays')}</dt>
                   <dd className="text-right font-medium tabular-nums">{rupees(picked.fareRupees)}</dd>
                 </div>
               )}
             </dl>
             <p className="mt-4 flex items-baseline justify-between gap-4 border-t border-slate-200 pt-4">
-              <span className="font-semibold">{isDonor ? 'You pay' : 'The donor pays'}</span>
+              <span className="font-semibold">{isDonor ? t('You pay') : t('The donor pays')}</span>
               <span className="font-display text-2xl font-bold tabular-nums text-emerald-800">Rs 0</span>
             </p>
           </Card>

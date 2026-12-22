@@ -4,6 +4,7 @@
 //
 // As everywhere in the app, a label carries an icon and words as well as a
 // colour, so its meaning never depends on telling colours apart.
+import { msg, rich, t } from '../lib/i18n';
 import { Ban, Bike, Building2, Car, Check, CircleCheck, CircleX, Clock, Gift as GiftIcon, House, Navigation, UserRound, type LucideIcon } from 'lucide-react';
 import { formatDateTime } from '../lib/format';
 import { GIFT_STATE_LABELS, RIDE_STATUS_LABELS, type GiftState, type RideDetail, type RidePartner, type RideStatus } from '../lib/care';
@@ -23,7 +24,7 @@ const RIDE_LOOK: Record<RideStatus, { tone: Tone; icon: LucideIcon }> = {
 export function RideChip({ status }: { status: RideStatus }) {
   return (
     <Chip tone={RIDE_LOOK[status].tone} icon={RIDE_LOOK[status].icon}>
-      {RIDE_STATUS_LABELS[status]}
+      {t(RIDE_STATUS_LABELS[status])}
     </Chip>
   );
 }
@@ -37,7 +38,7 @@ const GIFT_LOOK: Record<GiftState, { tone: Tone; icon: LucideIcon }> = {
 export function GiftChip({ state }: { state: GiftState }) {
   return (
     <Chip tone={GIFT_LOOK[state].tone} icon={GIFT_LOOK[state].icon}>
-      {GIFT_STATE_LABELS[state]}
+      {t(GIFT_STATE_LABELS[state])}
     </Chip>
   );
 }
@@ -49,7 +50,7 @@ export function VehicleIcon({ partner, className = 'h-5 w-5' }: { partner: Pick<
 }
 
 /** "Bykea", "Bykea or inDrive", "A, B or C". */
-const anyOf = (names: string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`);
+const anyOf = (names: string[]): string => (names.length <= 1 ? (names[0] ?? '') : t('{names} or {last}', { names: names.slice(0, -1).join(', '), last: names[names.length - 1]! }));
 
 /**
  * Says plainly that no real ride company is involved. Shown on every screen
@@ -60,8 +61,10 @@ export function SimulatedRides({ names = [], className = '' }: { names?: string[
   const unique = [...new Set(names)];
   return (
     <p className={`text-sm text-slate-600 ${className}`}>
-      <strong className="font-semibold text-slate-800">Demo.</strong> The ride companies are simulated. No real ride is booked, no
-      driver is sent, and PCBB has no agreement with {unique.length > 0 ? anyOf(unique) : 'any ride company'}.
+      {rich('{demo} The ride companies are simulated. No real ride is booked, no driver is sent, and PCBB has no agreement with {names}.', {
+        demo: <strong className="font-semibold text-slate-800">{t('Demo.')}</strong>,
+        names: unique.length > 0 ? anyOf(unique) : t('any ride company'),
+      })}
     </p>
   );
 }
@@ -70,8 +73,7 @@ export function SimulatedRides({ names = [], className = '' }: { names?: string[
 export function SimulatedShops({ className = '' }: { className?: string }) {
   return (
     <p className={`text-sm text-slate-600 ${className}`}>
-      <strong className="font-semibold text-slate-800">Demo.</strong> The partner shops are made up. No real shop gives out these
-      gifts.
+      {rich('{demo} The partner shops are made up. No real shop gives out these gifts.', { demo: <strong className="font-semibold text-slate-800">{t('Demo.')}</strong> })}
     </p>
   );
 }
@@ -79,11 +81,11 @@ export function SimulatedShops({ className = '' }: { className?: string }) {
 // ------------------------------------------------------------ Progress line
 
 const STEPS: { status: RideStatus; label: string }[] = [
-  { status: 'BOOKED', label: 'Booked' },
-  { status: 'DRIVER_ASSIGNED', label: 'Driver found' },
-  { status: 'ARRIVED', label: 'Driver at pickup' },
-  { status: 'ON_TRIP', label: 'On the way' },
-  { status: 'COMPLETED', label: 'Arrived' },
+  { status: 'BOOKED', label: msg('Booked') },
+  { status: 'DRIVER_ASSIGNED', label: msg('Driver found') },
+  { status: 'ARRIVED', label: msg('Driver at pickup') },
+  { status: 'ON_TRIP', label: msg('On the way') },
+  { status: 'COMPLETED', label: msg('Arrived') },
 ];
 
 /** Booked, driver found, driver at pickup, on the way, arrived: which are done, and which one is next. */
@@ -91,7 +93,7 @@ export function RideProgress({ ride }: { ride: Pick<RideDetail, 'events' | 'stat
   const reached = (status: RideStatus) => ride.events.find((event) => event.status === status);
   const next = ride.status === 'CANCELLED' ? -1 : STEPS.findIndex((step) => !reached(step.status));
   return (
-    <ol className="grid gap-4 sm:grid-cols-5" aria-label="Progress of this ride">
+    <ol className="grid gap-4 sm:grid-cols-5" aria-label={t('Progress of this ride')}>
       {STEPS.map((step, index) => {
         const event = reached(step.status);
         const isNext = index === next;
@@ -109,8 +111,8 @@ export function RideProgress({ ride }: { ride: Pick<RideDetail, 'events' | 'stat
             </div>
             <div className="sm:mt-2">
               <p className={`font-semibold ${event || isNext ? 'text-slate-900' : 'text-slate-500'}`}>
-                {step.label}
-                <span className="sr-only">{event ? ' (done)' : isNext ? ' (next)' : ' (not yet)'}</span>
+                {t(step.label)}
+                <span className="sr-only">{' '}{event ? t('(done)') : isNext ? t('(next)') : t('(not yet)')}</span>
               </p>
               {event && <p className="text-sm text-slate-600">{formatDateTime(event.at)}</p>}
             </div>
@@ -127,7 +129,7 @@ export function RideProgress({ ride }: { ride: Pick<RideDetail, 'events' | 'stat
  */
 export function TripRoute({ toCentre, doorstep, centre }: { toCentre: boolean; doorstep: string; centre: { name: string; address: string } | null }) {
   const home = { icon: House, title: doorstep, note: '' };
-  const place = { icon: Building2, title: centre?.name ?? 'Donation centre', note: centre?.address ?? '' };
+  const place = { icon: Building2, title: centre?.name ?? t('Donation centre'), note: centre?.address ?? '' };
   const stops = toCentre ? [home, place] : [place, home];
   return (
     <ol className="space-y-4">
@@ -135,9 +137,9 @@ export function TripRoute({ toCentre, doorstep, centre }: { toCentre: boolean; d
         <li key={index} className="flex gap-3">
           <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-600" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-sm text-slate-600">{index === 0 ? 'From' : 'To'}</p>
-            <p className="font-medium break-words">{title}</p>
-            {note && <p className="text-sm text-slate-700">{note}</p>}
+            <p className="text-sm text-slate-600">{index === 0 ? t('From') : t('To')}</p>
+            <p className="font-medium break-words"><bdi>{title}</bdi></p>
+            {note && <p className="text-sm text-slate-700"><bdi>{note}</bdi></p>}
           </div>
         </li>
       ))}

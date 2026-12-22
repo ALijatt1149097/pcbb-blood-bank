@@ -3,7 +3,7 @@
 //
 // The ride companies and the fruit shops are simulated. See
 // docs/software-engineering/RIDES-AND-GIFTS.md.
-import { msg } from './i18n';
+import { msg, t } from './i18n';
 import type { Page, Role } from '../api';
 
 // The server enforces permissions. These only decide what to show.
@@ -115,17 +115,17 @@ export function rideHeadline(ride: Pick<RideDetail, 'status' | 'direction' | 'pi
   switch (ride.status) {
     case 'BOOKED':
       // More than two minutes away means it was booked for later.
-      return new Date(ride.pickupAt).getTime() - now > 2 * 60 * 1000 ? 'Your ride is booked' : 'Finding you a driver';
+      return new Date(ride.pickupAt).getTime() - now > 2 * 60 * 1000 ? t('Your ride is booked') : t('Finding you a driver');
     case 'DRIVER_ASSIGNED':
-      return 'Your driver is on the way';
+      return t('Your driver is on the way');
     case 'ARRIVED':
-      return toCentre ? 'Your driver is waiting outside' : 'Your driver is waiting at the entrance';
+      return toCentre ? t('Your driver is waiting outside') : t('Your driver is waiting at the entrance');
     case 'ON_TRIP':
-      return toCentre ? 'On the way to the centre' : 'On the way home';
+      return toCentre ? t('On the way to the centre') : t('On the way home');
     case 'COMPLETED':
-      return toCentre ? 'You have arrived at the centre' : 'You are home';
+      return toCentre ? t('You have arrived at the centre') : t('You are home');
     case 'CANCELLED':
-      return 'This ride was cancelled';
+      return t('This ride was cancelled');
   }
 }
 
@@ -173,7 +173,7 @@ export interface GiftCounts {
   shops: number;
 }
 
-export const GIFT_STATE_LABELS: Record<GiftState, string> = { READY: 'Ready to collect', COLLECTED: 'Collected', EXPIRED: 'Expired' };
+export const GIFT_STATE_LABELS: Record<GiftState, string> = { READY: msg('Ready to collect'), COLLECTED: msg('Collected'), EXPIRED: msg('Expired') };
 
 /** What a partner shop's till shows when it opens. */
 export interface Till {
@@ -209,4 +209,4 @@ export const rupees = (amount: number): string => `Rs ${amount.toLocaleString('e
 export const kilometres = (km: number): string => `${km.toFixed(1)} km`;
 
 /** 1 day, 2 days. */
-export const days = (count: number): string => `${count} ${count === 1 ? 'day' : 'days'}`;
+export const days = (count: number): string => (count === 1 ? t('1 day') : t('{n} days', { n: count }));

@@ -3,7 +3,8 @@
 import type { Visit } from '../api';
 import { FULL_NAME } from './brand';
 import { dateLocale, formatDate } from './format';
-import { screenLang, t } from './i18n';
+import { ltr } from './compatibility';
+import { t } from './i18n';
 
 const asDate = (day: string): Date => new Date(`${day.slice(0, 10)}T00:00:00Z`);
 // Some browsers put a comma after the weekday ("Thursday, 24 December") and some do not. It is taken
@@ -16,7 +17,7 @@ export function timeText(slot: string): string {
   const hour = Number(slot.slice(0, 2));
   const time = `${hour % 12 === 0 ? 12 : hour % 12}:${slot.slice(3, 5)} ${hour < 12 ? 'am' : 'pm'}`;
   // Inside an Urdu sentence the clock time is kept together, left to right.
-  return screenLang() === 'ur' ? `\u2066${time}\u2069` : time;
+  return ltr(time);
 }
 
 /** Thursday 24 December 2026. */
@@ -102,7 +103,7 @@ export function saveFile(name: string, content: string, type: string): void {
 export function bookingReason(reason: string | null, eligibility: (reason: string) => string): string {
   if (!reason) return '';
   const open = /^There is already a visit booked \((.+)\)\. Change or cancel it first$/.exec(reason);
-  if (open) return t('There is already a visit booked ({number}). Change or cancel it first', { number: `\u2066${open[1]}\u2069` });
+  if (open) return t('There is already a visit booked ({number}). Change or cancel it first', { number: ltr(open[1]) });
   const early = /^The next donation is possible from (\d{4}-\d{2}-\d{2})\. Booking opens (\d+) days before that$/.exec(reason);
   if (early) return t('The next donation is possible from {date}. Booking opens {days} days before that', { date: formatDate(early[1]), days: early[2]! });
   const missed = /^(\d+) booked visits were missed in the last (\d+) days, so online booking is paused\. Phone or visit the blood bank and the staff will book for you$/.exec(reason);

@@ -1,6 +1,8 @@
 // The live map of a blood appeal: the shapes the API sends, and the small
 // sums the screen does with them.
 import type { RidePartner, RideQuote, RideStatus } from './care';
+import { ltr } from './compatibility';
+import { t } from './i18n';
 
 export interface Point {
   latitude: number;
@@ -87,15 +89,15 @@ export function distanceKm(a: Point, b: Point): number {
 }
 
 /** "850 m" or "3.2 km". */
-export const distanceText = (km: number): string => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1)} km`);
+export const distanceText = (km: number): string => ltr(km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1)} km`);
 
 /** "just now", "20 seconds ago", "3 minutes ago". */
 export function secondsAgo(value: string, now: number = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - new Date(value).getTime()) / 1000));
-  if (seconds < 10) return 'just now';
-  if (seconds < 60) return `${Math.round(seconds / 10) * 10} seconds ago`;
+  if (seconds < 10) return t('just now');
+  if (seconds < 60) return t('{n} seconds ago', { n: Math.round(seconds / 10) * 10 });
   const minutes = Math.round(seconds / 60);
-  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  return minutes === 1 ? t('1 minute ago') : t('{n} minutes ago', { n: minutes });
 }
 
 /** Where the map pictures come from. The only other website this app ever contacts. */

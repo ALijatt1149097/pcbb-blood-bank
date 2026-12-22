@@ -1,5 +1,6 @@
 // The list of rides. A donor sees their own, with the one under way on top.
 // The blood bank sees every donor's, and what the rides have cost.
+import { t } from '../lib/i18n';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { Page } from '../api';
@@ -18,15 +19,15 @@ type View = (typeof VIEWS)[number];
 function RideTable({ rides, showDonor, empty }: { rides: RideSummary[]; showDonor: boolean; empty: string }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-start text-sm">
         <thead className="bg-slate-100 text-slate-700">
           <tr>
-            <th scope="col" className="px-4 py-3">Ride</th>
-            {showDonor && <th scope="col" className="px-4 py-3">Donor</th>}
-            <th scope="col" className="px-4 py-3">Trip</th>
-            <th scope="col" className="px-4 py-3">Pickup</th>
-            <th scope="col" className="px-4 py-3">Status</th>
-            <th scope="col" className="px-4 py-3 text-right">Paid by PCBB</th>
+            <th scope="col" className="px-4 py-3">{t('Ride')}</th>
+            {showDonor && <th scope="col" className="px-4 py-3">{t('Donor')}</th>}
+            <th scope="col" className="px-4 py-3">{t('Trip')}</th>
+            <th scope="col" className="px-4 py-3">{t('Pickup')}</th>
+            <th scope="col" className="px-4 py-3">{t('Status')}</th>
+            <th scope="col" className="px-4 py-3 text-end">{t('Paid by PCBB')}</th>
           </tr>
         </thead>
         <tbody>
@@ -34,18 +35,18 @@ function RideTable({ rides, showDonor, empty }: { rides: RideSummary[]; showDono
             <tr key={ride.id} className="border-t border-slate-200 align-top">
               <td className="px-4 py-3">
                 <Link to={`/rides/${ride.id}`} className="whitespace-nowrap font-medium tabular-nums text-blue-800 underline">
-                  {ride.number}
+                  <bdi>{ride.number}</bdi>
                 </Link>
                 <span className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-xs text-slate-600">
                   <VehicleIcon partner={ride.partner} className="h-3.5 w-3.5" />
-                  {ride.partner.vehicleLabel}, {ride.partner.name}
+                  {t(ride.partner.vehicleLabel)}, <bdi>{ride.partner.name}</bdi>
                 </span>
               </td>
               {showDonor && (
                 <td className="px-4 py-3">
                   {ride.donor ? (
                     <Link to={`/donors/${ride.donor.id}`} className="text-blue-800 underline">
-                      {ride.donor.fullName}
+                      <bdi>{ride.donor.fullName}</bdi>
                     </Link>
                   ) : (
                     '–'
@@ -53,16 +54,16 @@ function RideTable({ rides, showDonor, empty }: { rides: RideSummary[]; showDono
                 </td>
               )}
               <td className="px-4 py-3">
-                {DIRECTION_LABELS[ride.direction]}
+                {t(DIRECTION_LABELS[ride.direction])}
                 <span className="block text-xs text-slate-600">
-                  {ride.centre.name}, {kilometres(ride.distanceKm)}
+                  <bdi>{ride.centre.name}</bdi>, <bdi>{kilometres(ride.distanceKm)}</bdi>
                 </span>
               </td>
               <td className="whitespace-nowrap px-4 py-3">{formatDateTime(ride.pickupAt)}</td>
               <td className="px-4 py-3">
                 <RideChip status={ride.status} />
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{ride.status === 'CANCELLED' ? '–' : rupees(ride.fareRupees)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-end tabular-nums" dir="ltr">{ride.status === 'CANCELLED' ? '–' : rupees(ride.fareRupees)}</td>
             </tr>
           ))}
           {rides.length === 0 && (
@@ -82,7 +83,7 @@ function RideTable({ rides, showDonor, empty }: { rides: RideSummary[]; showDono
 function MyRides() {
   const rides = useLoad<Page<RideSummary>>('/rides?pageSize=50');
   if (rides.error) return <Alert>{rides.error}</Alert>;
-  if (!rides.data) return <p className="text-slate-600">Loading your rides…</p>;
+  if (!rides.data) return <p className="text-slate-600">{t('Loading your rides…')}</p>;
   const current = rides.data.items.find((ride) => isOpenRide(ride.status));
   const earlier = rides.data.items.filter((ride) => ride !== current);
 
@@ -91,33 +92,33 @@ function MyRides() {
       {current ? (
         <section aria-labelledby="current-ride" className="rounded-2xl border border-brand-200 bg-white p-6">
           <h2 id="current-ride" className="text-sm font-semibold uppercase tracking-wide text-brand-700">
-            Your ride now
+            {t('Your ride now')}
           </h2>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xl font-bold">
-                {DIRECTION_LABELS[current.direction]}, {current.partner.vehicleLabel.toLowerCase()}
+                {t(DIRECTION_LABELS[current.direction])}, {t(current.partner.vehicleLabel).toLowerCase()}
               </p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
                 <RideChip status={current.status} />
-                <span>Pickup {formatDateTime(current.pickupAt)}</span>
+                <span>{t('Pickup {when}', { when: formatDateTime(current.pickupAt) })}</span>
               </p>
             </div>
             <ButtonLink to={`/rides/${current.id}`}>
-              Follow this ride <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {t('Follow this ride')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
           </div>
         </section>
       ) : (
         <section aria-labelledby="no-ride" className="rounded-2xl border border-slate-200 bg-white p-6">
           <h2 id="no-ride" className="text-xl font-bold">
-            Need a lift to donate?
+            {t('Need a lift to donate?')}
           </h2>
           <p className="mt-1 max-w-2xl text-slate-700">
-            PCBB sends a motorbike or a car to your door, takes you to the donation centre and brings you home again. You pay nothing.
+            {t('PCBB sends a motorbike or a car to your door, takes you to the donation centre and brings you home again. You pay nothing.')}
           </p>
           <div className="mt-4">
-            <ButtonLink to="/rides/new">Book a ride</ButtonLink>
+            <ButtonLink to="/rides/new">{t('Book a ride')}</ButtonLink>
           </div>
         </section>
       )}
@@ -125,7 +126,7 @@ function MyRides() {
       {earlier.length > 0 && (
         <section aria-labelledby="earlier-rides">
           <h2 id="earlier-rides" className="mb-3 text-lg font-semibold">
-            Earlier rides
+            {t('Earlier rides')}
           </h2>
           <RideTable rides={earlier} showDonor={false} empty="" />
         </section>
@@ -143,9 +144,9 @@ function AllRides() {
   const list = useLoad<Page<RideSummary>>(`/rides?view=${view}&page=${page}`);
   const counts = useLoad<RideCounts>('/rides/summary');
   const empty: Record<View, string> = {
-    open: 'No ride is under way right now.',
-    done: 'No ride is finished yet.',
-    all: 'No rides have been booked yet.',
+    open: t('No ride is under way right now.'),
+    done: t('No ride is finished yet.'),
+    all: t('No rides have been booked yet.'),
   };
 
   return (
@@ -154,9 +155,9 @@ function AllRides() {
         <dl className="mb-6 flex flex-wrap gap-x-12 gap-y-4">
           {(
             [
-              ['On the road now', String(counts.data.open)],
-              ['Finished this month', String(counts.data.completedThisMonth)],
-              ['Paid for rides this month', rupees(counts.data.spentThisMonthRupees)],
+              [t('On the road now'), String(counts.data.open)],
+              [t('Finished this month'), String(counts.data.completedThisMonth)],
+              [t('Paid for rides this month'), rupees(counts.data.spentThisMonthRupees)],
             ] as const
           ).map(([label, value]) => (
             <div key={label}>
@@ -167,11 +168,11 @@ function AllRides() {
         </dl>
       )}
       <FilterLinks
-        label="Which rides to show"
+        label={t('Which rides to show')}
         options={[
-          { value: 'all', label: 'All' },
-          { value: 'open', label: 'Under way', count: counts.data?.open },
-          { value: 'done', label: 'Finished' },
+          { value: 'all', label: t('All') },
+          { value: 'open', label: t('Under way'), count: counts.data?.open },
+          { value: 'done', label: t('Finished') },
         ]}
         current={view}
         onChange={(value) => setParams(value === 'all' ? {} : { view: value })}
@@ -181,7 +182,7 @@ function AllRides() {
         {list.data && (
           <>
             <p className="mb-2 text-sm text-slate-700" role="status">
-              {list.data.total} {list.data.total === 1 ? 'ride' : 'rides'}.
+              {list.data.total === 1 ? t('1 ride.') : t('{n} rides.', { n: list.data.total })}
             </p>
             <RideTable rides={list.data.items} showDonor empty={empty[view]} />
             <Pager
@@ -204,13 +205,13 @@ export function Rides() {
   const isDonor = user.role === 'DONOR';
   return (
     <>
-      <PageTitle title={isDonor ? 'Rides' : 'Donor rides'} />
+      <PageTitle title={isDonor ? t('Rides') : t('Donor rides')} />
       <p className="-mt-3 mb-6 max-w-3xl text-slate-700">
         {isDonor
-          ? 'A free ride to the donation centre and back home. PCBB pays the fare.'
+          ? t('A free ride to the donation centre and back home. PCBB pays the fare.')
           : canBookRides(user.role)
-            ? 'Free rides that bring donors to a centre and take them home. To book one for a donor at the counter, open the donor and choose “Book a ride”.'
-            : 'Free rides that bring donors to a centre and take them home, with what each one cost.'}
+            ? t('Free rides that bring donors to a centre and take them home. To book one for a donor at the counter, open the donor and choose “Book a ride”.')
+            : t('Free rides that bring donors to a centre and take them home, with what each one cost.')}
       </p>
       {isDonor ? <MyRides /> : <AllRides />}
     </>

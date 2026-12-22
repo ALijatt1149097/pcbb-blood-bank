@@ -21,9 +21,10 @@ PCBB can be read in English or in Urdu. This page explains how that works, what 
 | Donor | The first screen after signing in (My record), My account |
 | Blood appeals | The public board, the page of one appeal, My appeals and offers, the form that posts an appeal (for a person and for a hospital) |
 | Donor visits | My appointments, booking or changing a visit, the donor card, My rewards with badges and the certificate |
+| Rides | A donor's rides, booking a ride, following one ride, and the live map inside the page of one appeal |
 | Messages | Mistakes in forms, and the server's sign-in, sign-up and account messages |
 
-Every other screen is **still in English**. That includes the live map inside the page of one appeal, rides, gifts, alerts, family circle, thalassaemia, drives, map, leaderboard, the Google sign-in screens, and all staff, hospital, lab, shop and admin screens.
+Every other screen is **still in English**. That includes gifts, alerts, family circle, thalassaemia, drives, map, leaderboard, the Google sign-in screens, and all staff, hospital, lab, shop and admin screens.
 
 A screen that is not translated yet is not shown half and half. It stays wholly in English and left to right, inside the Urdu menu, with one line in Urdu at the top that says so. Mixing the two would mirror English sentences and tables, which is harder to read than plain English.
 
