@@ -1,5 +1,6 @@
 // Admin > Accounts: everyone who can sign in to PCBB. Staff are shown first,
 // because those are the accounts an admin creates and looks after.
+import { msg, t } from '../../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ROLE_LABELS, type Page, type Role } from '../../api';
@@ -13,13 +14,13 @@ import { useLoad } from '../../lib/hooks';
 const ROLE_CHOICES = ['STAFF', ...STAFF_ROLES, 'PARTNER_SHOP', 'DONOR', 'ALL'] as const;
 type RoleChoice = (typeof ROLE_CHOICES)[number];
 const ROLE_CHOICE_LABELS: Record<RoleChoice, string> = {
-  STAFF: 'All staff',
+  STAFF: msg('All staff'),
   ...(ROLE_LABELS as Record<Role, string>),
-  ALL: 'Everyone',
+  ALL: msg('Everyone'),
 };
 const STATUSES = ['ANY', 'ACTIVE', 'WAITING', 'OFF'] as const;
 type StatusChoice = (typeof STATUSES)[number];
-const STATUS_LABELS: Record<StatusChoice, string> = { ANY: 'Any state', ACTIVE: 'Active', WAITING: 'No password yet', OFF: 'Turned off' };
+const STATUS_LABELS: Record<StatusChoice, string> = { ANY: msg('Any state'), ACTIVE: msg('Active'), WAITING: msg('No password yet'), OFF: msg('Turned off') };
 
 export function AdminAccountsPage() {
   const [params, setParams] = useSearchParams();
@@ -53,16 +54,16 @@ export function AdminAccountsPage() {
 
   return (
     <>
-      <PageTitle title="Accounts">
-        <ButtonLink to="/admin/accounts/new">Add a staff account</ButtonLink>
+      <PageTitle title={t('Accounts')}>
+        <ButtonLink to="/admin/accounts/new">{t('Add a staff account')}</ButtonLink>
       </PageTitle>
       <AdminNav />
 
       <form onSubmit={submitSearch} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end" role="search">
-        <Field id="search" label="Name or email" type="search" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <Field id="search" label={t('Name or email')} type="search" value={draft} onChange={(e) => setDraft(e.target.value)} />
         <Select
           id="role"
-          label="Role"
+          label={t('Role')}
           value={shownRole}
           onChange={(e) => {
             setShownRole(e.target.value as RoleChoice);
@@ -71,19 +72,19 @@ export function AdminAccountsPage() {
         >
           {ROLE_CHOICES.map((choice) => (
             <option key={choice} value={choice}>
-              {ROLE_CHOICE_LABELS[choice]}
+              {t(ROLE_CHOICE_LABELS[choice])}
             </option>
           ))}
         </Select>
         <Button type="submit" variant="secondary">
-          Search
+          {t('Search')}
         </Button>
       </form>
 
       <div className="mt-4">
         <FilterLinks
-          label="Which accounts to show"
-          options={STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))}
+          label={t('Which accounts to show')}
+          options={STATUSES.map((value) => ({ value, label: t(STATUS_LABELS[value]) }))}
           current={status}
           onChange={(value) => update({ status: value === 'ANY' ? '' : value })}
         />
@@ -94,16 +95,16 @@ export function AdminAccountsPage() {
         {list.data && (
           <>
             <p className="mb-2 text-sm text-slate-700" role="status">
-              {list.data.total} {list.data.total === 1 ? 'account' : 'accounts'}.
+              {list.data.total === 1 ? t('1 account.') : t('{n} accounts.', { n: list.data.total })}
             </p>
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead className="bg-slate-100 text-slate-700">
                   <tr>
-                    <th scope="col" className="px-4 py-3">Name and login ID</th>
-                    <th scope="col" className="px-4 py-3">Role</th>
-                    <th scope="col" className="px-4 py-3">State</th>
-                    <th scope="col" className="px-4 py-3">Last sign-in</th>
+                    <th scope="col" className="px-4 py-3">{t('Name and login ID')}</th>
+                    <th scope="col" className="px-4 py-3">{t('Role')}</th>
+                    <th scope="col" className="px-4 py-3">{t('State')}</th>
+                    <th scope="col" className="px-4 py-3">{t('Last sign-in')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -111,28 +112,28 @@ export function AdminAccountsPage() {
                     <tr key={account.id} className="border-t border-slate-200 align-top">
                       <td className="px-4 py-3">
                         <Link to={`/admin/accounts/${account.id}`} className="font-medium text-blue-800 underline">
-                          {account.fullName}
+                          <bdi>{account.fullName}</bdi>
                         </Link>
-                        {account.isYou && <span className="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-xs font-semibold text-slate-800">You</span>}
-                        <span className="block break-all text-xs text-slate-600">{account.email}</span>
+                        {account.isYou && <span className="ms-2 rounded bg-slate-200 px-1.5 py-0.5 text-xs font-semibold text-slate-800">{t('You')}</span>}
+                        <bdi dir="ltr" className="block break-all text-xs text-slate-600 rtl:text-end">{account.email}</bdi>
                       </td>
                       <td className="px-4 py-3">
-                        {ROLE_LABELS[account.role]}
-                        {account.hospital && <span className="block text-xs text-slate-600">{account.hospital.name}</span>}
+                        {t(ROLE_LABELS[account.role])}
+                        {account.hospital && <span className="block text-xs text-slate-600"><bdi>{account.hospital.name}</bdi></span>}
                       </td>
                       <td className="px-4 py-3">
                         <AccountChip status={account.status} />
                         {account.status === 'WAITING' && (
-                          <span className="mt-1 block text-xs text-slate-600">{account.codePending ? 'Code issued, not used yet' : 'Code ran out. Reset to issue a new one'}</span>
+                          <span className="mt-1 block text-xs text-slate-600">{account.codePending ? t('Code issued, not used yet') : t('Code ran out. Reset to issue a new one')}</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 tabular-nums">{account.lastLoginAt ? formatDateTime(account.lastLoginAt) : 'Never'}</td>
+                      <td className="whitespace-nowrap px-4 py-3 tabular-nums">{account.lastLoginAt ? formatDateTime(account.lastLoginAt) : t('Never')}</td>
                     </tr>
                   ))}
                   {list.data.items.length === 0 && (
                     <tr>
                       <td colSpan={4} className="px-4 py-8 text-center text-slate-600">
-                        No account matches.
+                        {t('No account matches.')}
                       </td>
                     </tr>
                   )}

@@ -5,7 +5,7 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, renderAt } from '../test-helpers';
-import { currentLang, isUrduReady, rich, setLang, t, tc } from './i18n';
+import { contentLanguage, currentLang, isUrduReady, noteScreen, rich, setLang, t, tc } from './i18n';
 import { UR } from './i18n-ur';
 
 // Every source file of the app, as text, so the words given to t() can be read out of them.
@@ -135,20 +135,27 @@ describe('switching language', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('اپنے شناختی کارڈ کے پورے 13 ہندسے لکھیں');
   });
 
-  it('leaves a screen that is not translated yet wholly in English, and says so', async () => {
-    // Every public screen is in Urdu now. The staff screens are not, so the activity log is the example.
+  it('shows the admin control panel and the activity log in Urdu', async () => {
     fakeApi({ user: { id: 's1', email: 'staff@example.com', fullName: 'Bilal Ahmed', role: 'AUDITOR', hospital: null, nadraVerified: true } });
     await setLang('ur');
     renderAt('/activity');
     const main = await screen.findByRole('main');
-    await waitFor(() => expect(main).toHaveAttribute('lang', 'en'));
-    expect(main).toHaveAttribute('dir', 'ltr');
-    expect(screen.getByText('یہ صفحہ فی الحال انگریزی میں ہے۔ اردو جلد آ رہی ہے۔')).toBeInTheDocument();
-    // The frame around it is in Urdu all the same.
-    expect(screen.getByRole('button', { name: 'سائن آؤٹ' })).toBeInTheDocument();
-    // Its own words, and anything shared that it draws, stay English.
+    expect(await screen.findByRole('heading', { level: 1, name: 'سرگرمیوں کا ریکارڈ' })).toBeInTheDocument();
+    expect(main).not.toHaveAttribute('lang', 'en');
+    expect(screen.queryByText('یہ صفحہ فی الحال انگریزی میں ہے۔ اردو جلد آ رہی ہے۔')).toBeNull();
+  });
+
+  it('keeps a screen added later wholly in English until it is put in the list', async () => {
+    // Every screen is in Urdu now, so the example is an address that does not exist yet.
+    await setLang('ur');
+    noteScreen('/a-screen-added-later', 'BANK_STAFF');
+    expect(contentLanguage()).toEqual({ lang: 'en', dir: 'ltr' });
+    // Its own words, and anything shared that it draws, stay English. The frame is in Urdu all the same.
     expect(t('Sign in')).toBe('Sign in');
     expect(tc('Sign in')).toBe('سائن اِن');
+    noteScreen('/', null);
+    expect(contentLanguage()).toEqual({});
+    expect(t('Sign in')).toBe('سائن اِن');
   });
 
   it('shows "Page not found" in Urdu', async () => {
@@ -187,6 +194,8 @@ describe('the helpers', () => {
     expect(isUrduReady('/stock', 'BANK_STAFF')).toBe(true);
     expect(isUrduReady('/forecast', 'BANK_STAFF')).toBe(true);
     expect(isUrduReady('/alerts/new', 'BANK_STAFF')).toBe(true);
-    expect(isUrduReady('/activity', 'AUDITOR')).toBe(false);
+    expect(isUrduReady('/activity', 'AUDITOR')).toBe(true);
+    expect(isUrduReady('/admin/accounts/abc', 'SUPER_ADMIN')).toBe(true);
+    expect(isUrduReady('/a-screen-added-later', 'BANK_STAFF')).toBe(false);
   });
 });

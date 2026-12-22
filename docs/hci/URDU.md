@@ -29,11 +29,12 @@ PCBB can be read in English or in Urdu. This page explains how that works, what 
 | Stock and requests | Blood stock, one blood bag (lab results, removing a bag), the list of hospital requests, one request (decision, hand-over, delivery, history) and the form a hospital uses to ask for blood |
 | Desk, forecast and managing | The donation desk with the card scanner, the shortage forecast with its charts, managing blood drives, and managing public appeals |
 | Alerts, plans and the till | Sending an alert and the page of one alert, registering a thalassaemia patient and the page of one care plan, the partner shop's gift till, and what staff see of appointments, rides, gifts, alerts and care plans |
+| Admin panel and activity log | The admin control panel (overview and system health, accounts, one account, adding a staff account, hospitals, site settings) and the activity log with its filters and the names of what happened |
 | Messages | Mistakes in forms, and the server's sign-in, sign-up and account messages |
 
-Only two things are **still in English**: the admin control panel and the activity log. Every other screen, for visitors, donors, staff, hospitals, the lab and partner shops, is in Urdu.
+**Every screen is in Urdu now**, for visitors, donors, staff, hospitals, the lab, partner shops, auditors and admins. A few small things are still in English: the alert message each donor gets and some error sentences on staff screens (both are written by the server), the detail column of the activity log, the ready-made WhatsApp share messages, and names typed by people.
 
-A screen that is not translated yet is not shown half and half. It stays wholly in English and left to right, inside the Urdu menu, with one line in Urdu at the top that says so. Mixing the two would mirror English sentences and tables, which is harder to read than plain English.
+A screen added later, and not translated yet, is not shown half and half. It stays wholly in English and left to right, inside the Urdu menu, with one line in Urdu at the top that says so. Mixing the two would mirror English sentences and tables, which is harder to read than plain English.
 
 ## How it works (for the Software Engineering report)
 

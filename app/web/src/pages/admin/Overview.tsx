@@ -1,5 +1,6 @@
 // Admin > Overview: is the system well, how much is in it, and what
 // happened lately. The first screen of the admin control panel.
+import { t } from '../../lib/i18n';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ROLE_LABELS, type Role } from '../../api';
@@ -42,119 +43,119 @@ export function AdminOverviewPage() {
 
   return (
     <>
-      <PageTitle title="Admin control panel" tabTitle="Admin">
+      <PageTitle title={t('Admin control panel')} tabTitle={t('Admin')}>
         <Button variant="secondary" onClick={overview.reload}>
-          Check again
+          {t('Check again')}
         </Button>
       </PageTitle>
       <AdminNav />
       {overview.error && <Alert>{overview.error}</Alert>}
-      {!data && !overview.error && <p className="text-slate-600">Checking the system…</p>}
+      {!data && !overview.error && <p className="text-slate-600">{t('Checking the system…')}</p>}
 
       {data && (
         <div className="space-y-8">
           <section aria-labelledby="health-title">
             <h2 id="health-title" className="mb-1 text-lg font-semibold">
-              System health
+              {t('System health')}
             </h2>
             <p className="mb-3 text-sm text-slate-600" role="status">
-              Checked {formatDateTime(data.health.checkedAt)}.{' '}
-              {data.health.database.ok && data.health.idService.ok ? 'Every part is answering.' : 'One part needs attention.'}
+              {t('Checked {when}.', { when: formatDateTime(data.health.checkedAt) })}{' '}
+              {data.health.database.ok && data.health.idService.ok ? t('Every part is answering.') : t('One part needs attention.')}
             </p>
             <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 md:grid-cols-3">
               <Part
-                name="Website and API"
+                name={t('Website and API')}
                 ok={data.health.api.ok}
                 facts={[
                   [
-                    'Version',
+                    t('Version'),
                     data.health.api.version ? (
                       <a href={`${REPO_URL}/commit/${data.health.api.version}`} className="font-mono text-blue-800 underline" rel="noreferrer">
                         {data.health.api.version.slice(0, 7)}
                       </a>
                     ) : (
-                      'Not set (a development copy)'
+                      t('Not set (a development copy)')
                     ),
                   ],
-                  ['Running for', durationText(data.health.api.uptimeSeconds)],
-                  ['Memory in use', `${data.health.api.memoryMb} MB`],
+                  [t('Running for'), <bdi>{durationText(data.health.api.uptimeSeconds)}</bdi>],
+                  [t('Memory in use'), <bdi dir="ltr">{data.health.api.memoryMb} MB</bdi>],
                 ]}
               />
               <Part
-                name="Database"
+                name={t('Database')}
                 ok={data.health.database.ok}
                 problem={data.health.database.problem}
                 facts={[
-                  ['Answered in', data.health.database.ms === null ? '–' : `${data.health.database.ms} ms`],
-                  ['Size on disk', sizeText(data.health.database.sizeBytes)],
+                  [t('Answered in'), data.health.database.ms === null ? '–' : <bdi dir="ltr">{data.health.database.ms} ms</bdi>],
+                  [t('Size on disk'), <bdi dir="ltr">{sizeText(data.health.database.sizeBytes)}</bdi>],
                 ]}
               />
               <Part
-                name="ID service (NADRA check)"
+                name={t('ID service (NADRA check)')}
                 ok={data.health.idService.ok}
                 problem={data.health.idService.problem}
-                facts={[['Answered in', data.health.idService.ms === null ? '–' : `${data.health.idService.ms} ms`]]}
+                facts={[[t('Answered in'), data.health.idService.ms === null ? '–' : <bdi dir="ltr">{data.health.idService.ms} ms</bdi>]]}
               />
             </ul>
           </section>
 
           <section aria-labelledby="site-title">
             <h2 id="site-title" className="mb-3 text-lg font-semibold">
-              The public site right now
+              {t('The public site right now')}
             </h2>
             <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-2">
               <li className="flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-4">
-                <span className="font-medium">Announcement on every page</span>
+                <span className="font-medium">{t('Announcement on every page')}</span>
                 {data.site.announcementOn ? (
-                  <Chip tone="blue" icon={Megaphone}>Showing</Chip>
+                  <Chip tone="blue" icon={Megaphone}>{t('Showing')}</Chip>
                 ) : (
-                  <Chip tone="grey" icon={CirclePause}>Off</Chip>
+                  <Chip tone="grey" icon={CirclePause}>{t('Off')}</Chip>
                 )}
               </li>
               <li className="flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-4">
-                <span className="font-medium">New accounts (sign-up)</span>
+                <span className="font-medium">{t('New accounts (sign-up)')}</span>
                 {data.site.registrationOpen ? (
-                  <Chip tone="green" icon={CircleCheck}>Open</Chip>
+                  <Chip tone="green" icon={CircleCheck}>{t('Open')}</Chip>
                 ) : (
-                  <Chip tone="amber" icon={CirclePause}>Paused</Chip>
+                  <Chip tone="amber" icon={CirclePause}>{t('Paused')}</Chip>
                 )}
               </li>
             </ul>
             <p className="mt-2 text-sm">
               <Link to="/admin/settings" className="font-medium text-blue-800 underline">
-                Change these in Site settings
+                {t('Change these in Site settings')}
               </Link>
             </p>
           </section>
 
           <section aria-labelledby="day-title">
             <h2 id="day-title" className="mb-1 text-lg font-semibold">
-              The last 24 hours
+              {t('The last 24 hours')}
             </h2>
-            <p className="mb-3 text-sm text-slate-600">Each number opens the lines behind it in the activity log.</p>
+            <p className="mb-3 text-sm text-slate-600">{t('Each number opens the lines behind it in the activity log.')}</p>
             <Figures wide={5}>
-              <Figure to="/activity?group=SIGN_IN" count={data.lastDay.signIns} label="Sign-ins" />
+              <Figure to="/activity?group=SIGN_IN" count={data.lastDay.signIns} label={t('Sign-ins')} />
               <Figure
                 to="/activity?group=SIGN_IN&problems=1"
                 count={data.lastDay.failedSignIns + data.lastDay.refusedSignIns}
-                label="Sign-ins refused"
-                note="Wrong password, or account off"
+                label={t('Sign-ins refused')}
+                note={t('Wrong password, or account off')}
                 alert
               />
-              <Figure to="/activity?q=identity+check" count={data.lastDay.identityFailures} label="Identity checks failed" note="Card details that did not match" alert />
-              <Figure to="/activity?q=REGISTER" count={data.lastDay.newAccounts} label="New accounts" />
-              <Figure to="/activity?group=ADMIN" count={data.lastDay.adminChanges} label="Admin changes" />
+              <Figure to="/activity?q=identity+check" count={data.lastDay.identityFailures} label={t('Identity checks failed')} note={t('Card details that did not match')} alert />
+              <Figure to="/activity?q=REGISTER" count={data.lastDay.newAccounts} label={t('New accounts')} />
+              <Figure to="/activity?group=ADMIN" count={data.lastDay.adminChanges} label={t('Admin changes')} />
             </Figures>
           </section>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card title="Accounts">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Accounts by role</caption>
+            <Card title={t('Accounts')}>
+              <table className="w-full text-start text-sm">
+                <caption className="sr-only">{t('Accounts by role')}</caption>
                 <thead className="text-slate-600">
                   <tr>
-                    <th scope="col" className="pb-2 font-medium">Role</th>
-                    <th scope="col" className="pb-2 text-right font-medium">Accounts</th>
+                    <th scope="col" className="pb-2 font-medium">{t('Role')}</th>
+                    <th scope="col" className="pb-2 text-end font-medium">{t('Accounts')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -162,39 +163,39 @@ export function AdminOverviewPage() {
                     <tr key={role} className="border-t border-slate-200">
                       <th scope="row" className="py-2 font-normal">
                         <Link to={`/admin/accounts?role=${role}`} className="font-medium text-blue-800 underline">
-                          {ROLE_LABELS[role]}
+                          {t(ROLE_LABELS[role])}
                         </Link>
                       </th>
-                      <td className="py-2 text-right tabular-nums">{data.accounts.byRole[role].toLocaleString('en-GB')}</td>
+                      <td className="py-2 text-end tabular-nums">{data.accounts.byRole[role].toLocaleString('en-GB')}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr className="border-t-2 border-slate-300 font-semibold">
-                    <th scope="row" className="py-2">All accounts</th>
-                    <td className="py-2 text-right tabular-nums">{data.accounts.total.toLocaleString('en-GB')}</td>
+                    <th scope="row" className="py-2">{t('All accounts')}</th>
+                    <td className="py-2 text-end tabular-nums">{data.accounts.total.toLocaleString('en-GB')}</td>
                   </tr>
                 </tfoot>
               </table>
               <p className="mt-3 text-sm text-slate-700">
                 <Link to="/admin/accounts?role=ALL&status=OFF" className="font-medium text-blue-800 underline">
-                  {data.accounts.off} turned off
+                  {t('{n} turned off', { n: data.accounts.off })}
                 </Link>
                 {' · '}
                 <Link to="/admin/accounts?role=ALL&status=WAITING" className="font-medium text-blue-800 underline">
-                  {data.accounts.waiting} with no password yet
+                  {t('{n} with no password yet', { n: data.accounts.waiting })}
                 </Link>
               </p>
             </Card>
 
-            <Card title="Sign-ins, day by day">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Sign-ins on each of the last seven days, Pakistan time</caption>
+            <Card title={t('Sign-ins, day by day')}>
+              <table className="w-full text-start text-sm">
+                <caption className="sr-only">{t('Sign-ins on each of the last seven days, Pakistan time')}</caption>
                 <thead className="text-slate-600">
                   <tr>
-                    <th scope="col" className="pb-2 font-medium">Day</th>
-                    <th scope="col" className="pb-2 text-right font-medium">Signed in</th>
-                    <th scope="col" className="pb-2 text-right font-medium">Refused</th>
+                    <th scope="col" className="pb-2 font-medium">{t('Day')}</th>
+                    <th scope="col" className="pb-2 text-end font-medium">{t('Signed in')}</th>
+                    <th scope="col" className="pb-2 text-end font-medium">{t('Refused')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -202,63 +203,62 @@ export function AdminOverviewPage() {
                     <tr key={day.day} className="border-t border-slate-200">
                       <th scope="row" className="py-2 font-normal">
                         {formatDate(day.day)}
-                        {index === 0 && <span className="text-slate-600"> (today)</span>}
+                        {index === 0 && <span className="text-slate-600"> {t('(today)')}</span>}
                       </th>
-                      <td className="py-2 text-right tabular-nums">{day.ok}</td>
-                      <td className={`py-2 text-right tabular-nums ${day.failed > 0 ? 'font-semibold' : 'text-slate-500'}`}>{day.failed}</td>
+                      <td className="py-2 text-end tabular-nums">{day.ok}</td>
+                      <td className={`py-2 text-end tabular-nums ${day.failed > 0 ? 'font-semibold' : 'text-slate-500'}`}>{day.failed}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <p className="mt-3 text-sm text-slate-600">
-                A day with many refused sign-ins and few successful ones can mean someone is guessing passwords.
+                {t('A day with many refused sign-ins and few successful ones can mean someone is guessing passwords.')}
               </p>
             </Card>
           </div>
 
           <section aria-labelledby="records-title">
             <h2 id="records-title" className="mb-3 text-lg font-semibold">
-              What PCBB holds
+              {t('What PCBB holds')}
             </h2>
             <Figures wide={6}>
-              <Figure to="/admin/hospitals" count={data.records.hospitals} label="Hospitals" />
-              <Figure to="/donors" count={data.records.donors} label="Donors" />
-              <Figure to="/donors" count={data.records.donations} label="Donations" />
-              <Figure to="/stock?view=all" count={data.records.bags} label="Blood bags" />
-              <Figure to="/requests?view=all" count={data.records.requests} label="Hospital requests" />
-              <Figure to="/activity" count={data.records.auditLines} label="Activity log lines" />
+              <Figure to="/admin/hospitals" count={data.records.hospitals} label={t('Hospitals')} />
+              <Figure to="/donors" count={data.records.donors} label={t('Donors')} />
+              <Figure to="/donors" count={data.records.donations} label={t('Donations')} />
+              <Figure to="/stock?view=all" count={data.records.bags} label={t('Blood bags')} />
+              <Figure to="/requests?view=all" count={data.records.requests} label={t('Hospital requests')} />
+              <Figure to="/activity" count={data.records.auditLines} label={t('Activity log lines')} />
             </Figures>
           </section>
 
           <section aria-labelledby="changes-title">
             <h2 id="changes-title" className="mb-3 text-lg font-semibold">
-              Latest admin changes
+              {t('Latest admin changes')}
             </h2>
-            <ActivityTable lines={data.recentChanges} linkPeople empty="Nothing has been changed from the admin panel yet." />
+            <ActivityTable lines={data.recentChanges} linkPeople empty={t('Nothing has been changed from the admin panel yet.')} />
             <p className="mt-2 text-sm">
               <Link to="/activity?group=ADMIN" className="font-medium text-blue-800 underline">
-                All admin changes in the activity log
+                {t('All admin changes in the activity log')}
               </Link>
             </p>
           </section>
 
-          <Card title="What is managed outside this panel">
+          <Card title={t('What is managed outside this panel')}>
             <p className="text-sm text-slate-700">
-              This panel manages what is inside PCBB. The server it runs on is managed in two other places: new versions go
-              live from GitHub, and the server, its backups and its logs are in the AWS console.
+              {t('This panel manages what is inside PCBB. The server it runs on is managed in two other places: new versions go live from GitHub, and the server, its backups and its logs are in the AWS console.')}
             </p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+            <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">
               <li>
                 <a href={`${REPO_URL}/blob/main/docs/cloud/OPERATIONS.md`} className="font-medium text-blue-800 underline" rel="noreferrer">
-                  Running PCBB day to day
+                  {t('Running PCBB day to day')}
                 </a>
-                : restart, roll back, backups, logs, and what to do when a part above is not answering
+                {t(': restart, roll back, backups, logs, and what to do when a part above is not answering')}
               </li>
               <li>
                 <a href={`${REPO_URL}/actions`} className="font-medium text-blue-800 underline" rel="noreferrer">
-                  Deploys on GitHub Actions
+                  {t('Deploys on GitHub Actions')}
                 </a>
-                : every version that went live, and whether its checks passed
+                {t(': every version that went live, and whether its checks passed')}
               </li>
             </ul>
           </Card>
