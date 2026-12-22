@@ -154,7 +154,7 @@ export function PlaceMap({
       style={{ aspectRatio: `${box.width} / ${box.height}` }}
     >
       <svg viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <path d={OUTLINE.path} fillRule="evenodd" fill="#fff" stroke="#94a3b8" strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={OUTLINE.path} fillRule="evenodd" className="fill-(--pcbb-surface) stroke-slate-400" strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
 
       {/* The lines are drawn between the markers as they are shown, moved-apart ones included. */}
@@ -168,7 +168,7 @@ export function PlaceMap({
               <line
                 key={`${line.from}-${line.to}`}
                 x1={from.x * 100} y1={from.y * 100} x2={to.x * 100} y2={to.y * 100}
-                stroke="#475569" strokeWidth="2" strokeDasharray="6 5" strokeLinecap="round" vectorEffect="non-scaling-stroke"
+                className="stroke-slate-600" strokeWidth="2" strokeDasharray="6 5" strokeLinecap="round" vectorEffect="non-scaling-stroke"
               />
             );
           })}
@@ -182,7 +182,7 @@ export function PlaceMap({
         // The label goes to the right, unless the edge of the map or another marker is in the way there.
         const labelLeft = spot.x > (marker.label.length > 12 ? 0.55 : 0.8) || at.some((other) => other !== spot && other.x > spot.x && other.x - spot.x < 0.22 && Math.abs(other.y - spot.y) < 0.05);
         const name = marker.detail ? `${marker.label}: ${marker.detail}` : marker.label;
-        const look = `grid h-8 w-8 place-items-center rounded-full shadow-sm ring-2 ${TONES[marker.tone]} ${selected ? 'scale-125 ring-slate-950' : 'ring-white'}`;
+        const look = `fixed-colours grid h-8 w-8 place-items-center rounded-full shadow-sm ring-2 ${TONES[marker.tone]} ${selected ? 'scale-125 ring-slate-950' : 'ring-white'}`;
         const inside = (
           <>
             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function PlaceMap({
                 aria-hidden="true"
                 className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-white/85 px-1 text-xs font-semibold leading-tight text-slate-900 ${
                   labelLeft ? 'right-full mr-1.5' : 'left-full ml-1.5'
-                } ${selected ? 'bg-slate-950 text-white' : ''}`}
+                } ${selected ? 'fixed-colours bg-slate-950 text-white' : ''}`}
               >
                 {marker.label}
               </span>

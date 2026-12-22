@@ -8,6 +8,7 @@ import { LayoutDashboard, Menu, X } from 'lucide-react';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { useActiveSection } from '../../lib/hooks';
+import { ThemeSwitch } from '../ThemeSwitch';
 import { LanguageSwitch, msg, tc } from '../../lib/i18n';
 import { ButtonLink } from '../ui';
 
@@ -124,6 +125,8 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
 
         <div className="ms-auto flex items-center gap-2">
           <LanguageSwitch />
+          {/* On a small phone the bar is full, so the switch moves into the menu. */}
+          <ThemeSwitch className="max-[26rem]:hidden" />
           {user ? (
             <ButtonLink to="/dashboard">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
@@ -170,6 +173,9 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
               </li>
             ))}
           </ul>
+          <div className="mt-3 border-t border-slate-200 pt-3 min-[26rem]:hidden">
+            <ThemeSwitch withWords />
+          </div>
           {!user && (
             <div className="mt-3 border-t border-slate-200 pt-3 sm:hidden">
               <ButtonLink to="/register" size="lg" className="w-full">

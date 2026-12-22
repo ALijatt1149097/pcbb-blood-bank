@@ -27,6 +27,7 @@ import { canSeeAlerts, canSeeCarePlans } from '../lib/matching';
 import { canSeeForecast } from '../lib/outreach';
 import { InviteCarryOver, useUnseenUpdates } from './community';
 import { MatchingLinks, useInbox } from './matching';
+import { ThemeSwitch } from './ThemeSwitch';
 import { contentLanguage, EnglishOnlyNote, LanguageSwitch, msg, tc } from '../lib/i18n';
 import { Button } from './ui';
 
@@ -261,6 +262,7 @@ export function Layout() {
             </div>
             {/* On a phone the bar is full, so the switch moves into the folded menu. */}
             <LanguageSwitch className="max-sm:hidden" />
+            <ThemeSwitch />
             <Button variant="secondary" onClick={signOut}>
               {tc('Sign out')}
             </Button>

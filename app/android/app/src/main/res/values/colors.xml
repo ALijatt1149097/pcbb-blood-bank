@@ -1,10 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The same colours as the website (app/web/src/index.css). -->
+<!--
+  The same colours as the website (app/web/src/index.css for the light look,
+  app/web/src/theme-dark.css for the dark one).
+
+  The names ending in _day and _night are the two looks. The plain names
+  (surface, text, text_muted) are what the screens ask for: here they point
+  at the day colours, and res/values-night/colors.xml points them at the
+  night ones for a phone that is set to dark.
+-->
 <resources>
     <color name="brand">#B91C1C</color>
     <color name="brand_dark">#991B1B</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="text">#0F172A</color>
-    <color name="text_muted">#475569</color>
     <color name="white">#FFFFFF</color>
+
+    <color name="surface_day">#FFFFFF</color>
+    <color name="text_day">#0F172A</color>
+    <color name="text_muted_day">#475569</color>
+
+    <color name="surface_night">#0B1120</color>
+    <color name="text_night">#F1F5F9</color>
+    <color name="text_muted_night">#B6C2D2</color>
+
+    <color name="surface">@color/surface_day</color>
+    <color name="text">@color/text_day</color>
+    <color name="text_muted">@color/text_muted_day</color>
 </resources>

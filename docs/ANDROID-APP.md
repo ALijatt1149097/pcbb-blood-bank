@@ -169,7 +169,7 @@ Each build gets a higher version number than the last (the run number), so it in
 - **Do not make people repeat work.** Turning the phone keeps a half-filled form. When the connection returns, the app retries by itself.
 - **Behave like the phone** (consistency). Back goes back. Pull down refreshes. Sharing opens the usual share sheet. Saving opens the usual "save as" screen.
 - **Accessibility.** Text follows the phone's font size. Pinch to zoom is allowed. A screen reader announces the cover screens and is kept away from the page hidden behind them. The button is 48dp high. Colours are the site's, which pass contrast checks.
-- **One look.** The app is light only, like the website, and stops the phone from inventing a dark version by flipping colours.
+- **Light and dark.** The app starts in the look the phone is set to, and the page inside tells it when a person picks the other one, so the status bar and the app's own screens always match the page. It stops the phone from inventing a dark version by flipping colours, because the website brings one that was designed. See `docs/hci/DARK-MODE.md`.
 - **Ready for Urdu.** Every sentence the app shows is in `res/values/strings.xml`. An Urdu version is a second file, `res/values-ur/strings.xml`.
 
 ## What it does not do yet

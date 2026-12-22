@@ -5,6 +5,7 @@ import { ArrowLeft, CircleAlert } from 'lucide-react';
 import { contentLanguage, EnglishOnlyNote, LanguageSwitch, t } from '../lib/i18n';
 import { FULL_NAME, SHORT_NAME } from '../lib/brand';
 import { useDocumentTitle } from '../lib/hooks';
+import { ThemeSwitch } from './ThemeSwitch';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'onDark' | 'onDarkOutline';
 export type ButtonSize = 'md' | 'lg';
@@ -217,8 +218,9 @@ export function AuthShell({
   useDocumentTitle(title);
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8" {...contentLanguage()}>
-      <div className="mb-4 flex w-full max-w-sm justify-end sm:absolute sm:end-4 sm:top-4 sm:mb-0 sm:w-auto">
+      <div className="mb-4 flex w-full max-w-sm justify-end gap-2 sm:absolute sm:end-4 sm:top-4 sm:mb-0 sm:w-auto">
         <LanguageSwitch />
+        <ThemeSwitch />
       </div>
       <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'}`}>
         <EnglishOnlyNote />

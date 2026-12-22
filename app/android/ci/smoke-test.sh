@@ -11,7 +11,8 @@
 #     The debug app must have been built with -PpcbbSiteUrl=http://10.0.2.2:8080
 #     (10.0.2.2 is how an emulator reaches the computer it runs on).
 #
-# The words it looks for ("Sign in", "Password", "Become a donor") come from
+# The words it looks for ("Sign in", "Password", "Become a donor", "Switch to
+# dark mode") come from
 # the website's home and sign-in pages. If those pages are reworded, change
 # the words here too.
 #
@@ -180,7 +181,25 @@ sleep 2
 running "$DEBUG_ID" || fail "the app stopped when the phone was turned"
 no_crash
 
-say "7. Install the app people will use (https only) and open it."
+say "7. Set the phone to dark. The page should switch to its dark look by itself, and back."
+# The sun and moon button names what it would do next, so "Switch to light
+# mode" on the screen means the dark look is showing. The sign-in page is
+# used because the button is always in view there (on the home page of a
+# small phone it is inside the menu).
+tap "Sign in"
+wait_for "Password" 30
+wait_for "Switch to dark mode" 30
+adb shell cmd uimode night yes
+wait_for "Switch to light mode" 30
+shot 06-dark
+adb shell cmd uimode night no
+wait_for "Switch to dark mode" 30
+adb shell input keyevent KEYCODE_BACK
+wait_for "Become a donor" 30
+running "$DEBUG_ID" || fail "the app stopped when the phone switched between light and dark"
+no_crash
+
+say "8. Install the app people will use (https only) and open it."
 adb install -r "$RELEASE_APK"
 adb shell am start -W -n "$RELEASE_ID/$ACTIVITY"
 # It opens the live server. That server is switched off at times to save money,
@@ -192,7 +211,7 @@ for _ in $(seq 1 90); do
   if echo "$text" | grep -qF "Try again"; then echo "the live server is not answering, and the app says so"; break; fi
   sleep 1
 done
-shot 06-release-build
+shot 07-release-build
 running "$RELEASE_ID" || fail "the release app is not running"
 screen_text | grep -qiE "Pakistan Central Blood Bank|Try again" || fail "the release app shows neither PCBB nor an explanation"
 no_crash

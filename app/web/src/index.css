@@ -9,6 +9,7 @@
   Type: Bricolage Grotesque for headings on the public pages, Figtree for
   everything else. Both are served from this site (see main.tsx), because
   the security policy does not allow loading fonts from another website.
+  These are the daytime colours. The night colours are in theme-dark.css.
 */
 @theme {
   --color-brand-50: #fef2f2;
@@ -30,7 +31,7 @@ body {
 
 /* A clear focus ring everywhere, so the app can be used with a keyboard. */
 :focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--pcbb-focus, #1d4ed8);
   outline-offset: 2px;
 }
 
@@ -44,7 +45,7 @@ body {
    would fade in too, starting from the colour of the button's text. The
    ring should be there at once. */
 * {
-  outline-color: #1d4ed8;
+  outline-color: var(--pcbb-focus, #1d4ed8);
 }
 .on-dark * {
   outline-color: #fff;

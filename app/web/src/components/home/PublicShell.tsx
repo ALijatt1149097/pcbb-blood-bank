@@ -18,7 +18,7 @@ export function PublicShell({ page, children }: { page: PublicPage; children: Re
         {tc('Skip to content')}
       </a>
       {/* Said first and plainly, so nobody mistakes the demonstration for a real service. */}
-      <aside aria-label={tc('Demo notice')} className="bg-slate-950 px-4 py-1.5 text-center text-sm text-slate-200">
+      <aside aria-label={tc('Demo notice')} className="fixed-colours bg-slate-950 px-4 py-1.5 text-center text-sm text-slate-200">
         <strong className="font-semibold text-white">{tc('Demo system.')}</strong> {tc('The organisation, people and records are all made up.')}
       </aside>
       <SiteHeader page={page} />

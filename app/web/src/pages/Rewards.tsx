@@ -59,7 +59,7 @@ function BadgeTile({ badge }: { badge: Badge }) {
 function Certificate({ data }: { data: RewardsData }) {
   return (
     <article
-      className="print-sheet rounded-xl border-4 border-double border-brand-700 bg-white px-6 py-8 text-center"
+      className="print-sheet fixed-colours rounded-xl border-4 border-double border-brand-700 bg-white px-6 py-8 text-center"
       aria-label="Certificate of appreciation"
     >
       <img src="/drop.svg" alt="" className="mx-auto h-12 w-12" />

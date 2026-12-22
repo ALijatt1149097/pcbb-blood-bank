@@ -78,4 +78,17 @@ class PageRequestsTest {
         assertNull(PageRequests.parse(message("type" to "openCamera")))
         assertNull(PageRequests.parse(message("name" to "no-type.txt")))
     }
+
+    @Test
+    fun `reads which look the page is showing`() {
+        assertTrue((PageRequests.parse(message("type" to "theme", "dark" to true)) as PageRequests.Look).dark)
+        assertEquals(false, (PageRequests.parse(message("type" to "theme", "dark" to false)) as PageRequests.Look).dark)
+    }
+
+    @Test
+    fun `a look that is not a plain yes or no is ignored`() {
+        assertNull(PageRequests.parse(message("type" to "theme", "dark" to "true")))
+        assertNull(PageRequests.parse(message("type" to "theme", "dark" to 1)))
+        assertNull(PageRequests.parse(message("type" to "theme")))
+    }
 }

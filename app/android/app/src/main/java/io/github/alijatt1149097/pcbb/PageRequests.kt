@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Base64
 
 /**
- * The two things a PCBB page may ask the app to do, and the checks on each.
+ * The few things a PCBB page may tell or ask the app, and the checks on each.
  *
  * A web page inside an app cannot save a file or open the phone's share
  * sheet by itself. So a small script (res/raw/page_helpers.js) passes these
@@ -23,7 +23,10 @@ object PageRequests {
     class SaveFile(val name: String, val mime: String, val bytes: ByteArray)
     class Share(val title: String, val text: String)
 
-    /** Reads a message. Returns a [SaveFile], a [Share], or null when it is neither or not valid. */
+    /** The page is showing its dark look (or its light one). The app matches the screen around it. */
+    class Look(val dark: Boolean)
+
+    /** Reads a message. Returns a [SaveFile], a [Share], a [Look], or null when it is none of them or not valid. */
     fun parse(message: String?): Any? {
         if (message == null || message.length > MAX_FILE_BYTES * 2) return null
         val json = try {
@@ -34,6 +37,7 @@ object PageRequests {
         return when (json.optString("type")) {
             "save" -> saveFile(json)
             "share" -> share(json)
+            "theme" -> look(json)
             else -> null
         }
     }
@@ -47,6 +51,9 @@ object PageRequests {
         if (bytes.size > MAX_FILE_BYTES) return null
         return SaveFile(safeFileName(json.optString("name")), safeMime(json.optString("mime")), bytes)
     }
+
+    /** Only a plain yes or no is accepted. The worst a page can do with this is change two colours. */
+    private fun look(json: JSONObject): Look? = (json.opt("dark") as? Boolean)?.let { Look(it) }
 
     private fun share(json: JSONObject): Share? {
         // A link goes on its own line under the text, the way share sheets expect.

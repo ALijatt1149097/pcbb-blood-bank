@@ -117,7 +117,7 @@ export function CardScanner({ onRead }: { onRead: (text: string) => boolean }) {
   const live = state === 'on' || state === 'starting';
   return (
     <div>
-      <div className={`relative overflow-hidden rounded-xl bg-slate-900 ${live ? 'block' : 'hidden'}`}>
+      <div className={`relative overflow-hidden rounded-xl fixed-colours bg-slate-900 ${live ? 'block' : 'hidden'}`}>
         {/* Muted and inline, or phones refuse to play it without a tap. There is no sound in it anyway. */}
         <video ref={video} muted playsInline className="aspect-[4/3] w-full object-cover" aria-label="Camera picture. Hold the donor card's code inside the frame." />
         {/* A frame to aim at. */}

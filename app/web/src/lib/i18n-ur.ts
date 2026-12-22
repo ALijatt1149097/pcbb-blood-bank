@@ -28,6 +28,8 @@ export const UR: Words = {
   'Sign in': 'سائن اِن',
   'sign in': 'سائن اِن کریں',
   'Sign out': 'سائن آؤٹ',
+  'Switch to dark mode': 'ڈارک موڈ پر جائیں',
+  'Switch to light mode': 'لائٹ موڈ پر جائیں',
   'Create account': 'اکاؤنٹ بنائیں',
   'Create an account': 'اکاؤنٹ بنائیں',
   Dashboard: 'ڈیش بورڈ',

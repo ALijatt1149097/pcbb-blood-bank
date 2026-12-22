@@ -45,7 +45,7 @@ export function DonorCard() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
           <div>
             {/* The card itself. When the page is printed, only this goes on paper (see index.css). */}
-            <article className="print-sheet overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm" aria-label="Donor card">
+            <article className="print-sheet fixed-colours overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm" aria-label="Donor card">
               <header className="flex items-center gap-3 bg-brand-700 px-5 py-4 text-white">
                 <img src="/drop.svg" alt="" className="h-9 w-9 rounded-full bg-white p-1" />
                 <div>

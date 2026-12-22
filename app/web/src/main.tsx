@@ -11,6 +11,10 @@ import '@fontsource-variable/bricolage-grotesque/wght.css';
 import '@fontsource-variable/noto-nastaliq-urdu/wght.css';
 import './index.css';
 import { startLanguage } from './lib/i18n';
+import './theme-dark.css';
+import { startTheme } from './lib/theme';
+
+startTheme();
 
 // The language chosen last time is brought back before anything is drawn,
 // so an Urdu reader never sees the page flash in English first.
