@@ -77,8 +77,12 @@ async function main() {
   // that person had created the account themselves.
   const demoCitizen = usable[300];
   const demoDonor = await prisma.user.findUniqueOrThrow({ where: { email: 'donor@pcbb.test' } });
-  if (demoCitizen && !demoDonor.cnicHash) {
-    const cnicHash = cnicFingerprint(demoCitizen.cnic);
+  const demoHash = demoCitizen ? cnicFingerprint(demoCitizen.cnic) : null;
+  // One CNIC holds one account. If a visitor already created an account as
+  // this citizen, the demo donor stays as it is.
+  const takenBy = demoHash ? await prisma.user.findUnique({ where: { cnicHash: demoHash }, select: { id: true } }) : null;
+  if (demoCitizen && demoHash && !demoDonor.cnicHash && !takenBy) {
+    const cnicHash = demoHash;
     await prisma.user.update({
       where: { id: demoDonor.id },
       data: {
@@ -96,12 +100,17 @@ async function main() {
   }
 
   // A made-up donation history: none to four donations per donor, at least
-  // 100 days apart, never before the donor's 18th birthday.
+  // 100 days apart, never before the donor's 18th birthday. Only donors with
+  // no donations at all get one, so running the seed again adds nothing twice
+  // and never touches a donor whose donations were recorded by hand.
   let donationCount = 0;
-  if ((await prisma.donation.count()) === 0) {
+  {
     const places = ['PCBB Central Blood Bank', 'City General Hospital', 'Rehman Medical Centre', 'Seaview Teaching Hospital', 'University blood camp'];
     const donors = await prisma.donor.findMany({
-      where: { cnicHash: { in: [...chosen, ...(demoCitizen ? [demoCitizen] : [])].map((c) => cnicFingerprint(c.cnic)) } },
+      where: {
+        cnicHash: { in: [...chosen, ...(demoCitizen ? [demoCitizen] : [])].map((c) => cnicFingerprint(c.cnic)) },
+        donations: { none: {} },
+      },
       select: { id: true, cnicHash: true },
     });
     const idByHash = new Map(donors.map((d) => [d.cnicHash, d.id]));

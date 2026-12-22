@@ -13,9 +13,17 @@
 #   2. Adds any secret the new version needs and this server does not have yet.
 #   3. Downloads the images that GitHub Actions built from that same commit.
 #   4. Restarts only the containers that changed and waits until all are healthy.
-#   5. On the very first deploy, loads the demo accounts and fake donors.
+#   5. Loads the demo data: on the very first deploy, and once more whenever
+#      DEMO_DATA_VERSION below is raised.
 
 set -euo pipefail
+
+# Raise this number when app/api/src/seed.ts gains new demo data that servers
+# already running should receive too. The next deploy then runs the seed once
+# more. The seed only adds what is missing.
+#   1: demo accounts and 300 fake donors
+#   2: sample donation history, demo donor linked to a citizen
+DEMO_DATA_VERSION=2
 
 # Adds a random secret to the env file when it is not there yet.
 #   ensure_secret <env file> <NAME> <number of random bytes>
@@ -144,11 +152,14 @@ main() {
 
   echo "$sha" >"$root/deployed"
 
-  # First deploy only: create the demo accounts and 300 fake donors.
-  if [[ ! -f "$root/seeded" ]]; then
-    echo "== Loading the demo data (first deploy only)"
+  # Demo data (demo accounts, 300 fake donors, sample donations). Loaded on
+  # the first deploy, and once more whenever DEMO_DATA_VERSION at the top of
+  # this script is raised. The seed only adds what is missing: it never
+  # changes or deletes a record that is already there.
+  if [[ ! -f "$root/seeded" || "$(cat "$root/seeded")" != "$DEMO_DATA_VERSION" ]]; then
+    echo "== Loading the demo data (version $DEMO_DATA_VERSION)"
     compose --profile seed run --rm seed
-    touch "$root/seeded"
+    echo "$DEMO_DATA_VERSION" >"$root/seeded"
   fi
 
   # Free disk space: delete images that no container uses any more.
