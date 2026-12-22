@@ -1,5 +1,5 @@
 // Keeps track of who is signed in and shares it with every screen.
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, type Role, type User } from './api';
 
 interface AuthState {
@@ -7,6 +7,8 @@ interface AuthState {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Asks the API again who is signed in, for example after creating an account. */
+  refresh: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -15,13 +17,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const refresh = useCallback(async () => {
+    await api<User>('/auth/me')
+      .then(setUser)
+      .catch(() => setUser(null));
+  }, []);
+
   // When the app opens, ask the API whether we still have a valid session.
   useEffect(() => {
-    api<User>('/auth/me')
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
-  }, []);
+    refresh().finally(() => setLoading(false));
+  }, [refresh]);
 
   async function signIn(email: string, password: string) {
     setUser(await api<User>('/auth/login', { method: 'POST', body: { email, password } }));
@@ -32,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
-  return <AuthContext.Provider value={{ user, loading, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, signIn, signOut, refresh }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {
