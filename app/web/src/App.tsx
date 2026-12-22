@@ -2,7 +2,16 @@
 import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
-import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, hasCommunity, useAuth } from './auth';
+import {
+  canOverseeAppeals,
+  canReadDonors,
+  canRegisterDonors,
+  canRequestBlood,
+  canSeeRequests,
+  canSeeStock,
+  hasCommunity,
+  useAuth,
+} from './auth';
 import { Layout } from './components/Layout';
 import { OpenPages } from './components/OpenPages';
 import { useScrollOnNavigate } from './lib/hooks';
@@ -16,6 +25,11 @@ import { NotFound } from './pages/NotFound';
 // of the first download. Every other screen is fetched when it is first
 // opened (see lib/lazyPage.ts).
 const Account = lazyPage(() => import('./pages/Account').then((m) => m.Account));
+const AppealNew = lazyPage(() => import('./pages/AppealNew').then((m) => m.AppealNew));
+const AppealPage = lazyPage(() => import('./pages/AppealPage').then((m) => m.AppealPage));
+const Appeals = lazyPage(() => import('./pages/Appeals').then((m) => m.Appeals));
+const AppealsManage = lazyPage(() => import('./pages/AppealsManage').then((m) => m.AppealsManage));
+const MyAppeals = lazyPage(() => import('./pages/MyAppeals').then((m) => m.MyAppeals));
 const Community = lazyPage(() => import('./pages/Community').then((m) => m.Community));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
@@ -62,6 +76,9 @@ export function App() {
         {/* Open to everyone: the home page, the donor guide, sign in, create an account, get back into one. */}
         <Route path="/" element={<Home />} />
         <Route path="/donate" element={<DonorGuide />} />
+        {/* The public board of blood appeals, and one appeal. What a signed-in person sees on top is decided by the server. */}
+        <Route path="/appeals" element={<Appeals />} />
+        <Route path="/appeals/:id" element={<AppealPage />} />
         {/* The university leaderboard, and the page a friend's invite link opens. */}
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/invite/:code" element={<InviteLanding />} />
@@ -87,6 +104,12 @@ export function App() {
             </Route>
             <Route element={<Protected allow={canSeeForecast} />}>
               <Route path="/forecast" element={<Forecast />} />
+            </Route>
+            {/* Posting an appeal and "my appeals" need an account. The form itself says who may post. */}
+            <Route path="/appeals/new" element={<AppealNew />} />
+            <Route path="/appeals/mine" element={<MyAppeals />} />
+            <Route element={<Protected allow={canOverseeAppeals} />}>
+              <Route path="/appeals/manage" element={<AppealsManage />} />
             </Route>
             <Route element={<Protected allow={hasCommunity} />}>
               <Route path="/community" element={<Community />} />

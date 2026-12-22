@@ -13,6 +13,7 @@ import { newDonorData } from './lib/donorRecord.js';
 import type { Citizen } from './lib/nadra.js';
 import { cnicFingerprint, encrypt } from './lib/pii.js';
 import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
+import { seedAppeals } from './seed-appeals.js';
 import { seedCommunity } from './seed-community.js';
 import { seedOutreach } from './seed-outreach.js';
 import { seedSupply } from './seed-supply.js';
@@ -161,11 +162,16 @@ async function main() {
   // Universities, invited friends and "reached a hospital" updates, built on both.
   const community = await seedCommunity(prisma, chosen, demoCitizen);
 
+  // Public appeals for donors, and accounts for a few donors so that there
+  // are people to offer. After the requests: one appeal goes with a request.
+  const appeals = await seedAppeals(prisma, chosen, passwordHash);
+
   console.log(
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
       `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ${outreach.drives} new blood drives with ${outreach.signups} sign-ups, ` +
       `${outreach.history} bags of earlier use, ${outreach.moved} bags shared out to other centres, ` +
-      `${community.members} donors in a university, ${community.friends} invited friends, ${community.reached} donations that reached a hospital.`,
+      `${community.members} donors in a university, ${community.friends} invited friends, ${community.reached} donations that reached a hospital, ` +
+      `${appeals.people} demo people with an account, ${appeals.appeals} new public appeals.`,
   );
 }
 

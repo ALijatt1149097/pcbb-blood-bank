@@ -16,10 +16,18 @@ export async function emptyDatabase(): Promise<void> {
 export async function emptySupply(): Promise<void> {
   await prisma.driveSignup.deleteMany();
   await prisma.bloodDrive.deleteMany();
+  await emptyAppeals();
   await prisma.requestEvent.deleteMany();
   await prisma.bloodUnit.deleteMany();
   await prisma.bloodRequest.deleteMany();
   await prisma.donation.deleteMany();
+}
+
+/** Removes every public appeal with its offers and reports. An appeal can point at a request, so it goes first. */
+export async function emptyAppeals(): Promise<void> {
+  await prisma.appealReport.deleteMany();
+  await prisma.appealOffer.deleteMany();
+  await prisma.appeal.deleteMany();
 }
 
 /** Removes every invite and community row. Donors, and their donations, stay. */

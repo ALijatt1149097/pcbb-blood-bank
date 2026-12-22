@@ -6,6 +6,7 @@ import { CircleAlert } from 'lucide-react';
 import { api, BLOOD_GROUPS, errorMessage, type AccountInfo, type RequestCounts, type StockSummary } from '../api';
 import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSeeRequests, canSeeStock, canTestBags, useAuth } from '../auth';
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
+import { AppealsNote } from '../components/appeals';
 import { GroupBars, StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
 import { ForecastNotice } from '../components/ForecastNotice';
@@ -124,6 +125,7 @@ export function Dashboard() {
       </PageTitle>
 
       {canSeeForecast(role) && <ForecastNotice />}
+      <AppealsNote />
       {role === 'DONOR' && <MyRecord />}
       {error && <Alert>{error}</Alert>}
 

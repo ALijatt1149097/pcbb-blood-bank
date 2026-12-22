@@ -22,6 +22,9 @@ export const HOME_SECTIONS = [
   { id: 'faq', label: 'Questions', inTopBar: false },
 ] as const;
 
+/** The public board of blood appeals. */
+export const APPEALS = { path: '/appeals', label: 'Blood appeals' } as const;
+
 /** The public page with the two donor tools. */
 export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
 /** The public ranking of universities by the blood their donors gave. */
@@ -34,7 +37,7 @@ export const MORE_PAGES = [
 ] as const;
 
 /** Which public page a bar or footer is on. 'other' is a page that has no entry in the menus. */
-export type PublicPage = 'home' | 'guide' | 'leaderboard' | 'other' | (typeof MORE_PAGES)[number]['key'];
+export type PublicPage = 'home' | 'guide' | 'appeals' | 'leaderboard' | 'other' | (typeof MORE_PAGES)[number]['key'];
 
 const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
 const NO_SECTIONS: readonly string[] = [];
@@ -76,6 +79,7 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
       current: page === 'home' && active === section.id ? ('location' as const) : undefined,
       inTopBar: section.inTopBar,
     })),
+    { key: 'appeals', label: APPEALS.label, href: APPEALS.path, current: page === 'appeals' ? ('page' as const) : undefined, inTopBar: true },
     { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
     ...MORE_PAGES.map((more) => ({ key: more.key, label: more.label, href: more.path, current: page === more.key ? ('page' as const) : undefined, inTopBar: true })),
     // In the phone menu and the footer. The top bar on laptops is full.
@@ -94,7 +98,8 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
           <img src="/drop.svg" alt="" className="h-8 w-8" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-xl font-extrabold tracking-tight text-slate-950">{SHORT_NAME}</span>{' '}
-            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block">{FULL_NAME}</span>
+            {/* On a small laptop the menu needs the room, so the full name steps aside there. */}
+            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block lg:hidden xl:block">{FULL_NAME}</span>
             <span className="sr-only">, home</span>
           </span>
         </Link>
@@ -107,7 +112,7 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
                 <li key={item.key}>
                   <MenuLink
                     item={item}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium transition-colors xl:px-3 ${
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-colors xl:px-3 ${
                       item.current ? 'bg-brand-50 text-brand-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                     }`}
                   />

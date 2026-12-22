@@ -39,6 +39,8 @@ export interface PublicSummary {
   donors: number;
   donations: number;
   hospitals: number;
+  /** Public appeals for donors that are on the board right now. */
+  openAppeals?: number;
   rules: DonationRules;
   countedAt: string;
 }

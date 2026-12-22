@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
 import { canSeeForecast } from '../lib/outreach';
-import { canReadDonors, canSeeRequests, canSeeStock, hasCommunity, useAuth } from '../auth';
+import { canOverseeAppeals, canReadDonors, canSeeRequests, canSeeStock, hasCommunity, hasOwnAppeals, useAuth } from '../auth';
 import { InviteCarryOver, useUnseenUpdates } from './community';
 import { Button } from './ui';
 
@@ -57,6 +57,16 @@ export function Layout() {
             <NavLink to="/map" className={link}>
               Map
             </NavLink>
+            {hasOwnAppeals(user.role) && (
+              <NavLink to="/appeals/mine" className={link}>
+                Appeals
+              </NavLink>
+            )}
+            {canOverseeAppeals(user.role) && (
+              <NavLink to="/appeals/manage" className={link}>
+                Appeals
+              </NavLink>
+            )}
             {hasCommunity(user.role) && (
               <NavLink to="/community" className={link}>
                 Community

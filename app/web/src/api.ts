@@ -207,8 +207,10 @@ export interface RequestDetail extends RequestSummary {
   events: RequestEvent[];
   /** `id` is null for hospitals: they see their bags by number, without a way into the stock screens. */
   units: { id: string | null; bagNumber: string; bloodGroup: string; expiresOn: string; status: UnitStatus }[];
-  /** What the signed-in person may do with this request right now. The server decides. */
-  can: { approve: boolean; reject: boolean; release: boolean; dispatch: boolean; cancel: boolean; deliver: boolean };
+  /** The public appeal for donors that the hospital posted for this request, if it did. */
+  appeal?: { id: string; number: string; state: string } | null;
+  /** What the signed-in person may do with this request right now. The server decides. `appeal`: post a public appeal for it. */
+  can: { approve: boolean; reject: boolean; release: boolean; dispatch: boolean; cancel: boolean; deliver: boolean; appeal?: boolean };
   /** Usable bags for this patient. Sent to the blood bank while a decision is due. */
   stock: { sameGroup: number; compatible: number; compatibleGroups: { bloodGroup: string; available: number }[] } | null;
 }

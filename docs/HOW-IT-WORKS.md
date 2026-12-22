@@ -59,6 +59,8 @@ For example:
 | `GET /api/stock/summary` | How many usable bags there are of each blood group |
 | `POST /api/requests` | A hospital asks for blood for one patient |
 | `POST /api/requests/<id>/approve` | The blood bank approves a request and reserves bags for it |
+| `GET /api/appeals` | The public board of appeals for donors. Needs no login |
+| `POST /api/appeals/<id>/offers` | A donor offers to give blood for an appeal |
 
 `GET` means "give me something". `POST` means "here is something new". The API answers in **JSON**, a simple text format for data: `{"fullName": "Sana Malik", "bloodGroup": "O+"}`.
 
@@ -151,6 +153,16 @@ A hospital sees only its own requests. The API adds "and the hospital is yours" 
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](software-engineering/STOCK-AND-REQUESTS.md).
 
+## Public appeals
+
+A hospital request is private. An **appeal** is public: a call for donors that anyone can read at `/appeals` without an account. A hospital can post one, and so can a person whose identity was checked. No patient name is asked for.
+
+The public sees which blood is needed, how much, where and by when. It never sees who posted an appeal or a phone number. One function, `publicAppeal()` in `app/api/src/lib/appeals.ts`, lists by name every field a stranger gets, so a new column stays private until someone adds it there on purpose.
+
+A signed-in donor presses **I can donate** and agrees to share their name and number. Only then do the donor and the person who posted the appeal see each other's number, and only until the appeal ends. The person who posted it can also **ask a matching donor directly**. Those donors are listed by blood group and city only, and only if they switched this on.
+
+The rules, the security decisions and the tests are in [`docs/software-engineering/PUBLIC-APPEALS.md`](software-engineering/PUBLIC-APPEALS.md).
+
 ## Blood drives, the map and the forecast
 
 - **Blood drives.** Anyone with an account can propose a day at their university or company (`/drives/host`). The blood bank approves it, and then donors take a place on `/drives`. The server checks the donor's own record for that day before giving a place.
@@ -214,8 +226,10 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/web/src/pages/Requests.tsx`, `RequestNew.tsx`, `RequestDetail.tsx` | The list of hospital requests, the form to ask for blood, and one request from asking to delivery |
 | `app/api/src/routes/` | The API addresses, grouped by topic |
 | `app/api/src/routes/stock.ts`, `requests.ts` | Blood stock and hospital requests |
+| `app/web/src/pages/Appeals.tsx`, `AppealPage.tsx`, `AppealNew.tsx`, `MyAppeals.tsx`, `AppealsManage.tsx` | The public board of appeals, one appeal, the form to post one, a person's own appeals and offers, and the blood bank's overview |
+| `app/api/src/routes/appeals.ts`, `lib/appeals.ts` | Public appeals: the board, offers, direct requests, reports |
 | `app/api/src/lib/stock.ts`, `requests.ts`, `compatibility.ts` | Counting stock, choosing bags for a request, which group is safe for whom |
-| `app/api/src/routes/public.ts` | The one address that needs no login: totals for the home page |
+| `app/api/src/routes/public.ts` | Totals for the home page. With the board of appeals, the only data that needs no login |
 | `app/api/src/middleware/auth.ts` | Session and role checks |
 | `app/api/src/lib/pii.ts` | Encrypting and fingerprinting personal data |
 | `app/api/src/lib/credentials.ts` | Password rules, recovery codes |

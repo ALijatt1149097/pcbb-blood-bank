@@ -27,10 +27,11 @@ set -euo pipefail
 #      a second hospital account
 #   4: donors in universities, invited friends and two "reached a hospital"
 #      updates for the demo donor
-#   5: blood drives with sign-ups, four weeks of blood sent to hospitals
+#   5: public appeals for donors, accounts for 30 of the demo donors
+#   6: blood drives with sign-ups, four weeks of blood sent to hospitals
 #      (what the shortage forecast learns from), five more hospitals, and
 #      the stock shared out over the eight centres
-DEMO_DATA_VERSION=5
+DEMO_DATA_VERSION=6
 
 # Adds a random secret to the env file when it is not there yet.
 #   ensure_secret <env file> <NAME> <number of random bytes>
@@ -159,8 +160,8 @@ main() {
 
   echo "$sha" >"$root/deployed"
 
-  # Demo data (demo accounts, fake donors, sample donations, blood stock and
-  # hospital requests). Loaded on the first deploy, and once more whenever
+  # Demo data (demo accounts, fake donors, sample donations, blood stock,
+  # hospital requests and public appeals). Loaded on the first deploy, and once more whenever
   # DEMO_DATA_VERSION at the top of this script is raised. The seed only adds
   # what is missing: it never changes or deletes a record that is already
   # there.
