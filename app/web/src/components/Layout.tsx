@@ -24,13 +24,16 @@ export function Layout() {
           </div>
           <nav aria-label="Main" className="flex gap-1">
             <NavLink to="/" end className={link}>
-              Dashboard
+              {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
             </NavLink>
             {canReadDonors(user.role) && (
               <NavLink to="/donors" className={link}>
                 Donors
               </NavLink>
             )}
+            <NavLink to="/account" className={link}>
+              My account
+            </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <div className="text-right text-sm leading-tight">

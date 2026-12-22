@@ -9,22 +9,52 @@ export interface User {
   fullName: string;
   role: Role;
   hospital: string | null;
+  /** True when the person's identity was confirmed by the ID service. */
+  nadraVerified: boolean;
 }
 
-export interface Donor {
+/** What a list of donors shows. The CNIC is masked: 35202-*******-1. */
+export interface DonorSummary {
   id: string;
-  cnic: string;
   fullName: string;
-  fatherName: string;
-  dateOfBirth: string;
   gender: string;
-  bloodGroup: string;
-  phone: string;
+  bloodGroup: string | null;
+  cnic: string;
   city: string;
-  address: string;
   nadraVerified: boolean;
   lastDonationAt: string | null;
+  hasAccount: boolean;
   createdAt: string;
+}
+
+export interface Donation {
+  id: string;
+  bagNumber: string;
+  donatedAt: string;
+  volumeMl: number;
+  hemoglobin: number | null;
+  location: string;
+  notes?: string | null;
+  recordedBy: string | null;
+}
+
+/** One person's full record. Some fields are null for roles that may not see them. */
+export interface DonorDetail extends DonorSummary {
+  phone: string;
+  fatherName: string | null;
+  dateOfBirth: string | null;
+  address: string | null;
+  nextEligibleOn: string | null;
+  eligibility: { eligible: boolean; reason: string };
+  accountEmail?: string | null;
+  donations?: Donation[];
+}
+
+/** What the signed-in person sees about themselves. */
+export interface AccountInfo {
+  user: User & { cnic: string | null; passwordChangedAt: string | null; hasRecoveryCode: boolean };
+  donor: DonorDetail | null;
+  donations: Donation[];
 }
 
 export interface Citizen {
@@ -53,6 +83,9 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+/** The message to show for anything a call to the API can throw. */
+export const errorMessage = (e: unknown): string => (e instanceof ApiError ? e.message : 'Something went wrong');
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let response: Response;

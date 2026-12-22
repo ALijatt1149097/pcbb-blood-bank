@@ -1,0 +1,86 @@
+// Turns donor rows from the database (where the sensitive columns are
+// encrypted) into what the API sends out, and back.
+//
+// Two shapes go out:
+//   summary  for lists. The CNIC is masked and there is no phone, address,
+//            father's name or date of birth. A list never needs them.
+//   detail   for one person. The full values, and only for roles that need
+//            them. Every such view is written to the audit log by the route.
+import type { Donation, Donor } from '@prisma/client';
+import type { Citizen } from './nadra.js';
+import { cnicFingerprint, decrypt, encrypt, maskCnic, maskPhone } from './pii.js';
+import { eligibility, nextEligibleDate } from './rules.js';
+
+/** The encrypted columns for a new donor row. */
+export function sealDonorIdentity(citizen: Citizen, phone: string) {
+  return {
+    cnicHash: cnicFingerprint(citizen.cnic),
+    cnicEnc: encrypt(citizen.cnic, 'donor.cnic'),
+    fatherNameEnc: encrypt(citizen.fatherName, 'donor.fatherName'),
+    dateOfBirthEnc: encrypt(citizen.dateOfBirth, 'donor.dateOfBirth'),
+    phoneEnc: encrypt(phone, 'donor.phone'),
+    addressEnc: encrypt(citizen.address, 'donor.address'),
+  };
+}
+
+/** Everything needed to create a donor row from an ID service record. */
+export function newDonorData(citizen: Citizen, phone: string, bloodGroup: string | null) {
+  return {
+    ...sealDonorIdentity(citizen, phone),
+    fullName: citizen.fullName,
+    gender: citizen.gender,
+    city: citizen.city,
+    bloodGroup,
+    nadraVerified: true,
+  };
+}
+
+const day = (date: Date | null): string | null => (date ? date.toISOString().slice(0, 10) : null);
+
+export function donorSummary(row: Donor) {
+  return {
+    id: row.id,
+    fullName: row.fullName,
+    gender: row.gender,
+    bloodGroup: row.bloodGroup,
+    cnic: maskCnic(decrypt(row.cnicEnc, 'donor.cnic')),
+    city: row.city,
+    nadraVerified: row.nadraVerified,
+    lastDonationAt: day(row.lastDonationAt),
+    hasAccount: row.userId !== null,
+    createdAt: row.createdAt,
+  };
+}
+
+/** One person's record. `full` is false for roles that only need the masked values. */
+export function donorDetail(row: Donor, full: boolean) {
+  const cnic = decrypt(row.cnicEnc, 'donor.cnic');
+  const phone = decrypt(row.phoneEnc, 'donor.phone');
+  const dateOfBirth = decrypt(row.dateOfBirthEnc, 'donor.dateOfBirth');
+  return {
+    ...donorSummary(row),
+    cnic: full ? cnic : maskCnic(cnic),
+    phone: full ? phone : maskPhone(phone),
+    fatherName: full ? decrypt(row.fatherNameEnc, 'donor.fatherName') : null,
+    dateOfBirth: full ? dateOfBirth : null,
+    address: full ? decrypt(row.addressEnc, 'donor.address') : null,
+    nextEligibleOn: day(nextEligibleDate(row.lastDonationAt)),
+    eligibility: eligibility(dateOfBirth, row.lastDonationAt),
+  };
+}
+
+export const dateOfBirthOf = (row: Donor): string => decrypt(row.dateOfBirthEnc, 'donor.dateOfBirth');
+
+export function donationView(row: Donation & { recordedBy?: { fullName: string } | null }) {
+  return {
+    id: row.id,
+    // The number on the blood bag, for example PCBB-2026-000042.
+    bagNumber: `PCBB-${row.donatedAt.getUTCFullYear()}-${String(row.serial).padStart(6, '0')}`,
+    donatedAt: day(row.donatedAt),
+    volumeMl: row.volumeMl,
+    hemoglobin: row.hemoglobin,
+    location: row.location,
+    notes: row.notes,
+    recordedBy: row.recordedBy?.fullName ?? null,
+  };
+}

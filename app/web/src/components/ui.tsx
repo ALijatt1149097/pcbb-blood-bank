@@ -1,5 +1,6 @@
 // Small reusable building blocks, so every screen looks and behaves the same.
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { Link } from 'react-router-dom';
 
 export function Button({
   variant = 'primary',
@@ -65,7 +66,14 @@ export function Alert({ kind = 'error', children }: { kind?: 'error' | 'success'
   );
 }
 
-export function BloodBadge({ group }: { group: string }) {
+export function BloodBadge({ group }: { group: string | null }) {
+  if (!group) {
+    return (
+      <span className="inline-flex min-w-11 justify-center rounded-md bg-slate-100 px-2 py-0.5 text-sm text-slate-700" title="Blood group not recorded yet">
+        Not set
+      </span>
+    );
+  }
   return (
     <span className="inline-flex min-w-11 justify-center rounded-md bg-brand-100 px-2 py-0.5 text-sm font-bold text-brand-700">
       {group}
@@ -79,5 +87,166 @@ export function PageTitle({ title, children }: { title: string; children?: React
       <h1 className="text-2xl font-bold">{title}</h1>
       {children}
     </div>
+  );
+}
+
+export function Card({ title, children, className = '' }: { title?: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-xl border border-slate-200 bg-white p-6 ${className}`}>
+      {title && <h2 className="mb-3 text-lg font-semibold">{title}</h2>}
+      {children}
+    </section>
+  );
+}
+
+/** A password box with a button to show what was typed, which prevents typing mistakes. */
+export function PasswordField(props: Omit<Parameters<typeof Field>[0], 'type'>) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div>
+      <Field {...props} type={shown ? 'text' : 'password'} />
+      <button
+        type="button"
+        onClick={() => setShown(!shown)}
+        aria-pressed={shown}
+        className="mt-1 min-h-8 text-sm font-medium text-blue-800 underline"
+      >
+        {shown ? 'Hide' : 'Show'} {props.label.toLowerCase()}
+      </button>
+    </div>
+  );
+}
+
+export function Select({
+  label,
+  hint,
+  id,
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; id: string }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+        {label}
+      </label>
+      <select
+        id={id}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        {...props}
+        className="mt-1 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base"
+      >
+        {children}
+      </select>
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** A link that looks like the buttons, for moving to another screen. */
+export function ButtonLink({ to, variant = 'primary', children }: { to: string; variant?: 'primary' | 'secondary'; children: ReactNode }) {
+  const styles =
+    variant === 'primary'
+      ? 'bg-brand-600 text-white hover:bg-brand-700'
+      : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-100';
+  return (
+    <Link to={to} className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold ${styles}`}>
+      {children}
+    </Link>
+  );
+}
+
+/** The frame around the screens people see before signing in. */
+export function AuthShell({ title, subtitle, wide, children }: { title: string; subtitle?: string; wide?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center px-4 py-8">
+      <main className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} rounded-2xl border border-slate-200 bg-white p-8 shadow-sm`}>
+        <div className="mb-6 text-center">
+          <img src="/drop.svg" alt="" className="mx-auto h-12 w-12" />
+          <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">PCBB Blood Bank</p>
+          <h1 className="mt-1 text-2xl font-bold">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
+        </div>
+        {children}
+        <p className="mt-6 text-center text-xs text-slate-500">Demo system. All records are fake.</p>
+      </main>
+    </div>
+  );
+}
+
+/**
+ * Shows a recovery code once, with ways to keep it: copy or download.
+ * The server stores only a fingerprint of the code, so this is the one
+ * chance to save it.
+ */
+export function RecoveryCodeBox({ code, account }: { code: string; account?: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      // Browsers only allow copying on secure (https) pages. The code can still be selected by hand.
+      setCopied(false);
+    }
+  }
+
+  function download() {
+    const text = [
+      'PCBB Blood Bank recovery code',
+      ...(account ? [`Account: ${account}`] : []),
+      `Code: ${code}`,
+      '',
+      'Keep this somewhere safe and private. You need it, together with your',
+      'CNIC card details, to set a new password if you forget yours.',
+      'It works once. You get a new code each time you use it.',
+    ];
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text.join('\n') + '\n'], { type: 'text/plain' }));
+    link.download = 'pcbb-recovery-code.txt';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <div className="rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 p-4">
+      <p className="text-sm font-semibold text-amber-950">Your recovery code</p>
+      <p className="my-2 select-all break-all font-mono text-xl font-bold tracking-wider text-slate-900" data-testid="recovery-code">
+        {code}
+      </p>
+      <p className="text-sm text-amber-950">
+        Write it down or save it now. It is shown only this once. You will need it, with your CNIC card, if you ever
+        forget your password.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" onClick={copy}>
+          {copied ? 'Copied ✓' : 'Copy code'}
+        </Button>
+        <Button type="button" variant="secondary" onClick={download}>
+          Download as a file
+        </Button>
+      </div>
+      <p className="sr-only" role="status">
+        {copied ? 'Recovery code copied' : ''}
+      </p>
+    </div>
+  );
+}
+
+/** A tick list of password rules that updates while the person types. */
+export function PasswordRules({ checks }: { checks: { label: string; ok: boolean }[] }) {
+  return (
+    <ul className="mt-2 space-y-0.5 text-sm" aria-label="Password rules">
+      {checks.map((c) => (
+        <li key={c.label} className={c.ok ? 'text-green-800' : 'text-slate-600'}>
+          <span aria-hidden="true">{c.ok ? '✓' : '○'}</span> {c.label}
+          <span className="sr-only">{c.ok ? ' (done)' : ' (not yet)'}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

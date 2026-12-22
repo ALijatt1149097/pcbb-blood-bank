@@ -10,11 +10,49 @@
 #
 # What it does:
 #   1. Gets the commit from GitHub, so the compose file matches the images.
-#   2. Downloads the images that GitHub Actions built from that same commit.
-#   3. Restarts only the containers that changed and waits until all are healthy.
-#   4. On the very first deploy, loads the demo accounts and fake donors.
+#   2. Adds any secret the new version needs and this server does not have yet.
+#   3. Downloads the images that GitHub Actions built from that same commit.
+#   4. Restarts only the containers that changed and waits until all are healthy.
+#   5. On the very first deploy, loads the demo accounts and fake donors.
 
 set -euo pipefail
+
+# Adds a random secret to the env file when it is not there yet.
+#   ensure_secret <env file> <NAME> <number of random bytes>
+#
+# A newer version of PCBB can need a secret that did not exist when this
+# server was set up, such as the keys that encrypt personal data. If the
+# cloud's Parameter Store still holds that secret from an earlier server, the
+# stored one is used again. That matters for the encryption keys: a backup
+# made by the earlier server can only be read with the key it was made with.
+ensure_secret() {
+  local env_file="$1" name="$2" bytes="$3" value="" origin="made a new one"
+  if grep -q "^$name=." "$env_file"; then
+    return 0
+  fi
+  if [[ -n "${AWS_REGION:-}" ]] && command -v aws >/dev/null; then
+    value="$(aws ssm get-parameter --region "$AWS_REGION" --name "/pcbb/prod/$name" \
+      --with-decryption --query Parameter.Value --output text 2>/dev/null || true)"
+  fi
+  if [[ "$value" =~ ^[0-9a-f]{$((bytes * 2))}$ ]]; then
+    origin="reused the copy in Parameter Store"
+  else
+    value="$(openssl rand -hex "$bytes")"
+    if [[ -n "${AWS_REGION:-}" ]] && command -v aws >/dev/null; then
+      if aws ssm put-parameter --region "$AWS_REGION" --name "/pcbb/prod/$name" \
+        --type SecureString --value "$value" >/dev/null 2>&1; then
+        origin="made a new one and saved a copy in Parameter Store"
+      else
+        echo "Could not save $name to Parameter Store. Keep a copy of $env_file somewhere safe." >&2
+      fi
+    fi
+  fi
+  (
+    umask 077
+    echo "$name=$value" >>"$env_file"
+  )
+  echo "Secret $name was missing on this server: $origin."
+}
 
 # Everything is inside a function so that Bash reads the whole file before it
 # runs anything. Step 1 replaces this very file on disk.
@@ -34,11 +72,14 @@ main() {
     exit 1
   fi
 
-  # Only one deploy at a time.
-  exec 9>"$root/deploy.lock"
-  if ! flock -n 9; then
-    echo "Another deploy is already running." >&2
-    exit 1
+  # Only one deploy at a time. (After the restart further down, the lock is
+  # already held, so it is not taken a second time.)
+  if [[ -z "${PCBB_DEPLOY_RESTARTED:-}" ]]; then
+    exec 9>"$root/deploy.lock"
+    if ! flock -n 9; then
+      echo "Another deploy is already running." >&2
+      exit 1
+    fi
   fi
 
   cd "$app"
@@ -60,8 +101,21 @@ main() {
     exit 0
   fi
 
-  echo "== Deploying $sha"
   git checkout --quiet --detach "$sha"
+
+  # The checkout may have brought a newer copy of this script. Start again
+  # with that copy, once, so that its newest steps apply to this very deploy.
+  if [[ -z "${PCBB_DEPLOY_RESTARTED:-}" ]]; then
+    export PCBB_DEPLOY_RESTARTED=1
+    exec "$app/infra/prod/deploy.sh" "$@"
+  fi
+  echo "== Deploying $sha"
+
+  # Non-secret settings of this server, such as the cloud region.
+  # shellcheck disable=SC1091
+  [[ -f "$root/server.conf" ]] && source "$root/server.conf"
+  ensure_secret "$env_file" PII_ENCRYPTION_KEY 32
+  ensure_secret "$env_file" PII_INDEX_KEY 32
 
   export IMAGE_TAG="$sha"
   local files=(-f infra/prod/docker-compose.yml)

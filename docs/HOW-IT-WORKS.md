@@ -51,8 +51,10 @@ For example:
 | Request | What it does |
 | --- | --- |
 | `POST /api/auth/login` | Check email and password, start a session |
+| `POST /api/auth/register` | Create your own account, after the ID service confirms who you are |
 | `GET /api/donors?search=khan` | Return donors matching "khan" |
 | `POST /api/donors` | Register a new donor |
+| `POST /api/donors/<id>/donations` | Record a blood donation for one donor |
 
 `GET` means "give me something". `POST` means "here is something new". The API answers in **JSON**, a simple text format for data: `{"fullName": "Sana Malik", "bloodGroup": "O+"}`.
 
@@ -80,6 +82,43 @@ Here is everything that happens when blood bank staff register a donor.
 8. The API writes a line in the audit log: who created which donor, when, from which address.
 9. The web app shows "Donor registered".
 
+## Creating your own account
+
+Anyone can open **Create an account** on the sign-in page. Staff are not involved, so the system itself has to be sure the person is real.
+
+1. **Step 1 of the form** asks for three things printed on a CNIC card: the number, the date of birth and the card's date of issue. **Step 2** asks for an email (this becomes the login ID), a password, a mobile number and, if known, a blood group. Nothing is sent to the server until the end (`app/web/src/pages/Register.tsx`).
+2. The web app sends everything to `POST /api/auth/register`.
+3. The API checks the shapes of the values and the password rules. Then it asks the fake NADRA service one question: "do this CNIC, date of birth and issue date belong together, and is the record active?" (`POST /verify` in `services/fake-nadra/src/server.js`).
+4. If NADRA says no, the API answers with one general message. It does not say which part was wrong. A made-up person stops here.
+5. If NADRA says yes, the API checks that this CNIC has no account yet. **One CNIC, one account**: the database itself refuses a second one.
+6. The API saves the account, with the name taken from NADRA, and a donor record for the same CNIC. If staff had already registered this person as a donor, the existing record is attached instead of making a second one.
+7. The API shows a **recovery code** once. The person must save it. It is the key to setting a new password later.
+
+The people NADRA knows are in `services/fake-nadra/data/citizens.csv`. Open it in Excel to pick someone to register as.
+
+## Getting back into an account
+
+The sign-in page has **Forgot password or login ID?** (`app/web/src/pages/Recover.tsx`).
+
+- **Forgot password:** type the three card details again, the recovery code and a new password. The API checks the card with NADRA again, checks the code, and only then changes the password. The code is used up and a new one is shown.
+- **Lost the recovery code too:** blood bank staff open the donor's record, check the person's CNIC card, and press **Issue a one-time reset code**. That code works once, for 15 minutes, in the same form.
+- **Forgot login ID:** type the three card details and the password. The login email is shown.
+- **Change them while signed in:** **My account** (`app/web/src/pages/Account.tsx`) changes the password, the login ID, the recovery code and the mobile number.
+
+## Donation records
+
+Every donation is one row in the `Donation` table, tied to one donor, and each donor is one CNIC. Staff open a donor from the list and fill in **Record a donation**. The API refuses it when the donor is younger than 18 or older than 65, when the last donation was less than 12 weeks ago, or when haemoglobin is under 12.5 g/dL. Those numbers are in one file, `app/api/src/lib/rules.ts`. A donor who signs in sees their own history and the date they may donate again.
+
+## How personal data is protected
+
+A CNIC, a phone number and an address are personal data. If the database were copied by an attacker, we do not want them readable. So before saving, the API **encrypts** them: it scrambles them with a secret key that is kept outside the database. In the tables these columns end in `Enc`, and they look like `v1.vQRy_H-CcJ…`.
+
+Scrambled text cannot be searched, so next to the encrypted CNIC we keep a **fingerprint** of it: a fixed, one-way code made with a second secret key. The same CNIC always gives the same fingerprint. That is how the API finds a person by CNIC and how the database enforces "one account per CNIC", without the CNIC ever being stored in readable form.
+
+Lists show a masked CNIC (`35202-*******-1`). Only blood bank staff and admins see the full details of one person, and each such view is written to the audit log.
+
+The full explanation, with the threats each measure answers, is in [`docs/network-security/ACCOUNTS-AND-PII.md`](network-security/ACCOUNTS-AND-PII.md).
+
 ## How signing in works
 
 1. You send your email and password to `POST /api/auth/login`.
@@ -87,17 +126,20 @@ Here is everything that happens when blood bank staff register a donor.
 3. If it matches, the API creates a **JWT** (JSON Web Token): a small signed note saying "this is user X with role Y, valid for 8 hours". Only the server knows the signing secret, so nobody can forge one.
 4. The token is placed in a **cookie** marked `httpOnly`, which means scripts on the page cannot read it. The browser sends it back with every request.
 5. Sign-in attempts are limited to 10 per 15 minutes from one address, which slows down password guessing.
+6. On every request the API also looks the user up in the database. If the password was changed since the token was made, the token is refused. That is how a password change signs out every other device.
 
 ## Roles and permissions
 
-| Role | Can see donors | Can register donors |
+| Role | Can see donors | Can register donors and record donations |
 | --- | --- | --- |
-| Super admin | Yes | Yes |
-| Blood bank staff | Yes | Yes |
-| Lab technician | Yes | No |
-| Auditor | Yes | No |
+| Super admin | Yes, full details | Yes |
+| Blood bank staff | Yes, full details | Yes |
+| Lab technician | Yes, with CNIC and phone masked | No |
+| Auditor | Yes, with CNIC and phone masked | No |
 | Hospital staff | No | No |
-| Donor | No | No |
+| Donor | Only their own record | No |
+
+A person who creates their own account always gets the Donor role. Staff accounts are made by the seed script.
 
 The web app hides menu items you cannot use, but that is only for convenience. The real check always happens in the API. Hiding a button is not security.
 
@@ -117,10 +159,15 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/web/src/auth.tsx` | Remembers who is signed in |
 | `app/api/src/routes/` | The API addresses, grouped by topic |
 | `app/api/src/middleware/auth.ts` | Session and role checks |
+| `app/api/src/lib/pii.ts` | Encrypting and fingerprinting personal data |
+| `app/api/src/lib/credentials.ts` | Password rules, recovery codes |
+| `app/api/src/lib/rules.ts` | Who may donate and how often |
+| `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts` | Creates the demo data |
-| `app/api/src/api.test.ts` | Automated tests |
+| `app/api/src/api.test.ts`, `accounts.test.ts` | Automated tests |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
+| `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |
 | `.github/workflows/ci.yml` | Runs the tests on GitHub after every push |
 
 ## Words you will meet
@@ -132,4 +179,7 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 - **Dependency**: someone else's code we use. Listed in `package.json`, installed with `npm install`.
 - **Migration / db push**: updating the database tables to match the design.
 - **Seed**: filling the database with starting data.
+- **PII**: personally identifiable information. Data that points to one real person, such as a CNIC.
+- **Encryption**: scrambling data with a key so that only someone with the key can read it.
+- **Hash / fingerprint**: a one-way code made from a value. You can check a value against it, but not get the value back.
 - **CI (continuous integration)**: a robot that runs the tests on every change.

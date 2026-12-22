@@ -1,14 +1,8 @@
 // Register a donor in two steps: check the CNIC, then add blood group and phone.
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { api, ApiError, BLOOD_GROUPS, type Citizen, type Donor } from '../api';
-import { Alert, Button, Field, PageTitle } from '../components/ui';
-
-// Adds the dashes while typing: 3520212345671 becomes 35202-1234567-1.
-function formatCnic(value: string): string {
-  const d = value.replace(/\D/g, '').slice(0, 13);
-  return [d.slice(0, 5), d.slice(5, 12), d.slice(12)].filter(Boolean).join('-');
-}
+import { api, ApiError, BLOOD_GROUPS, type Citizen, type DonorDetail } from '../api';
+import { Alert, Button, ButtonLink, Field, PageTitle } from '../components/ui';
+import { formatCnic } from '../lib/format';
 
 export function DonorNew() {
   const [cnic, setCnic] = useState('');
@@ -17,7 +11,7 @@ export function DonorNew() {
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<Donor | null>(null);
+  const [saved, setSaved] = useState<DonorDetail | null>(null);
 
   async function checkCnic(event: FormEvent) {
     event.preventDefault();
@@ -46,7 +40,7 @@ export function DonorNew() {
     }
     setBusy(true);
     try {
-      setSaved(await api<Donor>('/donors', { method: 'POST', body: { cnic, bloodGroup, phone } }));
+      setSaved(await api<DonorDetail>('/donors', { method: 'POST', body: { cnic, bloodGroup, phone } }));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
@@ -70,11 +64,14 @@ export function DonorNew() {
         <Alert kind="success">
           {saved.fullName} ({saved.bloodGroup}) is now in the donor registry.
         </Alert>
-        <div className="mt-4 flex gap-3">
-          <Button onClick={reset}>Register another donor</Button>
-          <Link to="/donors" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-100">
+        <div className="mt-4 flex flex-wrap gap-3">
+          <ButtonLink to={`/donors/${saved.id}`}>Open the record</ButtonLink>
+          <Button variant="secondary" onClick={reset}>
+            Register another donor
+          </Button>
+          <ButtonLink to="/donors" variant="secondary">
             Back to donors
-          </Link>
+          </ButtonLink>
         </div>
       </>
     );

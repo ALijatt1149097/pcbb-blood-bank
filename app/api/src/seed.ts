@@ -1,13 +1,20 @@
 // Fills an empty database with demo data: hospitals, one account per role,
-// and donors taken from the simulated ID service's citizens. All of it is fake.
+// donors taken from the simulated ID service's citizens, and a donation
+// history for them. All of it is fake. Running it twice does no harm:
+// whatever already exists is left alone.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, type Role } from '@prisma/client';
+import { newDonorData } from './lib/donorRecord.js';
+import type { Citizen } from './lib/nadra.js';
+import { cnicFingerprint, encrypt } from './lib/pii.js';
+import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
 
 const prisma = new PrismaClient();
 const here = dirname(fileURLToPath(import.meta.url));
+const DAY_MS = 24 * 3600 * 1000;
 
 const password = process.env.SEED_PASSWORD;
 if (!password || password.length < 10) {
@@ -26,6 +33,8 @@ function bloodGroupFor(index: number): string {
   }
   return 'O+';
 }
+const phoneFor = (i: number): string =>
+  `03${String(10 + (i % 40)).padStart(2, '0')}-${String(1000000 + ((i * 7919) % 8999999)).padStart(7, '0')}`;
 
 async function main() {
   const hospitals = [
@@ -52,31 +61,85 @@ async function main() {
   }
   const bank = await prisma.user.findUniqueOrThrow({ where: { email: 'bank@pcbb.test' } });
 
-  // Register the first 300 adult citizens as donors. The rest stay unregistered
-  // so there are CNICs left to try the "register donor" screen with.
+  // Register the first 300 eligible citizens as donors. The rest stay
+  // unregistered, so there are CNICs left to try the "create an account" and
+  // "register donor" screens with.
   const file = join(here, '..', '..', '..', 'services', 'fake-nadra', 'data', 'citizens.json');
-  const citizens: any[] = JSON.parse(readFileSync(process.env.CITIZENS_FILE ?? file, 'utf8'));
-  const now = Date.now();
-  const adults = citizens.filter((c) => {
-    const age = (now - Date.parse(c.dateOfBirth)) / (365.25 * 24 * 3600 * 1000);
-    return age >= 18 && age <= 65;
+  const citizens: Citizen[] = JSON.parse(readFileSync(process.env.CITIZENS_FILE ?? file, 'utf8'));
+  const usable = citizens.filter((c) => (c.status ?? 'ACTIVE') === 'ACTIVE' && isDonorAge(c.dateOfBirth));
+  const chosen = usable.slice(0, 300);
+  const result = await prisma.donor.createMany({
+    data: chosen.map((c, i) => ({ ...newDonorData(c, phoneFor(i), bloodGroupFor(i)), createdById: bank.id })),
+    skipDuplicates: true,
   });
-  const donors = adults.slice(0, 300).map((c, i) => ({
-    cnic: c.cnic,
-    fullName: c.fullName,
-    fatherName: c.fatherName,
-    gender: c.gender,
-    dateOfBirth: new Date(c.dateOfBirth),
-    city: c.city,
-    address: c.address,
-    bloodGroup: bloodGroupFor(i),
-    phone: `03${String(10 + (i % 40)).padStart(2, '0')}-${String(1000000 + ((i * 7919) % 8999999)).padStart(7, '0')}`,
-    nadraVerified: true,
-    createdById: bank.id,
-  }));
-  const result = await prisma.donor.createMany({ data: donors, skipDuplicates: true });
 
-  console.log(`Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors.`);
+  // The demo donor account belongs to the next citizen on the list, as if
+  // that person had created the account themselves.
+  const demoCitizen = usable[300];
+  const demoDonor = await prisma.user.findUniqueOrThrow({ where: { email: 'donor@pcbb.test' } });
+  if (demoCitizen && !demoDonor.cnicHash) {
+    const cnicHash = cnicFingerprint(demoCitizen.cnic);
+    await prisma.user.update({
+      where: { id: demoDonor.id },
+      data: {
+        fullName: demoCitizen.fullName,
+        cnicHash,
+        cnicEnc: encrypt(demoCitizen.cnic, 'user.cnic'),
+        nadraVerifiedAt: new Date(),
+      },
+    });
+    await prisma.donor.upsert({
+      where: { cnicHash },
+      update: { userId: demoDonor.id },
+      create: { ...newDonorData(demoCitizen, phoneFor(300), 'B+'), userId: demoDonor.id },
+    });
+  }
+
+  // A made-up donation history: none to four donations per donor, at least
+  // 100 days apart, never before the donor's 18th birthday.
+  let donationCount = 0;
+  if ((await prisma.donation.count()) === 0) {
+    const places = ['PCBB Central Blood Bank', 'City General Hospital', 'Rehman Medical Centre', 'Seaview Teaching Hospital', 'University blood camp'];
+    const donors = await prisma.donor.findMany({
+      where: { cnicHash: { in: [...chosen, ...(demoCitizen ? [demoCitizen] : [])].map((c) => cnicFingerprint(c.cnic)) } },
+      select: { id: true, cnicHash: true },
+    });
+    const idByHash = new Map(donors.map((d) => [d.cnicHash, d.id]));
+    const today = new Date(new Date().toISOString().slice(0, 10)).getTime();
+    const donations: { donorId: string; donatedAt: Date; volumeMl: number; hemoglobin: number; location: string; recordedById: string }[] = [];
+    const lastDonation = new Map<string, Date>();
+
+    [...chosen, ...(demoCitizen ? [demoCitizen] : [])].forEach((citizen, i) => {
+      const donorId = idByHash.get(cnicFingerprint(citizen.cnic));
+      if (!donorId) return;
+      const howMany = citizen === demoCitizen ? 3 : i % 5;
+      let when = today - (20 + ((i * 13) % 380)) * DAY_MS;
+      for (let k = 0; k < howMany; k++) {
+        const date = new Date(when);
+        if (ageOn(citizen.dateOfBirth, date) < DONOR_MIN_AGE) break;
+        donations.push({
+          donorId,
+          donatedAt: date,
+          volumeMl: [450, 450, 450, 500, 350][(i + k) % 5]!,
+          hemoglobin: (125 + ((i * 7 + k * 3) % 45)) / 10,
+          location: places[(i + k) % places.length]!,
+          recordedById: bank.id,
+        });
+        if (k === 0) lastDonation.set(donorId, date);
+        when -= (100 + ((i * 7 + k * 31) % 120)) * DAY_MS;
+      }
+    });
+    // Oldest first, so the bag numbers rise with the dates.
+    donations.sort((a, b) => a.donatedAt.getTime() - b.donatedAt.getTime());
+    donationCount = (await prisma.donation.createMany({ data: donations })).count;
+    await prisma.$transaction(
+      [...lastDonation].map(([id, date]) => prisma.donor.update({ where: { id }, data: { lastDonationAt: date } })),
+    );
+  }
+
+  console.log(
+    `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations.`,
+  );
 }
 
 main().finally(() => prisma.$disconnect());

@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, BLOOD_GROUPS, type Donor } from '../api';
+import { api, BLOOD_GROUPS, type DonorSummary } from '../api';
 import { canRegisterDonors, useAuth } from '../auth';
 import { Alert, BloodBadge, Button, PageTitle } from '../components/ui';
+import { formatDate } from '../lib/format';
 
 interface DonorPage {
   total: number;
   page: number;
   pageSize: number;
-  items: Donor[];
+  items: DonorSummary[];
 }
 
 export function Donors() {
@@ -67,15 +68,19 @@ export function Donors() {
       >
         <div className="min-w-60 flex-1">
           <label htmlFor="search" className="block text-sm font-medium">
-            Search by name, CNIC or city
+            Search by name or city, or type a full CNIC
           </label>
           <input
             id="search"
             type="search"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            aria-describedby="search-hint"
             className="mt-1 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3"
           />
+          <p id="search-hint" className="mt-1 text-sm text-slate-600">
+            CNICs are stored encrypted, so only the complete 13 digits can be matched.
+          </p>
         </div>
         <div>
           <label htmlFor="group" className="block text-sm font-medium">
@@ -101,7 +106,7 @@ export function Donors() {
       {data && (
         <>
           <p className="mb-2 text-sm text-slate-700" role="status">
-            {data.total} {data.total === 1 ? 'donor' : 'donors'} found
+            {data.total} {data.total === 1 ? 'donor' : 'donors'} found. Open a name to see the full record.
           </p>
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left text-sm">
@@ -111,24 +116,30 @@ export function Donors() {
                   <th scope="col" className="px-4 py-3">Group</th>
                   <th scope="col" className="px-4 py-3">CNIC</th>
                   <th scope="col" className="px-4 py-3">City</th>
-                  <th scope="col" className="px-4 py-3">Phone</th>
+                  <th scope="col" className="px-4 py-3">Last donation</th>
                   <th scope="col" className="px-4 py-3">ID check</th>
+                  <th scope="col" className="px-4 py-3">Account</th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((d) => (
                   <tr key={d.id} className="border-t border-slate-200">
-                    <td className="px-4 py-3 font-medium">{d.fullName}</td>
+                    <td className="px-4 py-3 font-medium">
+                      <Link to={`/donors/${d.id}`} className="text-blue-800 underline">
+                        {d.fullName}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3"><BloodBadge group={d.bloodGroup} /></td>
                     <td className="px-4 py-3 tabular-nums">{d.cnic}</td>
                     <td className="px-4 py-3">{d.city}</td>
-                    <td className="px-4 py-3 tabular-nums">{d.phone}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{formatDate(d.lastDonationAt)}</td>
                     <td className="px-4 py-3">{d.nadraVerified ? '✓ Verified' : 'Not verified'}</td>
+                    <td className="px-4 py-3">{d.hasAccount ? 'Yes' : 'No'}</td>
                   </tr>
                 ))}
                 {data.items.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-600">
+                    <td colSpan={7} className="px-4 py-8 text-center text-slate-600">
                       No donors match your search.
                     </td>
                   </tr>

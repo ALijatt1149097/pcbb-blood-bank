@@ -1,5 +1,7 @@
 // Reads settings from environment variables once, and stops the server early
 // with a clear message if something important is missing.
+import './lib/keys.js'; // the data protection keys are checked there
+
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`Missing environment variable ${name}. See .env.example.`);

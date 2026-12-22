@@ -1,12 +1,52 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, BLOOD_GROUPS, ROLE_LABELS } from '../api';
+import { api, BLOOD_GROUPS, errorMessage, ROLE_LABELS, type AccountInfo } from '../api';
 import { canReadDonors, canRegisterDonors, useAuth } from '../auth';
-import { Alert, PageTitle } from '../components/ui';
+import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
+import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
 
 interface Stats {
   total: number;
   byBloodGroup: Record<string, number>;
+  notKnown: number;
+}
+
+/** What a donor sees: their own record, taken from their CNIC, and their donations. */
+function MyRecord() {
+  const [info, setInfo] = useState<AccountInfo | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<AccountInfo>('/account')
+      .then(setInfo)
+      .catch((e) => setError(errorMessage(e)));
+  }, []);
+
+  if (error) return <Alert>{error}</Alert>;
+  if (!info) return <p className="text-slate-600">Loading your record…</p>;
+  if (!info.donor) {
+    return <Alert kind="info">There is no donor record linked to this account yet.</Alert>;
+  }
+  return (
+    <div className="space-y-6">
+      <EligibilityNote donor={info.donor} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <Card title="Your donor record">
+          <DonorFacts donor={info.donor} />
+          <p className="mt-4 text-sm text-slate-600">
+            Something wrong? Your mobile number can be changed under{' '}
+            <Link to="/account" className="font-medium text-blue-800 underline">
+              My account
+            </Link>
+            . For anything else, ask the blood bank staff.
+          </p>
+        </Card>
+        <Card title={`Your donations (${info.donations.length})`}>
+          <DonationTable donations={info.donations} />
+        </Card>
+      </div>
+    </div>
+  );
 }
 
 export function Dashboard() {
@@ -27,17 +67,12 @@ export function Dashboard() {
   return (
     <>
       <PageTitle title={`Welcome, ${user.fullName}`}>
-        {canRegisterDonors(user.role) && (
-          <Link
-            to="/donors/new"
-            className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-          >
-            Register a donor
-          </Link>
-        )}
+        {canRegisterDonors(user.role) && <ButtonLink to="/donors/new">Register a donor</ButtonLink>}
       </PageTitle>
 
-      {!showDonors && (
+      {user.role === 'DONOR' && <MyRecord />}
+
+      {!showDonors && user.role !== 'DONOR' && (
         <Alert kind="info">
           You are signed in as {ROLE_LABELS[user.role]}. Your screens (blood requests, appointments) are being built
           next.
@@ -65,6 +100,12 @@ export function Dashboard() {
               </li>
             ))}
           </ul>
+          {stats.notKnown > 0 && (
+            <p className="mt-3 text-sm text-slate-700">
+              {stats.notKnown} more {stats.notKnown === 1 ? 'person has' : 'people have'} no blood group on record yet.
+              It is added with their first donation.
+            </p>
+          )}
         </section>
       )}
     </>

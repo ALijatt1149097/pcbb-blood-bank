@@ -76,6 +76,8 @@ jobs:
             echo "DB_PASSWORD=$(openssl rand -hex 16)"
             echo "JWT_SECRET=$(openssl rand -hex 48)"
             echo "NADRA_API_KEY=$(openssl rand -hex 16)"
+            echo "PII_ENCRYPTION_KEY=$(openssl rand -hex 32)"
+            echo "PII_INDEX_KEY=$(openssl rand -hex 32)"
             echo "SEED_PASSWORD=Ci-$(openssl rand -hex 8)"
             echo "SITE_ADDRESS=localhost"
             echo "IMAGE_PREFIX=$IMAGE_PREFIX"

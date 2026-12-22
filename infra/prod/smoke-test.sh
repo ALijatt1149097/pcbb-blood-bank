@@ -4,8 +4,9 @@
 #   infra/prod/smoke-test.sh https://your-site-address [demo password]
 #
 # It checks what a visitor would notice first: the site answers, HTTPS and
-# the security headers are on, data is locked without a login, and (when you
-# give the demo password) that signing in and reading donors works.
+# the security headers are on, data is locked without a login, a made-up
+# person cannot create an account, and (when you give the demo password) that
+# signing in, reading donors and a donor's own record work.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -66,6 +67,14 @@ fi
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/donors" || true)"
 check "Donor data needs a login (got $code, want 401)" same "$code" 401
 
+# Nobody holds this CNIC. The API has to ask the ID service and then refuse.
+# (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
+code="$(request --output /dev/null --write-out '%{http_code}' \
+  --header 'Content-Type: application/json' \
+  --data '{"cnic":"00000-0000000-0","dateOfBirth":"1990-01-01","cnicIssueDate":"2020-01-01","email":"smoke-test@pcbb.test","password":"river-Stone-2026","phone":"0300-0000000"}' \
+  "$base/api/auth/register" || true)"
+check "A person unknown to the ID service cannot create an account (got $code, want 422)" contains "422 429" "$code"
+
 if [[ -n "$password" ]]; then
   cookie="$(request --dump-header - --output /dev/null --cookie-jar "$jar" \
     --header 'Content-Type: application/json' \
@@ -78,6 +87,15 @@ if [[ -n "$password" ]]; then
   fi
   body="$(request --cookie "$jar" "$base/api/donors?pageSize=1" || true)"
   check "Donor list returns data" contains "$body" '"items":[{'
+  check "Donor list hides the middle of each CNIC" contains "$body" '-*******-'
+
+  # The demo donor signs in and sees their own donation history.
+  request --output /dev/null --cookie-jar "$jar" \
+    --header 'Content-Type: application/json' \
+    --data "{\"email\":\"donor@pcbb.test\",\"password\":\"$password\"}" \
+    "$base/api/auth/login" || true
+  body="$(request --cookie "$jar" "$base/api/account" || true)"
+  check "A donor sees their own donation record" contains "$body" '"donations":[{'
 else
   echo "  skip  Sign-in checks (no demo password given)"
 fi
