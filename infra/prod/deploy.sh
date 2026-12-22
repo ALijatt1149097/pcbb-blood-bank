@@ -10,7 +10,8 @@
 #
 # What it does:
 #   1. Gets the commit from GitHub, so the compose file matches the images.
-#   2. Adds any secret the new version needs and this server does not have yet.
+#   2. Adds any secret the new version needs and this server does not have yet,
+#      and picks up the optional Google sign-in settings from Parameter Store.
 #   3. Downloads the images that GitHub Actions built from that same commit.
 #   4. Restarts only the containers that changed and waits until all are healthy.
 #   5. Loads the demo data: on the very first deploy, and once more whenever
@@ -66,6 +67,46 @@ ensure_secret() {
     echo "$name=$value" >>"$env_file"
   )
   echo "Secret $name was missing on this server: $origin."
+}
+
+# Copies an optional setting that a person saved in the cloud's Parameter
+# Store into the env file, on every deploy.
+#   sync_setting <env file> <NAME>
+#
+# Used for the two "Continue with Google" values, which Google hands out and
+# which cannot be made up here. Nothing saved under that name: the env file
+# is left as it is. Saved as the word "off": the setting is removed again.
+sync_setting() {
+  local env_file="$1" name="$2" value=""
+  if [[ -z "${AWS_REGION:-}" ]] || ! command -v aws >/dev/null; then
+    return 0
+  fi
+  value="$(aws ssm get-parameter --region "$AWS_REGION" --name "/pcbb/prod/$name" \
+    --with-decryption --query Parameter.Value --output text 2>/dev/null || true)"
+  if [[ -z "$value" || "$value" == None ]]; then
+    return 0
+  fi
+  # One word of ordinary characters, so that it cannot break the env file.
+  if [[ ! "$value" =~ ^[A-Za-z0-9._~+/=-]+$ ]]; then
+    echo "Ignoring /pcbb/prod/$name: it holds a space or an unusual character. Paste the value again." >&2
+    return 0
+  fi
+  if [[ "$value" == off ]]; then
+    if grep -q "^$name=" "$env_file"; then
+      sed -i "/^$name=/d" "$env_file"
+      echo "Setting $name was removed (Parameter Store says off)."
+    fi
+    return 0
+  fi
+  if grep -Fxq "$name=$value" "$env_file"; then
+    return 0
+  fi
+  (
+    umask 077
+    sed -i "/^$name=/d" "$env_file"
+    echo "$name=$value" >>"$env_file"
+  )
+  echo "Setting $name was taken from Parameter Store."
 }
 
 # Everything is inside a function so that Bash reads the whole file before it
@@ -130,6 +171,9 @@ main() {
   [[ -f "$root/server.conf" ]] && source "$root/server.conf"
   ensure_secret "$env_file" PII_ENCRYPTION_KEY 32
   ensure_secret "$env_file" PII_INDEX_KEY 32
+  # "Continue with Google" is on when both of these are present.
+  sync_setting "$env_file" GOOGLE_CLIENT_ID
+  sync_setting "$env_file" GOOGLE_CLIENT_SECRET
 
   export IMAGE_TAG="$sha"
   local files=(-f infra/prod/docker-compose.yml)
@@ -173,7 +217,15 @@ main() {
   docker image prune --all --force >/dev/null
 
   compose ps
-  echo "== Live: version $sha at https://$(grep '^SITE_ADDRESS=' "$env_file" | cut -d= -f2-)"
+  local site
+  site="$(grep '^SITE_ADDRESS=' "$env_file" | cut -d= -f2-)"
+  if grep -q '^GOOGLE_CLIENT_ID=.' "$env_file" && grep -q '^GOOGLE_CLIENT_SECRET=.' "$env_file"; then
+    echo "== Google sign-in: ON. The redirect address registered at Google must be exactly:"
+    echo "   https://$site/api/auth/google/callback"
+  else
+    echo "== Google sign-in: off (no Google client ID and secret on this server)"
+  fi
+  echo "== Live: version $sha at https://$site"
 }
 
 main "$@"

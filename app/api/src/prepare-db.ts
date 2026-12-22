@@ -13,8 +13,9 @@
 // all inside one transaction: either everything is moved or nothing is
 // touched.
 //
-// It also adds the two new "must be unique" columns (one account per CNIC,
-// one account per donor record) to existing tables. "prisma db push" stops
+// It also adds the new "must be unique" columns (one account per CNIC, one
+// account per donor record, one account per Google account) to existing
+// tables. "prisma db push" stops
 // and asks for confirmation before adding a unique rule to a table that has
 // rows, and nobody is there to answer when a server starts. The columns are
 // new and empty, so adding them here is safe.
@@ -54,6 +55,9 @@ async function main() {
   await prisma.$executeRawUnsafe(`create unique index if not exists "User_cnicHash_key" on "User" ("cnicHash")`);
   await prisma.$executeRawUnsafe(`alter table "Donor" add column if not exists "userId" text`);
   await prisma.$executeRawUnsafe(`create unique index if not exists "Donor_userId_key" on "Donor" ("userId")`);
+  // "Continue with Google": one Google account opens one PCBB account.
+  await prisma.$executeRawUnsafe(`alter table "User" add column if not exists "googleSub" text`);
+  await prisma.$executeRawUnsafe(`create unique index if not exists "User_googleSub_key" on "User" ("googleSub")`);
 
   if (!(await hasColumn('Donor', 'cnic'))) {
     console.log('prepare-db: donor records are already stored encrypted. Nothing to do.');

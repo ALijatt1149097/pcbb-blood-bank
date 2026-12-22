@@ -4,8 +4,10 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api, errorMessage, ROLE_LABELS, type AccountInfo, type User } from '../api';
 import { useAuth } from '../auth';
+import { FirstPasswordCard, GoogleAccountCard } from '../components/GoogleAccount';
 import { Alert, Button, Card, Field, PageTitle, PasswordField, PasswordRules, RecoveryCodeBox } from '../components/ui';
 import { formatDate, passwordChecks } from '../lib/format';
+import { useGoogleStatus } from '../lib/google';
 
 /** One "change something" form: shows its own error or success message and a busy button. */
 function ChangeForm({
@@ -59,6 +61,7 @@ function ChangeForm({
 
 export function Account() {
   const { refresh } = useAuth();
+  const google = useGoogleStatus();
   const [info, setInfo] = useState<AccountInfo | null>(null);
   const [loadError, setLoadError] = useState('');
 
@@ -136,7 +139,9 @@ export function Account() {
             </>
           )}
           <dt className="text-slate-600">Password last changed</dt>
-          <dd className="font-medium">{user.passwordChangedAt ? formatDate(user.passwordChangedAt) : 'Never'}</dd>
+          <dd className="font-medium">
+            {!user.hasPassword ? 'No password. You sign in with Google' : user.passwordChangedAt ? formatDate(user.passwordChangedAt) : 'Never'}
+          </dd>
         </dl>
         {user.cnic && (
           <p className="mt-3 text-sm text-slate-600">
@@ -145,6 +150,11 @@ export function Account() {
         )}
       </Card>
 
+      <GoogleAccountCard info={info} status={google} reload={load} />
+      <FirstPasswordCard info={info} reload={load} />
+
+      {/* The three changes below ask for the current password, so they are for accounts that have one. */}
+      {user.hasPassword && (
       <ChangeForm title="Change password" button="Change password" onSubmit={changePassword}>
         <PasswordField id="current-password" label="Current password" autoComplete="current-password" value={password.current} onChange={(e) => setPassword({ ...password, current: e.target.value })} />
         <div>
@@ -153,7 +163,9 @@ export function Account() {
         </div>
         <PasswordField id="confirm-password" label="New password again" autoComplete="new-password" value={password.confirm} onChange={(e) => setPassword({ ...password, confirm: e.target.value })} />
       </ChangeForm>
+      )}
 
+      {user.hasPassword && (
       <ChangeForm
         title="Change login ID"
         intro="Your login ID is the email you sign in with. Changing it does not change anything else about your account."
@@ -163,8 +175,9 @@ export function Account() {
         <Field id="new-email" label="New email" type="email" autoComplete="email" value={email.next} onChange={(e) => setEmail({ ...email, next: e.target.value })} />
         <PasswordField id="email-password" label="Current password" autoComplete="current-password" value={email.current} onChange={(e) => setEmail({ ...email, current: e.target.value })} />
       </ChangeForm>
+      )}
 
-      {user.cnic && (
+      {user.cnic && user.hasPassword && (
         <ChangeForm
           title="Recovery code"
           intro={

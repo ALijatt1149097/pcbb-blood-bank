@@ -5,8 +5,10 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, ApiError, BLOOD_GROUPS, errorMessage, type User } from '../api';
 import { useAuth } from '../auth';
+import { GoogleSignIn } from '../components/GoogleButton';
 import { Alert, AuthShell, Button, Field, PasswordField, PasswordRules, RecoveryCodeBox, Select } from '../components/ui';
 import { formatCnic, isCnic, passwordChecks, today } from '../lib/format';
+import { useGoogleStatus } from '../lib/google';
 
 export function Register() {
   const { user, refresh } = useAuth();
@@ -20,6 +22,7 @@ export function Register() {
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ user: User; recoveryCode: string } | null>(null);
   const [saved, setSaved] = useState(false);
+  const google = useGoogleStatus();
 
   const set = (name: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value });
   const checks = passwordChecks(form.password);
@@ -139,6 +142,8 @@ export function Register() {
           <Button type="submit" className="w-full">
             Continue
           </Button>
+          {/* No password to choose: Google signs you in. The CNIC check still follows. */}
+          <GoogleSignIn status={google} />
         </form>
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>

@@ -6,7 +6,8 @@
 # It checks what a visitor would notice first: the site answers, HTTPS and
 # the security headers are on, the home page gets its totals, the public
 # board of blood appeals can be read and names nobody, data is locked without
-# a login, a made-up person cannot create an account, and (when you give the
+# a login, Google sign-in is either off or points back at this very site,
+# a made-up person cannot create an account, and (when you give the
 # demo password) that signing in, reading donors, a donor's own record, the
 # blood stock, hospital requests and appeals work, that one hospital is
 # not shown another hospital's requests, and that donor rides, thank-you
@@ -100,6 +101,25 @@ check "The blood bank's overview of appeals needs a login (got $code, want 401)"
 
 headers="$(request --head "$base/index.html" | tr '[:upper:]' '[:lower:]' || true)"
 check "Browsers check for a new version of the app on every visit" contains "$headers" "cache-control: no-cache"
+
+# "Continue with Google" is optional. Switched off, nobody is sent to Google.
+# Switched on, people are sent to Google and told to come back to this very
+# site: a wrong return address here is the usual reason Google sign-in fails.
+body="$(request "$base/api/auth/google" || true)"
+check "The site says whether Google sign-in is on" contains "$body" '"enabled":'
+where="$(request --output /dev/null --write-out '%{redirect_url}' "$base/api/auth/google/start" || true)"
+if contains "$body" '"enabled":true'; then
+  check "Google sign-in sends people to Google" contains "$where" "https://accounts.google.com/o/oauth2/v2/auth?"
+  # The return address is written into the link in encoded form.
+  back="$(printf '%s' "$base/api/auth/google/callback" | sed -e 's/:/%3A/g' -e 's#/#%2F#g')"
+  check "Google is told to send people back to $base" contains "$where" "redirect_uri=$back&"
+  check "The Google client secret is not in the link" lacks "$where" "secret"
+else
+  check "Google sign-in is off: nobody is sent to Google" contains "$where" "/login?google=off"
+fi
+# The API's private way out to Google must not be a way in from the internet.
+body="$(request "$base/google/certs" || true)"
+check "Google's key list cannot be fetched through this site" lacks "$body" '"keys"'
 
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/donors" || true)"
 check "Donor data needs a login (got $code, want 401)" same "$code" 401
