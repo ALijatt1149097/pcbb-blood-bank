@@ -2,11 +2,14 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
-import { canReadDonors, canSeeActivity, canSeeRequests, canSeeStock, isSuperAdmin, useAuth } from '../auth';
+import { canReadDonors, canSeeActivity, canSeeRequests, canSeeStock, hasCommunity, isSuperAdmin, useAuth } from '../auth';
+import { InviteCarryOver, useUnseenUpdates } from './community';
 import { Button } from './ui';
 
 export function Layout() {
   const { user, signOut } = useAuth();
+  // How many "your blood reached a hospital" updates a donor has not read yet.
+  const unseen = useUnseenUpdates(user?.role);
   if (!user) return null;
 
   const link = ({ isActive }: { isActive: boolean }) =>
@@ -42,6 +45,17 @@ export function Layout() {
                 Requests
               </NavLink>
             )}
+            {hasCommunity(user.role) && (
+              <NavLink to="/community" className={link}>
+                Community
+                {unseen > 0 && (
+                  <span className="ml-1.5 rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-bold text-white">
+                    {unseen}
+                    <span className="sr-only"> new {unseen === 1 ? 'update' : 'updates'}</span>
+                  </span>
+                )}
+              </NavLink>
+            )}
             {/* The auditor reads the activity log. The super admin finds it inside Admin. */}
             {canSeeActivity(user.role) && !isSuperAdmin(user.role) && (
               <NavLink to="/activity" className={link}>
@@ -71,6 +85,8 @@ export function Layout() {
           </div>
         </div>
       </header>
+      {/* Hands in a friend's invite code that was waiting in this browser. Draws nothing. */}
+      <InviteCarryOver role={user.role} />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {/* A screen opened for the first time is fetched first. The frame stays in place meanwhile. */}
         <Suspense fallback={<p className="text-slate-600">Loading…</p>}>

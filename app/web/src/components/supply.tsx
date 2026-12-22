@@ -1,6 +1,6 @@
 // Pieces shared by the stock and hospital request screens: the small
-// coloured labels that say what state something is in, the grid of blood
-// groups, and the page buttons under a list.
+// coloured labels that say what state something is in, the list of blood
+// groups with a bar for each, and the page buttons under a list.
 //
 // Every label carries an icon and words as well as a colour, so the meaning
 // never depends on being able to tell the colours apart.
@@ -11,7 +11,6 @@ import {
 import {
   REQUEST_STATUS_LABELS, URGENCY_LABELS, type GroupStock, type RequestStatus, type StockLevel, type UnitStatus, type Urgency,
 } from '../api';
-import { bags } from '../lib/format';
 import { Button } from './ui';
 
 const TONES = {
@@ -88,33 +87,93 @@ const LEVEL_LOOK: Record<StockLevel, { label: string; tone: Tone; icon: LucideIc
   OUT: { label: 'None in stock', tone: 'red', icon: CircleAlert },
 };
 
+/** One line of a bar list: a blood group, a number, and anything worth flagging about it. */
+export interface GroupBar {
+  group: string;
+  count: number;
+  /** The word after the number, such as "bags" or "donors". */
+  unit: string;
+  /** Labels or a short note shown after the number, for example "Running low". */
+  flags?: ReactNode;
+  /** A link that covers the whole line. */
+  link?: ReactNode;
+}
+
 /**
- * The eight blood groups with how many usable bags there are of each. When
- * `linkFor` is given, each group is a link (to the list of those bags).
+ * A number for each blood group, drawn as one bar per group in a single
+ * panel. The bars share one scale, so the longest bar is the largest number
+ * and the eye can compare the groups at a glance. Each number is also written
+ * out, so nothing depends on judging the length of a bar. The groups keep
+ * their usual order (A+, A-, B+ ...), which is how staff look them up.
+ *
+ * `quiet` draws the bars in grey, for a list that is background information
+ * and should not compete with the red one beside it.
+ */
+export function GroupBars({ rows, quiet = false }: { rows: GroupBar[]; quiet?: boolean }) {
+  const most = Math.max(1, ...rows.map((row) => row.count));
+  const flagged = rows.some((row) => row.flags);
+  return (
+    <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-3 py-1.5 ring-1 ring-slate-200 sm:px-5">
+      {rows.map((row) => (
+        <li
+          key={row.group}
+          className={`relative grid grid-cols-[2.5rem_minmax(0,1fr)_5.75rem] items-center gap-x-3 gap-y-1 rounded-lg px-1 py-3 has-[a:hover]:bg-slate-50 ${
+            flagged ? 'sm:grid-cols-[2.75rem_minmax(0,1fr)_5.75rem_14rem]' : 'sm:grid-cols-[2.75rem_minmax(0,1fr)_5.75rem]'
+          }`}
+        >
+          <span className="font-display text-lg font-bold text-slate-950">{row.group}</span>
+          {/* The bar starts at a thin line on the left, is square there and rounded at its far end. */}
+          <span className="block h-3 border-l border-slate-300" aria-hidden="true">
+            <span
+              className={`block h-full rounded-r-[4px] ${quiet ? 'bg-slate-500' : 'bg-brand-600'}`}
+              style={{ width: `${(row.count / most) * 100}%` }}
+            />
+          </span>
+          <span className="whitespace-nowrap text-right">
+            <span className="text-lg font-bold tabular-nums text-slate-950">{row.count}</span>{' '}
+            <span className="text-sm text-slate-600">{row.unit}</span>
+          </span>
+          {/* On a phone the flags go on a second line, under the bar. */}
+          {row.flags && (
+            <span className="col-span-2 col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700 sm:col-span-1 sm:col-start-4">{row.flags}</span>
+          )}
+          {row.link}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The eight blood groups with how many usable bags there are of each. A
+ * group that is low or empty says so in words. When `linkFor` is given, each
+ * line is a link (to the list of those bags).
  */
 export function StockGrid({ groups, linkFor }: { groups: GroupStock[]; linkFor?: (group: string) => ReactNode }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {groups.map((group) => {
+    <GroupBars
+      rows={groups.map((group) => {
         const look = LEVEL_LOOK[group.level];
-        return (
-          <li key={group.bloodGroup} className="relative rounded-xl border border-slate-200 bg-white p-4 has-[a:hover]:border-brand-600">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-bold text-brand-700">{group.bloodGroup}</span>
-              <span className="text-2xl font-bold tabular-nums">{group.available}</span>
-            </div>
-            <p className="mt-0.5 text-right text-sm text-slate-600">{group.available === 1 ? 'bag' : 'bags'} in stock</p>
-            <div className="mt-2">
-              <Chip tone={look.tone} icon={look.icon}>
-                {look.label}
-              </Chip>
-            </div>
-            {group.expiringSoon ? <p className="mt-2 text-sm text-slate-700">{bags(group.expiringSoon)} to use first</p> : null}
-            {linkFor?.(group.bloodGroup)}
-          </li>
-        );
+        return {
+          group: group.bloodGroup,
+          count: group.available,
+          unit: group.available === 1 ? 'bag' : 'bags',
+          flags:
+            group.level !== 'OK' || group.expiringSoon ? (
+              <>
+                {/* A group with enough bags needs no label: only the ones that need attention get one. */}
+                {group.level !== 'OK' && (
+                  <Chip tone={look.tone} icon={look.icon}>
+                    {look.label}
+                  </Chip>
+                )}
+                {group.expiringSoon ? <span>{group.expiringSoon} to use first</span> : null}
+              </>
+            ) : undefined,
+          link: linkFor?.(group.bloodGroup),
+        };
       })}
-    </ul>
+    />
   );
 }
 

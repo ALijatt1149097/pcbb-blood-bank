@@ -61,3 +61,5 @@ export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
 export const isSuperAdmin = (role: Role) => role === 'SUPER_ADMIN';
 /** May read the activity log. */
 export const canSeeActivity = (role: Role) => ['SUPER_ADMIN', 'AUDITOR'].includes(role);
+/** Invites, the donor's university and "reached a hospital" updates belong to donors. */
+export const hasCommunity = (role: Role) => role === 'DONOR';

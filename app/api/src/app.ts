@@ -8,6 +8,7 @@ import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin.js';
 import { auditRouter } from './routes/audit.js';
 import { authRouter } from './routes/auth.js';
+import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
@@ -35,6 +36,10 @@ export function createApp() {
   // The admin control panel (super admin only) and the activity log (super admin and auditor).
   app.use('/api/admin', adminRouter);
   app.use('/api/audit', auditRouter);
+  // Invites, the university leaderboard and "reached a hospital" updates.
+  app.use('/api/community', communityRouter);
+  app.use('/api/invites', invitesRouter);
+  app.use('/api/leaderboard', leaderboardRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
