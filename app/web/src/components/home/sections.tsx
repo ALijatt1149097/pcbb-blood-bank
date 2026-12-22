@@ -46,7 +46,7 @@ const SIDES: { icon: LucideIcon; name: string; line: string; can: string[]; door
     icon: HeartHandshake,
     name: 'Donors',
     line: 'Give blood and follow every donation.',
-    can: ['Sign up with your CNIC card', 'See every donation you have given', 'Know the day you can give again'],
+    can: ['Sign up with your CNIC card', 'Know the day you can give again', 'A free ride to donate, and a gift after'],
     door: { to: '/register', label: 'Become a donor' },
   },
   {

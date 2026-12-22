@@ -45,11 +45,12 @@ export function DonorShortcuts() {
   const visits = useLoad<MyVisits>('/appointments/mine');
   const rewards = useLoad<Rewards>('/rewards');
   const next = visits.data?.upcoming;
-  const tile = 'flex h-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-brand-600';
+  // One panel with thin lines between the three, not a box around each. The focus ring is drawn inside, because the panel cuts off anything outside it.
+  const tile = 'flex h-full items-center gap-3 bg-white px-5 py-4 hover:bg-slate-50 focus-visible:-outline-offset-2';
   const icon = 'h-6 w-6 shrink-0 text-brand-700';
   return (
     <nav aria-label="Your visits, card and rewards">
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-3">
         <li>
           <Link to={next || visits.data?.booking.allowed === false ? '/appointments' : '/appointments/new'} className={tile}>
             <CalendarClock className={icon} aria-hidden="true" />
