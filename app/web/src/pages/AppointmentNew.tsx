@@ -209,11 +209,13 @@ function FindDonor({ onPick }: { onPick: (donorId: string) => void }) {
       <div role="status">
         {found && found.length === 0 && (
           <p className="mt-4 text-sm text-slate-700">
-            Nobody found. A person must be registered as a donor first:{' '}
-            <Link to="/donors/new" className="font-medium text-blue-800 underline">
-              {t('register a donor')}
-            </Link>
-            .
+            {rich('Nobody found. A person must be registered as a donor first: {link}.', {
+              link: (
+                <Link to="/donors/new" className="font-medium text-blue-800 underline">
+                  {t('register a donor')}
+                </Link>
+              ),
+            })}
           </p>
         )}
       </div>
@@ -222,12 +224,12 @@ function FindDonor({ onPick }: { onPick: (donorId: string) => void }) {
           {found.map((donor) => (
             <li key={donor.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <span>
-                <span className="font-semibold">{donor.fullName}</span> <BloodBadge group={donor.bloodGroup} />
+                <bdi className="font-semibold">{donor.fullName}</bdi> <BloodBadge group={donor.bloodGroup} />
                 <span className="block text-sm text-slate-600 tabular-nums">
-                  {donor.cnic}, {donor.city}
+                  <bdi>{donor.cnic}, {donor.city}</bdi>
                 </span>
               </span>
-              <Button type="button" variant="secondary" onClick={() => onPick(donor.id)} aria-label={`Book for ${donor.fullName}, CNIC ${donor.cnic}`}>
+              <Button type="button" variant="secondary" onClick={() => onPick(donor.id)} aria-label={t('Book for {name}, CNIC {cnic}', { name: donor.fullName, cnic: donor.cnic })}>
                 {t('Book for this donor')}
               </Button>
             </li>

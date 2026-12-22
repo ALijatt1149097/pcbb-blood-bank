@@ -1,6 +1,8 @@
 // Sending an alert. The blood bank says what is needed (or opens this from
 // an urgent hospital request, which fills it in), sees how many donors it
 // would reach and the exact words they would get, and only then sends.
+import { rich, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, BLOOD_GROUPS, errorMessage, URGENCY_HINTS, URGENCY_LABELS } from '../api';
@@ -17,47 +19,51 @@ function Reach({ preview }: { preview: AlertPreview }) {
   return (
     <div className="space-y-4 text-sm">
       <p className="text-base">
-        <strong className="text-2xl tabular-nums">{preview.donors}</strong> {preview.donors === 1 ? 'donor' : 'donors'} would be asked.
+        {rich(preview.donors === 1 ? '{n} donor would be asked.' : '{n} donors would be asked.', { n: <strong className="text-2xl tabular-nums">{preview.donors}</strong> })}
       </p>
       {preview.donors > 0 && (
         <>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2" aria-label="By blood group">
+          <ul className="flex flex-wrap gap-x-4 gap-y-2" aria-label={t('By blood group')}>
             {preview.byGroup.map((group) => (
-              <li key={group.bloodGroup} className="flex items-center gap-1.5">
+              <li key={group.bloodGroup} className="flex items-center gap-1.5" dir="ltr">
                 <BloodBadge group={group.bloodGroup} /> <span className="tabular-nums">{group.donors}</span>
               </li>
             ))}
           </ul>
           <p className="text-slate-700">
-            {preview.cities.map((city) => `${city.city}: ${city.donors}`).join(', ')}.{' '}
+            <bdi>{preview.cities.map((city) => `${city.city}: ${city.donors}`).join(', ')}</bdi>{t('.')}{' '}
             {preview.withAccount === preview.donors
-              ? 'All of them have an account and will see the alert when they sign in.'
-              : `${preview.withAccount} of them ${preview.withAccount === 1 ? 'has' : 'have'} an account and will see it when they sign in. The others are reached by phone.`}
+              ? t('All of them have an account and will see the alert when they sign in.')
+              : preview.withAccount === 1
+                ? t('1 of them has an account and will see it when they sign in. The others are reached by phone.')
+                : t('{n} of them have an account and will see it when they sign in. The others are reached by phone.', { n: preview.withAccount })}
           </p>
         </>
       )}
-      <ul className="list-disc space-y-1 pl-5 text-slate-700">
+      <ul className="list-disc space-y-1 ps-5 text-slate-700">
         <li>
-          Safe blood group for the patient, free to donate today, living in {preview.need.city}
-          {nearby.length > 0 ? ` or within ${rules.nearbyKm} km (${nearby.map((city) => city.city).join(', ')})` : ''}.
+          {nearby.length > 0
+            ? t('Safe blood group for the patient, free to donate today, living in {city} or within {km} km ({cities}).', { city: ltr(preview.need.city), km: rules.nearbyKm, cities: ltr(nearby.map((city) => city.city).join(', ')) })
+            : t('Safe blood group for the patient, free to donate today, living in {city}.', { city: ltr(preview.need.city) })}
         </li>
         {preview.resting > 0 && (
           <li>
-            {donors(preview.resting)} more would match but {preview.resting === 1 ? 'was' : 'were'} alerted in the last {rules.quietHours} hours, and{' '}
-            {preview.resting === 1 ? 'is' : 'are'} left in peace.
+            {preview.resting === 1
+              ? t('{donors} more would match but was alerted in the last {hours} hours, and is left in peace.', { donors: donors(preview.resting), hours: rules.quietHours })
+              : t('{donors} more would match but were alerted in the last {hours} hours, and are left in peace.', { donors: donors(preview.resting), hours: rules.quietHours })}
           </li>
         )}
         {preview.overLimit > 0 && (
           <li>
-            {donors(preview.overLimit)} more would match. An alert goes to the best {rules.maxDonors} matches.
+            {t('{donors} more would match. An alert goes to the best {n} matches.', { donors: donors(preview.overLimit), n: rules.maxDonors })}
           </li>
         )}
-        <li>The alert stops asking after {preview.openHours} hours, or as soon as the blood is found.</li>
+        <li>{t('The alert stops asking after {n} hours, or as soon as the blood is found.', { n: preview.openHours })}</li>
       </ul>
       <div>
-        <h3 className="font-semibold">The words each donor gets</h3>
-        <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{preview.message}</p>
-        <p className="mt-1 text-slate-600">Nothing about the patient is in it.</p>
+        <h3 className="font-semibold">{t('The words each donor gets')}</h3>
+        <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800"><bdi className="block">{preview.message}</bdi></p>
+        <p className="mt-1 text-slate-600">{t('Nothing about the patient is in it.')}</p>
       </div>
     </div>
   );
@@ -106,7 +112,7 @@ export function AlertNew() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!body) return setError('Fill in the blood group, the city, the place and the number of bags');
+    if (!body) return setError(t('Fill in the blood group, the city, the place and the number of bags'));
     setError('');
     setBusy(true);
     try {
@@ -126,12 +132,14 @@ export function AlertNew() {
     <>
       <p className="mb-2 text-sm">
         <Link to={requestId ? `/requests/${requestId}` : '/alerts'} className="font-medium text-blue-800 underline">
-          ← {requestId ? 'Back to the request' : 'Donor alerts'}
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {requestId ? t('Back to the request') : t('Donor alerts')}
         </Link>
       </p>
-      <PageTitle title="Alert donors" />
+      <PageTitle title={t('Alert donors')} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Card title="What is needed">
+        <Card title={t('What is needed')}>
           <form onSubmit={submit} className="space-y-5" noValidate>
             {error && <Alert>{error}</Alert>}
             {requestId ? (
@@ -139,13 +147,13 @@ export function AlertNew() {
                 {previewError && <Alert>{previewError}</Alert>}
                 {need && (
                   <>
-                    <p className="text-sm text-slate-700">Taken from the hospital's request. Donors are told the blood group and the hospital, not the patient.</p>
+                    <p className="text-sm text-slate-700">{t('Taken from the hospital\'s request. Donors are told the blood group and the hospital, not the patient.')}</p>
                     <Facts
                       rows={[
-                        ['Blood group', <BloodBadge group={need.bloodGroup} />],
-                        ['Bags', need.unitsNeeded],
-                        ['Urgency', <UrgencyChip urgency={need.urgency} />],
-                        ['Where', `${need.place}, ${need.city}`],
+                        [t('Blood group'), <BloodBadge group={need.bloodGroup} />],
+                        [t('Bags'), need.unitsNeeded],
+                        [t('Urgency'), <UrgencyChip urgency={need.urgency} />],
+                        [t('Where'), <bdi>{`${need.place}, ${need.city}`}</bdi>],
                       ]}
                     />
                   </>
@@ -153,27 +161,27 @@ export function AlertNew() {
               </>
             ) : (
               <>
-                <p className="text-sm text-slate-700">For a need that is not tied to one request, for example a blood group that is running out.</p>
+                <p className="text-sm text-slate-700">{t('For a need that is not tied to one request, for example a blood group that is running out.')}</p>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Select id="bloodGroup" label="Blood group needed" value={form.bloodGroup} onChange={set('bloodGroup')}>
-                    <option value="">Choose…</option>
+                  <Select id="bloodGroup" label={t('Blood group needed')} value={form.bloodGroup} onChange={set('bloodGroup')}>
+                    <option value="">{t('Choose…')}</option>
                     {BLOOD_GROUPS.map((group) => (
                       <option key={group}>{group}</option>
                     ))}
                   </Select>
-                  <Field id="unitsNeeded" label="Number of bags" type="number" inputMode="numeric" min={1} max={50} value={form.unitsNeeded} onChange={set('unitsNeeded')} />
+                  <Field id="unitsNeeded" label={t('Number of bags')} type="number" inputMode="numeric" min={1} max={50} value={form.unitsNeeded} onChange={set('unitsNeeded')} />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Select id="city" label="City" value={form.city} onChange={set('city')}>
-                    <option value="">Choose…</option>
+                  <Select id="city" label={t('City')} value={form.city} onChange={set('city')}>
+                    <option value="">{t('Choose…')}</option>
                     {(options.data?.cities ?? []).map((city) => (
                       <option key={city}>{city}</option>
                     ))}
                   </Select>
-                  <Field id="place" label="Where donors should come" hint="For example the hospital's name." maxLength={120} value={form.place} onChange={set('place')} />
+                  <Field id="place" label={t('Where donors should come')} hint={t('For example the hospital\'s name.')} maxLength={120} value={form.place} onChange={set('place')} />
                 </div>
                 <fieldset>
-                  <legend className="block text-sm font-medium text-slate-800">How urgent is it?</legend>
+                  <legend className="block text-sm font-medium text-slate-800">{t('How urgent is it?')}</legend>
                   <div className="mt-1 grid gap-2 sm:grid-cols-2">
                     {(['URGENT', 'EMERGENCY'] as AlertUrgency[]).map((urgency) => (
                       <label
@@ -184,8 +192,8 @@ export function AlertNew() {
                       >
                         <input type="radio" className="mt-0.5 h-5 w-5" name="urgency" checked={form.urgency === urgency} onChange={() => setForm({ ...form, urgency })} />
                         <span>
-                          <span className="block font-semibold">{URGENCY_LABELS[urgency]}</span>
-                          <span className="block text-sm text-slate-700">{URGENCY_HINTS[urgency]}</span>
+                          <span className="block font-semibold">{t(URGENCY_LABELS[urgency])}</span>
+                          <span className="block text-sm text-slate-700">{t(URGENCY_HINTS[urgency])}</span>
                         </span>
                       </label>
                     ))}
@@ -196,32 +204,32 @@ export function AlertNew() {
 
             {preview?.existingAlert && (
               <Alert kind="info">
-                Donors were already alerted for this request.{' '}
+                {t('Donors were already alerted for this request.')}{' '}
                 <Link to={`/alerts/${preview.existingAlert.id}`} className="font-semibold underline">
-                  Open alert {preview.existingAlert.number}
+                  {t('Open alert {number}', { number: ltr(preview.existingAlert.number) })}
                 </Link>
               </Alert>
             )}
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={busy || !canSend}>
-                {busy ? 'Sending…' : preview && preview.donors > 0 ? `Send the alert to ${donors(preview.donors)}` : 'Send the alert'}
+                {busy ? t('Sending…') : preview && preview.donors > 0 ? t('Send the alert to {donors}', { donors: donors(preview.donors) }) : t('Send the alert')}
               </Button>
               <ButtonLink to={requestId ? `/requests/${requestId}` : '/alerts'} variant="secondary">
-                Cancel
+                {t('Cancel')}
               </ButtonLink>
             </div>
           </form>
         </Card>
 
-        <Card title="Who this reaches">
+        <Card title={t('Who this reaches')}>
           <div role="status">
             {!requestId && previewError && <Alert>{previewError}</Alert>}
-            {!preview && !previewError && <p className="text-sm text-slate-600">{requestId ? 'Counting…' : 'Fill in the need to see how many donors it reaches.'}</p>}
+            {!preview && !previewError && <p className="text-sm text-slate-600">{requestId ? t('Counting…') : t('Fill in the need to see how many donors it reaches.')}</p>}
             {preview && <Reach preview={preview} />}
             {preview && preview.donors === 0 && (
               <p className="mt-3 text-sm font-medium text-amber-900">
-                Nobody can be alerted right now. Check the stock of the other safe groups, or ask a neighbouring blood bank. {bags(preview.need.unitsNeeded)} needed.
+                {t('Nobody can be alerted right now. Check the stock of the other safe groups, or ask a neighbouring blood bank. {bags} needed.', { bags: bags(preview.need.unitsNeeded) })}
               </p>
             )}
           </div>

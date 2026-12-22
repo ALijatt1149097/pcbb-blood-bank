@@ -136,10 +136,10 @@ describe('switching language', () => {
   });
 
   it('leaves a screen that is not translated yet wholly in English, and says so', async () => {
-    // Every public screen is in Urdu now. The staff screens are not, so the form for a new alert is the example.
-    fakeApi({ user: { id: 's1', email: 'staff@example.com', fullName: 'Bilal Ahmed', role: 'BANK_STAFF', hospital: null, nadraVerified: true } });
+    // Every public screen is in Urdu now. The staff screens are not, so the activity log is the example.
+    fakeApi({ user: { id: 's1', email: 'staff@example.com', fullName: 'Bilal Ahmed', role: 'AUDITOR', hospital: null, nadraVerified: true } });
     await setLang('ur');
-    renderAt('/alerts/new');
+    renderAt('/activity');
     const main = await screen.findByRole('main');
     await waitFor(() => expect(main).toHaveAttribute('lang', 'en'));
     expect(main).toHaveAttribute('dir', 'ltr');
@@ -186,6 +186,7 @@ describe('the helpers', () => {
     expect(isUrduReady('/donors/abc', 'BANK_STAFF')).toBe(true);
     expect(isUrduReady('/stock', 'BANK_STAFF')).toBe(true);
     expect(isUrduReady('/forecast', 'BANK_STAFF')).toBe(true);
-    expect(isUrduReady('/alerts/new', 'BANK_STAFF')).toBe(false);
+    expect(isUrduReady('/alerts/new', 'BANK_STAFF')).toBe(true);
+    expect(isUrduReady('/activity', 'AUDITOR')).toBe(false);
   });
 });
