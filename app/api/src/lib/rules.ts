@@ -38,3 +38,24 @@ export function eligibility(dateOfBirth: string, lastDonationAt: Date | null, on
   }
   return { eligible: true, reason: 'Eligible to donate' };
 }
+
+// ------------------------------------------------------------------- Stock
+//
+// A bag of whole blood collected with the usual CPDA-1 anticoagulant keeps
+// for 35 days in a blood fridge at 2 to 6 °C. After that it must not be used.
+export const SHELF_LIFE_DAYS = 35;
+/** Bags with this many days left, or fewer, are flagged "use first". */
+export const EXPIRY_WARNING_DAYS = 7;
+/** A blood group with fewer usable bags than this is flagged as running low. */
+export const LOW_STOCK_UNITS = 5;
+
+// The five infections every donation in Pakistan is screened for before the
+// blood may be used: HIV, hepatitis B, hepatitis C, syphilis and malaria.
+export const SCREENING_TESTS = ['HIV', 'HBV', 'HCV', 'SYPHILIS', 'MALARIA'] as const;
+export type ScreeningTest = (typeof SCREENING_TESTS)[number];
+
+// -------------------------------------------------------- Hospital requests
+export const MAX_UNITS_PER_REQUEST = 10;
+/** How far ahead a hospital may ask for blood. */
+export const MAX_DAYS_AHEAD = 30;
+export const REQUEST_REASONS = ['SURGERY', 'TRAUMA', 'CHILDBIRTH', 'THALASSAEMIA', 'ANAEMIA', 'CANCER', 'OTHER'] as const;

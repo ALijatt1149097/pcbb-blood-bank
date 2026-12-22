@@ -1,7 +1,8 @@
 // Fills an empty database with demo data: hospitals, one account per role,
-// donors taken from the simulated ID service's citizens, and a donation
-// history for them. All of it is fake. Running it twice does no harm:
-// whatever already exists is left alone.
+// donors taken from the simulated ID service's citizens, a donation history
+// for them, and (in seed-supply.ts) blood stock and hospital requests. All
+// of it is fake. Running it twice does no harm: whatever already exists is
+// left alone.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,7 @@ import { newDonorData } from './lib/donorRecord.js';
 import type { Citizen } from './lib/nadra.js';
 import { cnicFingerprint, encrypt } from './lib/pii.js';
 import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
+import { seedSupply } from './seed-supply.js';
 
 const prisma = new PrismaClient();
 const here = dirname(fileURLToPath(import.meta.url));
@@ -46,6 +48,7 @@ async function main() {
     await prisma.hospital.upsert({ where: { name: h.name }, update: {}, create: h });
   }
   const city = await prisma.hospital.findUniqueOrThrow({ where: { name: 'City General Hospital' } });
+  const rehman = await prisma.hospital.findUniqueOrThrow({ where: { name: 'Rehman Medical Centre' } });
 
   const passwordHash = await bcrypt.hash(password!, 12);
   const users: { email: string; fullName: string; role: Role; hospitalId?: string }[] = [
@@ -53,6 +56,8 @@ async function main() {
     { email: 'bank@pcbb.test', fullName: 'Demo Bank Staff', role: 'BANK_STAFF' },
     { email: 'lab@pcbb.test', fullName: 'Demo Lab Technician', role: 'LAB_TECH' },
     { email: 'hospital@pcbb.test', fullName: 'Demo Hospital Staff', role: 'HOSPITAL_STAFF', hospitalId: city.id },
+    // A second hospital, to show that one hospital cannot see another's requests.
+    { email: 'hospital2@pcbb.test', fullName: 'Demo Hospital Staff (Rehman)', role: 'HOSPITAL_STAFF', hospitalId: rehman.id },
     { email: 'donor@pcbb.test', fullName: 'Demo Donor', role: 'DONOR' },
     { email: 'auditor@pcbb.test', fullName: 'Demo Auditor', role: 'AUDITOR' },
   ];
@@ -146,8 +151,12 @@ async function main() {
     );
   }
 
+  // Blood stock and hospital requests, built on the donors above.
+  const supply = await seedSupply(prisma, chosen);
+
   console.log(
-    `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations.`,
+    `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
+      `${supply.bags} new blood bags, ${supply.requests} new hospital requests.`,
   );
 }
 

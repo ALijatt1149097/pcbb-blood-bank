@@ -8,6 +8,7 @@ const { createApp } = await import('./app.js');
 const { prisma } = await import('./lib/prisma.js');
 const { publicSummary, SUMMARY_SECONDS } = await import('./routes/public.js');
 const rules = await import('./lib/rules.js');
+const { emptyDatabase } = await import('./test-support/db.js');
 const app = createApp();
 
 // A donor row with just enough in it to be counted. The values that would be
@@ -26,12 +27,7 @@ const donor = (n: number) => ({
 });
 
 beforeAll(async () => {
-  await prisma.auditLog.deleteMany();
-  await prisma.failedIdentityCheck.deleteMany();
-  await prisma.donation.deleteMany();
-  await prisma.donor.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.hospital.deleteMany();
+  await emptyDatabase();
   await prisma.hospital.create({ data: { name: 'Test General Hospital', city: 'Lahore' } });
   const first = await prisma.donor.create({ data: donor(1) });
   await prisma.donor.create({ data: donor(2) });
@@ -42,9 +38,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await prisma.donation.deleteMany();
-  await prisma.donor.deleteMany();
-  await prisma.hospital.deleteMany();
+  await emptyDatabase();
   await prisma.$disconnect();
 });
 

@@ -4,13 +4,34 @@ import rateLimit from 'express-rate-limit';
 import type { ZodError } from 'zod';
 
 /**
- * Wraps a route so that an unexpected error (the database is down, say)
- * reaches the error handler in app.ts and becomes a tidy "500" answer,
- * instead of leaving the request hanging.
+ * A "no" that the caller should be told about, with its HTTP status: 409
+ * when something changed in the meantime, 422 when a rule forbids it.
+ * Throwing it inside a database transaction also undoes that transaction,
+ * so a half-finished change is never left behind.
+ */
+export class Refusal extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Wraps a route so that a Refusal becomes its answer, and an unexpected
+ * error (the database is down, say) reaches the error handler in app.ts and
+ * becomes a tidy "500" answer, instead of leaving the request hanging.
  */
 export function handle(route: (req: Request, res: Response, next: NextFunction) => Promise<void>): RequestHandler {
   return (req, res, next) => {
-    route(req, res, next).catch(next);
+    route(req, res, next).catch((error: unknown) => {
+      if (error instanceof Refusal) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      next(error);
+    });
   };
 }
 
