@@ -4,6 +4,7 @@
 //
 // Every label carries an icon and words as well as a colour, so the meaning
 // never depends on being able to tell the colours apart.
+import { t } from '../lib/i18n';
 import type { ReactNode } from 'react';
 import {
   Ban, CircleAlert, CircleCheck, CircleX, Clock, FlaskConical, PackageCheck, Siren, Trash2, TriangleAlert, Truck, type LucideIcon,
@@ -76,7 +77,7 @@ const URGENCY_LOOK: Record<Urgency, { tone: Tone; icon: LucideIcon }> = {
 export function UrgencyChip({ urgency }: { urgency: Urgency }) {
   return (
     <Chip tone={URGENCY_LOOK[urgency].tone} icon={URGENCY_LOOK[urgency].icon}>
-      {URGENCY_LABELS[urgency]}
+      {t(URGENCY_LABELS[urgency])}
     </Chip>
   );
 }
@@ -182,15 +183,15 @@ export function Pager({ page, total, pageSize, onChange }: { page: number; total
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages === 1) return null;
   return (
-    <nav aria-label="Pages" className="mt-4 flex items-center justify-between">
+    <nav aria-label={t('Pages')} className="mt-4 flex items-center justify-between">
       <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        Previous
+        {t('Previous')}
       </Button>
       <span className="text-sm text-slate-700">
-        Page {page} of {pages}
+        {t('Page {page} of {pages}', { page, pages })}
       </span>
       <Button variant="secondary" disabled={page >= pages} onClick={() => onChange(page + 1)}>
-        Next
+        {t('Next')}
       </Button>
     </nav>
   );

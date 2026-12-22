@@ -1,6 +1,7 @@
 // A person's own corner of the appeals: requests that were sent to them
 // directly, the appeals they posted, the offers they made, and the switch
 // that decides whether people may ask them directly at all.
+import { msg, rich, t } from '../lib/i18n';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Inbox } from 'lucide-react';
@@ -11,21 +12,21 @@ import type { GaveState, MyAppeals as Mine, OfferStatus } from '../lib/appeals';
 import { useLoad } from '../lib/hooks';
 
 const MY_OFFER_WORDS: Record<OfferStatus, string> = {
-  INVITED: 'You were asked directly. Open it to answer.',
-  DECLINED: 'You said you cannot.',
-  OFFERED: 'You offered. Open it to see who to phone.',
-  WITHDRAWN: 'You took your offer back.',
-  DONATED: 'You gave blood. Thank you.',
-  NOT_NEEDED: 'They found enough donors. Thank you for offering.',
+  INVITED: msg('You were asked directly. Open it to answer.'),
+  DECLINED: msg('You said you cannot.'),
+  OFFERED: msg('You offered. Open it to see who to phone.'),
+  WITHDRAWN: msg('You took your offer back.'),
+  DONATED: msg('You gave blood. Thank you.'),
+  NOT_NEEDED: msg('They found enough donors. Thank you for offering.'),
 };
 
 /** Where "I gave blood" stands, when that says more than the offer's status. */
 const MY_GAVE_WORDS: Partial<Record<GaveState, string>> = {
-  WAITING_FOR_DONOR: 'They say you gave blood. Open it to confirm.',
-  WAITING_FOR_OWNER: 'You said you gave blood. Waiting for them to confirm.',
-  DONOR_SAYS_NO: 'They say you gave blood. You said you did not.',
-  RECORDED: 'You gave blood. It is on your record. Thank you.',
-  NOT_RECORDED: 'You gave blood, but it could not go on your record. Open it to see why.',
+  WAITING_FOR_DONOR: msg('They say you gave blood. Open it to confirm.'),
+  WAITING_FOR_OWNER: msg('You said you gave blood. Waiting for them to confirm.'),
+  DONOR_SAYS_NO: msg('They say you gave blood. You said you did not.'),
+  RECORDED: msg('You gave blood. It is on your record. Thank you.'),
+  NOT_RECORDED: msg('You gave blood, but it could not go on your record. Open it to see why.'),
 };
 
 const listClass = 'divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white';
@@ -53,11 +54,10 @@ function DirectRequestSwitch({ on, onChange }: { on: boolean; onChange: (on: boo
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
           <h2 id="direct-title" className="text-lg font-semibold">
-            Let people who need blood ask me directly
+            {t('Let people who need blood ask me directly')}
           </h2>
           <p className="mt-1 text-sm text-slate-700">
-            When this is on, a person who posted an appeal that your blood suits can send you a request. They see your blood group and city
-            only. Your name and number are shared when you say yes, and not before.
+            {t('When this is on, a person who posted an appeal that your blood suits can send you a request. They see your blood group and city only. Your name and number are shared when you say yes, and not before.')}
           </p>
         </div>
         <button
@@ -69,14 +69,14 @@ function DirectRequestSwitch({ on, onChange }: { on: boolean; onChange: (on: boo
           onClick={() => void flip()}
           className={`relative inline-flex h-11 w-20 shrink-0 items-center rounded-full border-2 transition-colors disabled:opacity-60 ${on ? 'border-green-800 bg-green-700' : 'border-slate-500 bg-slate-200'}`}
         >
-          <span className={`inline-block h-8 w-8 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-10' : 'translate-x-1'}`} aria-hidden="true" />
-          <span className={`absolute text-xs font-bold ${on ? 'left-2.5 text-white' : 'right-2.5 text-slate-700'}`} aria-hidden="true">
-            {on ? 'On' : 'Off'}
+          <span className={`inline-block h-8 w-8 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-10 rtl:-translate-x-10' : 'translate-x-1 rtl:-translate-x-1'}`} aria-hidden="true" />
+          <span className={`absolute text-xs font-bold ${on ? 'start-2.5 text-white' : 'end-2.5 text-slate-700'}`} aria-hidden="true">
+            {on ? t('On') : t('Off')}
           </span>
         </button>
       </div>
       <p className="mt-3 text-sm font-medium text-slate-800" role="status">
-        {on ? 'On: you can be asked directly.' : 'Off: nobody can send you a request.'}
+        {on ? t('On: you can be asked directly.') : t('Off: nobody can send you a request.')}
       </p>
       {error && <div className="mt-3"><Alert>{error}</Alert></div>}
     </section>
@@ -93,12 +93,12 @@ export function MyAppeals() {
 
   return (
     <>
-      <PageTitle title="My appeals and offers">
+      <PageTitle title={t('My appeals and offers')}>
         <span className="flex flex-wrap gap-2">
           <ButtonLink to="/appeals" variant="secondary">
-            See the public board
+            {t('See the public board')}
           </ButtonLink>
-          {data?.canPost && <ButtonLink to="/appeals/new">Post an appeal</ButtonLink>}
+          {data?.canPost && <ButtonLink to="/appeals/new">{t('Post an appeal')}</ButtonLink>}
         </span>
       </PageTitle>
       {mine.error && <Alert>{mine.error}</Alert>}
@@ -108,11 +108,11 @@ export function MyAppeals() {
             <section aria-labelledby="asked-title">
               <h2 id="asked-title" className="mb-3 flex items-center gap-2 text-lg font-semibold">
                 <Inbox className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                Requests sent to you ({asked.length})
+                {t('Requests sent to you ({n})', { n: asked.length })}
               </h2>
               <ul className={`${listClass} border-brand-300`}>
                 {asked.map((offer) => (
-                  <AppealLine key={offer.appeal.id} appeal={offer.appeal} extra={<p className="mt-1 text-sm font-semibold text-brand-800">{MY_OFFER_WORDS.INVITED}</p>} />
+                  <AppealLine key={offer.appeal.id} appeal={offer.appeal} extra={<p className="mt-1 text-sm font-semibold text-brand-800">{t(MY_OFFER_WORDS.INVITED)}</p>} />
                 ))}
               </ul>
             </section>
@@ -121,7 +121,7 @@ export function MyAppeals() {
           {(data.canPost || data.posted.length > 0) && (
             <section aria-labelledby="posted-title">
               <h2 id="posted-title" className="mb-3 text-lg font-semibold">
-                Appeals you posted ({data.posted.length})
+                {t('Appeals you posted ({n})', { n: data.posted.length })}
               </h2>
               {data.posted.length > 0 ? (
                 <ul className={listClass}>
@@ -131,11 +131,13 @@ export function MyAppeals() {
                 </ul>
               ) : (
                 <p className="text-slate-700">
-                  None yet. If a patient needs blood,{' '}
-                  <Link to="/appeals/new" className="font-medium text-blue-800 underline">
-                    post an appeal
-                  </Link>
-                  .
+                  {rich('None yet. If a patient needs blood, {link}.', {
+                    link: (
+                      <Link to="/appeals/new" className="font-medium text-blue-800 underline">
+                        {t('post an appeal')}
+                      </Link>
+                    ),
+                  })}
                 </p>
               )}
             </section>
@@ -144,7 +146,7 @@ export function MyAppeals() {
           {data.openToRequests !== null && (
             <section aria-labelledby="offers-title">
               <h2 id="offers-title" className="mb-3 text-lg font-semibold">
-                Your offers to donate ({others.length})
+                {t('Your offers to donate ({n})', { n: others.length })}
               </h2>
               {others.length > 0 ? (
                 <ul className={listClass}>
@@ -154,7 +156,7 @@ export function MyAppeals() {
                       appeal={offer.appeal}
                       extra={
                         <p className={`mt-1 text-sm ${offer.gave === 'WAITING_FOR_DONOR' ? 'font-semibold text-brand-800' : 'font-medium text-slate-800'}`}>
-                          {(offer.gave && MY_GAVE_WORDS[offer.gave]) ?? MY_OFFER_WORDS[offer.status]}
+                          {t((offer.gave && MY_GAVE_WORDS[offer.gave]) ?? MY_OFFER_WORDS[offer.status])}
                         </p>
                       }
                     />
@@ -162,11 +164,13 @@ export function MyAppeals() {
                 </ul>
               ) : (
                 <p className="text-slate-700">
-                  You have not offered yet. See who needs blood on the{' '}
-                  <Link to="/appeals" className="font-medium text-blue-800 underline">
-                    public board
-                  </Link>
-                  .
+                  {rich('You have not offered yet. See who needs blood on the {link}.', {
+                    link: (
+                      <Link to="/appeals" className="font-medium text-blue-800 underline">
+                        {t('public board')}
+                      </Link>
+                    ),
+                  })}
                 </p>
               )}
             </section>

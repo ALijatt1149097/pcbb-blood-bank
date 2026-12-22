@@ -139,7 +139,7 @@ export const hasUrdu = (english: string): boolean => Boolean(urdu && english in 
 // keeps its English words and its left-to-right layout, with one line in
 // Urdu saying so. This list is the screens that are done. Add an address
 // here when its screen (and everything drawn on it) uses t().
-const URDU_PAGES = new Set(['/', '/donate', '/login', '/register', '/recover', '/set-password', '/account']);
+const URDU_PAGES = new Set(['/', '/donate', '/login', '/register', '/recover', '/set-password', '/account', '/appeals', '/appeals/mine', '/appeals/new']);
 // Done for a donor only: staff dashboards are still in English.
 const URDU_PAGES_FOR_DONORS = new Set(['/dashboard']);
 

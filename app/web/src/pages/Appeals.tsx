@@ -1,6 +1,8 @@
 // The public board of blood appeals. Anyone can read it, without an
 // account. It shows what is needed and where, and never who: no patient, no
 // family, no phone number. Those are shared only with a donor who offers.
+import { ltr } from '../lib/compatibility';
+import { msg, rich, screenLang, t } from '../lib/i18n';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, HandHeart, Megaphone, PhoneCall, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { BLOOD_GROUPS, URGENCY_LABELS, type Urgency } from '../api';
@@ -17,13 +19,16 @@ const URGENCIES: Urgency[] = ['EMERGENCY', 'URGENT', 'ROUTINE'];
 const selectClass = 'mt-1 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 text-base';
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Megaphone, title: 'An appeal is posted', text: 'By a hospital, or by a person whose identity was checked.' },
-  { icon: HandHeart, title: 'A donor offers', text: 'Anyone whose blood suits the patient can say "I can donate".' },
-  { icon: PhoneCall, title: 'The two are put in touch', text: 'Only then does each see the other\'s phone number.' },
+  { icon: Megaphone, title: msg('An appeal is posted'), text: msg('By a hospital, or by a person whose identity was checked.') },
+  { icon: HandHeart, title: msg('A donor offers'), text: msg('Anyone whose blood suits the patient can say "I can donate".') },
+  { icon: PhoneCall, title: msg('The two are put in touch'), text: msg('Only then does each see the other\'s phone number.') },
 ];
 
+/** "an A+" in English. In Urdu the group alone, kept the right way round. */
+const forGroup = (group: string): string => (screenLang() === 'ur' ? ltr(group) : aGroup(group));
+
 export function Appeals() {
-  useDocumentTitle('Blood appeals');
+  useDocumentTitle(t('Blood appeals'));
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const give = (BLOOD_GROUPS as readonly string[]).includes(params.get('give') ?? '') ? params.get('give')! : '';
@@ -54,25 +59,25 @@ export function Appeals() {
         <div className="hero-dots pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
         <Container className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8 py-12 sm:py-16">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">Blood appeals</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">{t('Blood appeals')}</p>
             <h1 id="appeals-title" className="mt-2 text-balance font-display text-4xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-5xl">
-              People who need blood now
+              {t('People who need blood now')}
             </h1>
             <p className="mt-4 text-lg leading-relaxed text-slate-700">
-              Appeals for donors from hospitals and from patients' families. If your blood suits, offer to give.
+              {t('Appeals for donors from hospitals and from patients\' families. If your blood suits, offer to give.')}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <ButtonLink to="/appeals/new" size="lg">
-                Post an appeal
+                {t('Post an appeal')}
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </ButtonLink>
               {user ? (
                 <ButtonLink to="/appeals/mine" size="lg" variant="secondary">
-                  My appeals and offers
+                  {t('My appeals and offers')}
                 </ButtonLink>
               ) : (
                 <ButtonLink to="/register" size="lg" variant="secondary">
-                  Become a donor
+                  {t('Become a donor')}
                 </ButtonLink>
               )}
             </div>
@@ -80,21 +85,21 @@ export function Appeals() {
           {board.data && (
             <p className="flex items-baseline gap-3" role="status">
               <span className="font-display text-6xl font-extrabold tracking-tight text-brand-700 tabular-nums">{board.data.open}</span>
-              <span className="text-lg font-medium text-slate-700">open {board.data.open === 1 ? 'appeal' : 'appeals'}</span>
+              <span className="text-lg font-medium text-slate-700">{board.data.open === 1 ? t('open appeal') : t('open appeals')}</span>
             </p>
           )}
         </Container>
       </section>
 
-      <section aria-label="Open appeals" className="py-10 sm:py-14">
+      <section aria-label={t('Open appeals')} className="py-10 sm:py-14">
         <Container>
-          <form className="grid grid-cols-1 gap-4 sm:grid-cols-3" role="search" aria-label="Filter the appeals" onSubmit={(e) => e.preventDefault()}>
+          <form className="grid grid-cols-1 gap-4 sm:grid-cols-3" role="search" aria-label={t('Filter the appeals')} onSubmit={(e) => e.preventDefault()}>
             <div>
               <label htmlFor="give" className="block text-sm font-medium text-slate-800">
-                Your blood group
+                {t('Your blood group')}
               </label>
               <select id="give" className={selectClass} value={give} onChange={(e) => set('give', e.target.value)} aria-describedby="give-hint">
-                <option value="">Any: show every appeal</option>
+                <option value="">{t('Any: show every appeal')}</option>
                 {BLOOD_GROUPS.map((group) => (
                   <option key={group} value={group}>
                     {group}
@@ -102,15 +107,15 @@ export function Appeals() {
                 ))}
               </select>
               <p id="give-hint" className="mt-1 text-sm text-slate-600">
-                Shows the patients your blood can go to.
+                {t('Shows the patients your blood can go to.')}
               </p>
             </div>
             <div>
               <label htmlFor="city" className="block text-sm font-medium text-slate-800">
-                City
+                {t('City')}
               </label>
               <select id="city" className={selectClass} value={city} onChange={(e) => set('city', e.target.value)}>
-                <option value="">All cities</option>
+                <option value="">{t('All cities')}</option>
                 {/* A city from a shared link stays selectable even when it has no open appeal any more. */}
                 {city && !board.data?.cities.some((c) => c.city === city) && <option value={city}>{city} (0)</option>}
                 {board.data?.cities.map((c) => (
@@ -122,13 +127,13 @@ export function Appeals() {
             </div>
             <div>
               <label htmlFor="urgency" className="block text-sm font-medium text-slate-800">
-                How urgent
+                {t('How urgent')}
               </label>
               <select id="urgency" className={selectClass} value={urgency} onChange={(e) => set('urgency', e.target.value)}>
-                <option value="">Any</option>
+                <option value="">{t('Any')}</option>
                 {URGENCIES.map((u) => (
                   <option key={u} value={u}>
-                    {URGENCY_LABELS[u]}
+                    {t(URGENCY_LABELS[u])}
                   </option>
                 ))}
               </select>
@@ -137,18 +142,23 @@ export function Appeals() {
 
           <div className="mt-8">
             {board.error && <Alert>{board.error}</Alert>}
-            {!board.data && !board.error && <p className="py-10 text-center text-slate-600">Loading the appeals…</p>}
+            {!board.data && !board.error && <p className="py-10 text-center text-slate-600">{t('Loading the appeals…')}</p>}
             {board.data && (
               <>
                 <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700" role="status">
                   <span>
-                    {board.data.total} {board.data.total === 1 ? 'appeal' : 'appeals'}
-                    {give ? ` ${aGroup(give)} donor can help with` : ''}
-                    {city ? ` in ${city}` : ''}. The most urgent is first.
+                    {give && city
+                      ? t(board.data.total === 1 ? '1 appeal {group} donor can help with in {city}.' : '{n} appeals {group} donor can help with in {city}.', { n: board.data.total, group: forGroup(give), city })
+                      : give
+                        ? t(board.data.total === 1 ? '1 appeal {group} donor can help with.' : '{n} appeals {group} donor can help with.', { n: board.data.total, group: forGroup(give) })
+                        : city
+                          ? t(board.data.total === 1 ? '1 appeal in {city}.' : '{n} appeals in {city}.', { n: board.data.total, city })
+                          : t(board.data.total === 1 ? '1 appeal.' : '{n} appeals.', { n: board.data.total })}{' '}
+                    {t('The most urgent is first.')}
                   </span>
                   {filtered && (
                     <button type="button" className="min-h-8 font-medium text-blue-800 underline" onClick={() => setParams({}, { replace: true })}>
-                      Clear the filters
+                      {t('Clear the filters')}
                     </button>
                   )}
                 </p>
@@ -160,9 +170,9 @@ export function Appeals() {
                   </ul>
                 ) : (
                   <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center">
-                    <p className="text-lg font-semibold text-slate-900">{filtered ? 'No open appeal matches' : 'No open appeals right now'}</p>
+                    <p className="text-lg font-semibold text-slate-900">{filtered ? t('No open appeal matches') : t('No open appeals right now')}</p>
                     <p className="mt-1 text-slate-700">
-                      {filtered ? 'Try another city, or clear the filters.' : 'That is good news. Regular donors keep it that way.'}
+                      {filtered ? t('Try another city, or clear the filters.') : t('That is good news. Regular donors keep it that way.')}
                     </p>
                   </div>
                 )}
@@ -186,7 +196,7 @@ export function Appeals() {
       <section aria-labelledby="appeals-how" className="border-t border-slate-200 bg-slate-50 py-14 sm:py-16">
         <Container>
           <h2 id="appeals-how" className="font-display text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-            How an appeal works
+            {t('How an appeal works')}
           </h2>
           <ol className="mt-8 grid gap-8 sm:grid-cols-3">
             {STEPS.map(({ icon: Icon, title, text }, index) => (
@@ -196,10 +206,10 @@ export function Appeals() {
                 </span>
                 <div>
                   <p className="font-semibold text-slate-950">
-                    <span className="sr-only">Step {index + 1}: </span>
-                    {title}
+                    <span className="sr-only">{t('Step {n}', { n: index + 1 })}: </span>
+                    {t(title)}
                   </p>
-                  <p className="mt-1 text-slate-700">{text}</p>
+                  <p className="mt-1 text-slate-700">{t(text)}</p>
                 </div>
               </li>
             ))}
@@ -207,12 +217,14 @@ export function Appeals() {
           <p className="mt-10 flex items-start gap-3 border-t border-slate-200 pt-6 text-slate-800">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
             <span>
-              <strong className="font-semibold">Blood is never for sale.</strong> If anyone asks for money, do not pay: open the appeal and
-              report it. In an emergency, also phone the hospital. See the{' '}
-              <Link to="/donate" className="font-medium text-blue-800 underline">
-                donor guide
-              </Link>{' '}
-              for who can give.
+              {rich('{bold} If anyone asks for money, do not pay: open the appeal and report it. In an emergency, also phone the hospital. See the {link} for who can give.', {
+                bold: <strong className="font-semibold">{t('Blood is never for sale.')}</strong>,
+                link: (
+                  <Link to="/donate" className="font-medium text-blue-800 underline">
+                    {t('donor guide')}
+                  </Link>
+                ),
+              })}
             </span>
           </p>
         </Container>

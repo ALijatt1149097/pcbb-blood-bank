@@ -5,6 +5,8 @@
 //   SharePicture   the picture of the appeal that travels with its link
 //
 // See app/api/src/routes/share.ts for the server side.
+import { bags } from '../lib/format';
+import { t } from '../lib/i18n';
 import { useState } from 'react';
 import { Download, ShieldCheck } from 'lucide-react';
 import { api, errorMessage } from '../api';
@@ -17,7 +19,7 @@ export function CheckedBadge({ appeal }: { appeal: Pick<Appeal, 'checkedByBank'>
   return (
     <span className="inline-flex items-center gap-1.5 text-sm font-medium text-green-800">
       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-      Checked by the blood bank
+      {t('Checked by the blood bank')}
     </span>
   );
 }
@@ -45,20 +47,20 @@ export function CheckControl({ appeal, onChange }: { appeal: Pick<Appeal, 'id' |
 
   return (
     <div className="mt-5 border-t border-slate-200 pt-5">
-      <h3 className="font-semibold text-slate-950">Checked by the blood bank</h3>
+      <h3 className="font-semibold text-slate-950">{t('Checked by the blood bank')}</h3>
       {error && <div className="mt-2"><Alert>{error}</Alert></div>}
       {appeal.checkedByBank ? (
         <>
-          <p className="mt-1 text-sm text-slate-700">This appeal carries the green “Checked by the blood bank” mark, on its page and on its share picture.</p>
+          <p className="mt-1 text-sm text-slate-700">{t('This appeal carries the green “Checked by the blood bank” mark, on its page and on its share picture.')}</p>
           <Button variant="secondary" className="mt-3" disabled={busy} onClick={() => void set(false)}>
-            {busy ? 'Saving…' : 'Take the mark back'}
+            {busy ? t('Saving…') : t('Take the mark back')}
           </Button>
         </>
       ) : (
         <>
-          <p className="mt-1 text-sm text-slate-700">Phone the hospital first. Give the mark only when the hospital confirms that this patient needs this blood.</p>
+          <p className="mt-1 text-sm text-slate-700">{t('Phone the hospital first. Give the mark only when the hospital confirms that this patient needs this blood.')}</p>
           <Button variant="secondary" className="mt-3" disabled={busy} onClick={() => void set(true)}>
-            {busy ? 'Saving…' : 'Mark as checked'}
+            {busy ? t('Saving…') : t('Mark as checked')}
           </Button>
         </>
       )}
@@ -84,7 +86,6 @@ export const cardLink = (appeal: Pick<Pictured, 'id' | 'unitsStillNeeded' | 'che
 export function SharePicture({ appeal }: { appeal: Pictured }) {
   const [broken, setBroken] = useState(false);
   if (broken) return null;
-  const bagsWord = appeal.unitsStillNeeded === 1 ? 'bag' : 'bags';
   return (
     <figure className="mt-4">
       <img
@@ -93,14 +94,14 @@ export function SharePicture({ appeal }: { appeal: Pictured }) {
         height={630}
         loading="lazy"
         onError={() => setBroken(true)}
-        alt={`Share picture: ${appeal.bloodGroup} blood needed, ${appeal.unitsStillNeeded} ${bagsWord} at ${appeal.hospitalName}, ${appeal.city}. It says this is a demo system.`}
+        alt={t('Share picture: {group} blood needed, {bags} at {hospital}, {city}. It says this is a demo system.', { group: appeal.bloodGroup, bags: bags(appeal.unitsStillNeeded), hospital: appeal.hospitalName, city: appeal.city })}
         className="h-auto w-full rounded-lg border border-slate-200"
       />
       <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-slate-700">
-        <span>WhatsApp shows this picture with the link.</span>
+        <span>{t('WhatsApp shows this picture with the link.')}</span>
         <a href={cardLink(appeal)} download={`pcbb-${appeal.bloodGroup}-blood-needed.png`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-blue-800 underline">
           <Download className="h-4 w-4" aria-hidden="true" />
-          Save the picture
+          {t('Save the picture')}
         </a>
       </figcaption>
     </figure>

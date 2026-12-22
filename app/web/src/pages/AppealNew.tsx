@@ -1,12 +1,14 @@
 // The form for posting a public appeal for blood donors. It is split the
 // way the appeal itself is: what everyone will see, and what only a donor
 // who offers will see. The patient's name is not asked for at all.
+import { rich, t } from '../lib/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, Lock } from 'lucide-react';
 import { api, ApiError, BLOOD_GROUPS, errorMessage, REQUEST_REASONS, URGENCY_HINTS, URGENCY_LABELS, type Urgency } from '../api';
 import { Alert, Button, ButtonLink, Card, Field, PageTitle, Select } from '../components/ui';
 import type { AppealDetail, AppealOptions } from '../lib/appeals';
+import { ltr } from '../lib/compatibility';
 import { addDays } from '../lib/eligibility';
 import { today } from '../lib/format';
 import { useLoad } from '../lib/hooks';
@@ -67,23 +69,23 @@ export function AppealNew() {
   /** The same checks the server makes, so a mistake shows next to the box it is in. */
   function check() {
     const found: typeof problems = {};
-    if (!form.bloodGroup) found.bloodGroup = "Choose the patient's blood group";
-    if (!Number.isInteger(wanted) || wanted < 1 || wanted > limits.maxUnits) found.unitsNeeded = `Enter a whole number from 1 to ${limits.maxUnits}`;
-    if (!form.reason) found.reason = 'Choose what the blood is needed for';
+    if (!form.bloodGroup) found.bloodGroup = t("Choose the patient's blood group");
+    if (!Number.isInteger(wanted) || wanted < 1 || wanted > limits.maxUnits) found.unitsNeeded = t('Enter a whole number from 1 to {max}', { max: limits.maxUnits });
+    if (!form.reason) found.reason = t('Choose what the blood is needed for');
     if (!form.neededBy || form.neededBy < today() || form.neededBy > addDays(today(), limits.maxDaysAhead)) {
-      found.neededBy = `Choose a date from today up to ${limits.maxDaysAhead} days ahead`;
+      found.neededBy = t('Choose a date from today up to {days} days ahead', { days: limits.maxDaysAhead });
     }
     if (!isHospital) {
-      if (!form.hospitalId) found.hospitalId = 'Choose the hospital';
+      if (!form.hospitalId) found.hospitalId = t('Choose the hospital');
       if (form.hospitalId === OTHER) {
-        if (form.hospitalName.trim().length < 3) found.hospitalName = 'Enter the name of the hospital';
-        else if (form.hospitalName.replace(/\D/g, '').length >= 7) found.hospitalName = 'Do not put a phone number here. Your number is shared only with donors who offer';
-        if (!form.city) found.city = 'Choose the city';
+        if (form.hospitalName.trim().length < 3) found.hospitalName = t('Enter the name of the hospital');
+        else if (form.hospitalName.replace(/\D/g, '').length >= 7) found.hospitalName = t('Do not put a phone number here. Your number is shared only with donors who offer');
+        if (!form.city) found.city = t('Choose the city');
       }
     }
-    if (isHospital && form.contactName.trim().length < 3) found.contactName = 'Say who the donor should ask for';
-    if (!PHONE.test(form.contactPhone.trim())) found.contactPhone = 'Enter a mobile number like 0300-1234567';
-    if (!form.confirm) found.confirm = 'Tick the box to confirm';
+    if (isHospital && form.contactName.trim().length < 3) found.contactName = t('Say who the donor should ask for');
+    if (!PHONE.test(form.contactPhone.trim())) found.contactPhone = t('Enter a mobile number like 0300-1234567');
+    if (!form.confirm) found.confirm = t('Tick the box to confirm');
     return found;
   }
 
@@ -128,18 +130,23 @@ export function AppealNew() {
     <>
       <p className="mb-2 text-sm">
         <Link to="/appeals/mine" className="font-medium text-blue-800 underline">
-          ← My appeals and offers
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('My appeals and offers')}
         </Link>
       </p>
-      <PageTitle title="Post a blood appeal" />
+      <PageTitle title={t('Post a blood appeal')} />
       {options.error && <Alert>{options.error}</Alert>}
       {data && !data.canPost && (
         <Alert kind="info">
-          {data.whyNot}. You can still read the{' '}
-          <Link to="/appeals" className="font-semibold underline">
-            open appeals
-          </Link>
-          .
+          {data.whyNot}.{' '}
+          {rich('You can still read the {link}.', {
+            link: (
+              <Link to="/appeals" className="font-semibold underline">
+                {t('open appeals')}
+              </Link>
+            ),
+          })}
         </Alert>
       )}
       {data?.canPost && (
@@ -152,7 +159,7 @@ export function AppealNew() {
                   {existing && '. '}
                   {existing && (
                     <Link to={`/appeals/${existing}`} className="font-semibold underline">
-                      Open that appeal
+                      {t('Open that appeal')}
                     </Link>
                   )}
                 </Alert>
@@ -161,35 +168,35 @@ export function AppealNew() {
               <div role="group" aria-labelledby="public-part" className="space-y-5">
                 <h2 id="public-part" className="flex items-center gap-2 text-lg font-semibold text-slate-950">
                   <Eye className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                  What everyone will see
+                  {t('What everyone will see')}
                 </h2>
 
                 {isHospital && data.requests.length > 0 && (
-                  <Select id="requestId" label="Is this for one of your requests to the blood bank? (optional)" value={form.requestId} onChange={(e) => chooseRequest(e.target.value)}>
-                    <option value="">No, a separate appeal</option>
+                  <Select id="requestId" label={t('Is this for one of your requests to the blood bank? (optional)')} value={form.requestId} onChange={(e) => chooseRequest(e.target.value)}>
+                    <option value="">{t('No, a separate appeal')}</option>
                     {data.requests.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.number}: {r.unitsRequested} × {r.bloodGroup}
+                        {ltr(`${r.number}: ${r.unitsRequested} × ${r.bloodGroup}`)}
                       </option>
                     ))}
                   </Select>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Select id="bloodGroup" label="Patient's blood group" value={form.bloodGroup} onChange={set('bloodGroup')} error={problems.bloodGroup} disabled={Boolean(form.requestId)}>
-                    <option value="">Choose…</option>
+                  <Select id="bloodGroup" label={t('Patient\'s blood group')} value={form.bloodGroup} onChange={set('bloodGroup')} error={problems.bloodGroup} disabled={Boolean(form.requestId)}>
+                    <option value="">{t('Choose…')}</option>
                     {BLOOD_GROUPS.map((g) => (
                       <option key={g}>{g}</option>
                     ))}
                   </Select>
                   <Field
-                    id="unitsNeeded" label="Bags needed" hint={`1 to ${limits.maxUnits}. One donor gives one bag.`} type="number" inputMode="numeric"
+                    id="unitsNeeded" label={t('Bags needed')} hint={t('1 to {max}. One donor gives one bag.', { max: limits.maxUnits })} type="number" inputMode="numeric"
                     min={1} max={limits.maxUnits} value={form.unitsNeeded} onChange={set('unitsNeeded')} error={problems.unitsNeeded}
                   />
                 </div>
 
                 <fieldset>
-                  <legend className="block text-sm font-medium text-slate-800">How urgent is it?</legend>
+                  <legend className="block text-sm font-medium text-slate-800">{t('How urgent is it?')}</legend>
                   <div className="mt-1 grid gap-2 sm:grid-cols-3">
                     {URGENCIES.map((urgency) => (
                       <label
@@ -198,8 +205,8 @@ export function AppealNew() {
                       >
                         <input type="radio" className="mt-0.5 h-5 w-5" name="urgency" checked={form.urgency === urgency} onChange={() => setForm((now) => ({ ...now, urgency }))} />
                         <span>
-                          <span className="block font-semibold">{URGENCY_LABELS[urgency]}</span>
-                          <span className="block text-sm text-slate-700">{URGENCY_HINTS[urgency]}</span>
+                          <span className="block font-semibold">{t(URGENCY_LABELS[urgency])}</span>
+                          <span className="block text-sm text-slate-700">{t(URGENCY_HINTS[urgency])}</span>
                         </span>
                       </label>
                     ))}
@@ -207,40 +214,43 @@ export function AppealNew() {
                 </fieldset>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Select id="reason" label="What is the blood needed for?" value={form.reason} onChange={set('reason')} error={problems.reason}>
-                    <option value="">Choose…</option>
+                  <Select id="reason" label={t('What is the blood needed for?')} value={form.reason} onChange={set('reason')} error={problems.reason}>
+                    <option value="">{t('Choose…')}</option>
                     {Object.entries(REQUEST_REASONS).map(([value, label]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </option>
                     ))}
                   </Select>
                   <Field
-                    id="neededBy" label="Needed by" type="date" min={today()} max={addDays(today(), limits.maxDaysAhead)}
+                    id="neededBy" label={t('Needed by')} type="date" min={today()} max={addDays(today(), limits.maxDaysAhead)}
                     value={form.neededBy} onChange={set('neededBy')} error={problems.neededBy}
                   />
                 </div>
 
                 {isHospital ? (
                   <p className="text-sm text-slate-700">
-                    Where: <strong>{data.ownHospital?.name}</strong>, {data.ownHospital?.city}. The appeal will say it was posted by the hospital.
+                    {rich('Where: {hospital}, {city}. The appeal will say it was posted by the hospital.', {
+                      hospital: <strong><bdi>{data.ownHospital?.name}</bdi></strong>,
+                      city: <bdi>{data.ownHospital?.city}</bdi>,
+                    })}
                   </p>
                 ) : (
                   <>
-                    <Select id="hospitalId" label="Which hospital is the patient in?" value={form.hospitalId} onChange={set('hospitalId')} error={problems.hospitalId}>
-                      <option value="">Choose…</option>
+                    <Select id="hospitalId" label={t('Which hospital is the patient in?')} value={form.hospitalId} onChange={set('hospitalId')} error={problems.hospitalId}>
+                      <option value="">{t('Choose…')}</option>
                       {data.hospitals.map((h) => (
                         <option key={h.id} value={h.id}>
                           {h.name}, {h.city}
                         </option>
                       ))}
-                      <option value={OTHER}>Another hospital…</option>
+                      <option value={OTHER}>{t('Another hospital…')}</option>
                     </Select>
                     {form.hospitalId === OTHER && (
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field id="hospitalName" label="Name of the hospital" hint="The name only. No ward, no phone number." maxLength={80} value={form.hospitalName} onChange={set('hospitalName')} error={problems.hospitalName} />
-                        <Select id="city" label="City" value={form.city} onChange={set('city')} error={problems.city}>
-                          <option value="">Choose…</option>
+                        <Field id="hospitalName" label={t('Name of the hospital')} hint={t('The name only. No ward, no phone number.')} maxLength={80} value={form.hospitalName} onChange={set('hospitalName')} error={problems.hospitalName} />
+                        <Select id="city" label={t('City')} value={form.city} onChange={set('city')} error={problems.city}>
+                          <option value="">{t('Choose…')}</option>
                           {data.cities.map((c) => (
                             <option key={c}>{c}</option>
                           ))}
@@ -254,20 +264,20 @@ export function AppealNew() {
               <div role="group" aria-labelledby="private-part" className="space-y-5 border-t border-slate-200 pt-6">
                 <h2 id="private-part" className="flex items-center gap-2 text-lg font-semibold text-slate-950">
                   <Lock className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                  Only for donors who offer
+                  {t('Only for donors who offer')}
                 </h2>
                 {isHospital ? (
-                  <Field id="contactName" label="Who should the donor ask for?" hint="A person or a desk, for example: Blood desk, Ward 4." maxLength={60} value={form.contactName} onChange={set('contactName')} error={problems.contactName} />
+                  <Field id="contactName" label={t('Who should the donor ask for?')} hint={t('A person or a desk, for example: Blood desk, Ward 4.')} maxLength={60} value={form.contactName} onChange={set('contactName')} error={problems.contactName} />
                 ) : (
                   <p className="text-sm text-slate-700">
-                    Donors will ask for <strong>{data.name}</strong>, the name on your CNIC. It cannot be changed here.
+                    {rich('Donors will ask for {name}, the name on your CNIC. It cannot be changed here.', { name: <strong><bdi>{data.name}</bdi></strong> })}
                   </p>
                 )}
                 <Field
-                  id="contactPhone" label="Mobile number donors should phone" hint="Like 0300-1234567. Kept encrypted, and shown only to a donor who offers." type="tel" inputMode="tel" autoComplete="tel"
+                  id="contactPhone" label={t('Mobile number donors should phone')} hint={t('Like 0300-1234567. Kept encrypted, and shown only to a donor who offers.')} type="tel" inputMode="tel" autoComplete="tel"
                   value={form.contactPhone} onChange={set('contactPhone')} error={problems.contactPhone}
                 />
-                <Field id="contactNote" label="Where to come (optional)" hint="For example: Ward 4, ask at reception. Do not name the patient." maxLength={200} value={form.contactNote} onChange={set('contactNote')} />
+                <Field id="contactNote" label={t('Where to come (optional)')} hint={t('For example: Ward 4, ask at reception. Do not name the patient.')} maxLength={200} value={form.contactNote} onChange={set('contactNote')} />
               </div>
 
               <div className="border-t border-slate-200 pt-6">
@@ -276,7 +286,7 @@ export function AppealNew() {
                     id="confirm" type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={form.confirm} aria-invalid={problems.confirm ? true : undefined}
                     aria-describedby={problems.confirm ? 'confirm-error' : undefined} onChange={(e) => setForm((now) => ({ ...now, confirm: e.target.checked }))}
                   />
-                  <span className="font-medium text-slate-900">These details are true, and nobody will be asked to pay for blood.</span>
+                  <span className="font-medium text-slate-900">{t('These details are true, and nobody will be asked to pay for blood.')}</span>
                 </label>
                 {problems.confirm && (
                   <p id="confirm-error" className="mt-1 text-sm font-medium text-red-700">
@@ -285,27 +295,27 @@ export function AppealNew() {
                 )}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Button type="submit" disabled={busy}>
-                    {busy ? 'Posting…' : 'Post the appeal'}
+                    {busy ? t('Posting…') : t('Post the appeal')}
                   </Button>
                   <ButtonLink to="/appeals/mine" variant="secondary">
-                    Cancel
+                    {t('Cancel')}
                   </ButtonLink>
                 </div>
               </div>
             </form>
           </Card>
 
-          <Card title="Good to know">
+          <Card title={t('Good to know')}>
             <ul className="space-y-3 text-sm text-slate-700">
-              <li>The appeal goes on the public board at once, most urgent first.</li>
-              <li>The patient's name is never asked for, so it cannot leak.</li>
-              <li>It leaves the board {limits.daysShownAfter} days after the date, or when you close it.</li>
-              <li>You can have {limits.maxOpen} open appeals at a time.</li>
-              <li>The blood bank can take down an appeal that breaks the rules.</li>
+              <li>{t('The appeal goes on the public board at once, most urgent first.')}</li>
+              <li>{t('The patient\'s name is never asked for, so it cannot leak.')}</li>
+              <li>{t('It leaves the board {days} days after the date, or when you close it.', { days: limits.daysShownAfter })}</li>
+              <li>{t('You can have {n} open appeals at a time.', { n: limits.maxOpen })}</li>
+              <li>{t('The blood bank can take down an appeal that breaks the rules.')}</li>
             </ul>
             {form.urgency === 'EMERGENCY' && (
               <div className="mt-4">
-                <Alert kind="info">For an emergency, also phone the hospital's blood bank. Do not wait for a screen.</Alert>
+                <Alert kind="info">{t('For an emergency, also phone the hospital\'s blood bank. Do not wait for a screen.')}</Alert>
               </div>
             )}
           </Card>

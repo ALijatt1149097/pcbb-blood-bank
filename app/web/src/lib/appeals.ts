@@ -1,5 +1,7 @@
 // Public appeals for blood donors: the shapes the API sends, and the words
 // the screens use for them. See app/api/src/routes/appeals.ts.
+import { bags, dateLocale } from './format';
+import { msg, t } from './i18n';
 import type { Urgency } from '../api';
 
 export type AppealState = 'OPEN' | 'EXPIRED' | 'FULFILLED' | 'CLOSED' | 'REMOVED';
@@ -153,45 +155,45 @@ export interface ManagedAppeal extends Appeal {
 }
 
 export const APPEAL_STATE_LABELS: Record<AppealState, string> = {
-  OPEN: 'Open',
-  EXPIRED: 'Date has passed',
-  FULFILLED: 'Blood found',
-  CLOSED: 'Closed',
-  REMOVED: 'Taken down',
+  OPEN: msg('Open'),
+  EXPIRED: msg('Date has passed'),
+  FULFILLED: msg('Blood found'),
+  CLOSED: msg('Closed'),
+  REMOVED: msg('Taken down'),
 };
 
 export const REPORT_REASONS: Record<string, string> = {
-  FAKE: 'It looks made up',
-  ASKS_FOR_MONEY: 'Someone asked for money',
-  WRONG_DETAILS: 'The details are wrong',
-  ALREADY_SOLVED: 'The blood was already found',
-  OTHER: 'Something else',
+  FAKE: msg('It looks made up'),
+  ASKS_FOR_MONEY: msg('Someone asked for money'),
+  WRONG_DETAILS: msg('The details are wrong'),
+  ALREADY_SOLVED: msg('The blood was already found'),
+  OTHER: msg('Something else'),
 };
 
 export const EXPERIENCE_LABELS: Record<MatchingDonor['experience'], string> = {
-  NEW: 'New donor',
-  SOME: 'Has given before',
-  REGULAR: 'Regular donor',
+  NEW: msg('New donor'),
+  SOME: msg('Has given before'),
+  REGULAR: msg('Regular donor'),
 };
 
 /** "Posted 3 hours ago", in the fewest words that are still true. */
 export function timeAgo(value: string, now: Date = new Date()): string {
   const minutes = Math.max(0, Math.round((now.getTime() - new Date(value).getTime()) / 60000));
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  if (minutes < 1) return t('just now');
+  if (minutes < 60) return minutes === 1 ? t('1 minute ago') : t('{n} minutes ago', { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  if (hours < 24) return hours === 1 ? t('1 hour ago') : t('{n} hours ago', { n: hours });
   const days = Math.round(hours / 24);
-  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  return days === 1 ? t('1 day ago') : t('{n} days ago', { n: days });
 }
 
 /** "today", "tomorrow", or the date: when the blood is needed, counted from the reader's own day. */
 export function neededByText(neededBy: string, todayString: string): string {
   const days = Math.round((Date.parse(`${neededBy}T00:00:00Z`) - Date.parse(`${todayString}T00:00:00Z`)) / 86400000);
-  if (days === 0) return 'today';
-  if (days === 1) return 'tomorrow';
-  if (days === -1) return 'yesterday';
-  return new Date(`${neededBy}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  if (days === 0) return t('today');
+  if (days === 1) return t('tomorrow');
+  if (days === -1) return t('yesterday');
+  return new Date(`${neededBy}T00:00:00Z`).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
 
 /** The address of an appeal, for sharing. */
@@ -205,8 +207,7 @@ export const shareLink = (id: string): string => `${window.location.origin}/s/${
 
 /** The message a share starts with. It repeats only what is on the public page. */
 export function shareText(appeal: Appeal): string {
-  const bagsWord = appeal.unitsStillNeeded === 1 ? 'bag' : 'bags';
-  return `${appeal.bloodGroup} blood needed: ${appeal.unitsStillNeeded} ${bagsWord} at ${appeal.hospitalName}, ${appeal.city}. Can you donate, or pass this on?`;
+  return t('{group} blood needed: {bags} at {hospital}, {city}. Can you donate, or pass this on?', { group: appeal.bloodGroup, bags: bags(appeal.unitsStillNeeded), hospital: appeal.hospitalName, city: appeal.city });
 }
 
 /** "an A+" but "a B+": the right little word in front of a blood group. */
