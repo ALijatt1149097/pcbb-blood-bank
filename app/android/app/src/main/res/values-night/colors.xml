@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used when the phone is set to dark: the plain names point at the night colours. -->
+<resources>
+    <color name="surface">@color/surface_night</color>
+    <color name="text">@color/text_night</color>
+    <color name="text_muted">@color/text_muted_night</color>
+</resources>

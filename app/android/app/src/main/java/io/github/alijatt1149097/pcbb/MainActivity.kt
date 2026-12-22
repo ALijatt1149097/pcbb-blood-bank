@@ -40,6 +40,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -119,14 +120,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Draw behind the status bar, with dark icons on our white background.
+        // Draw behind the status bar. Whether its icons are dark or light is set in showLook.
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContentView(R.layout.activity_main)
         findViews()
         keepClearOfSystemBars()
+        // Start in the look the phone is set to. The page says which look it shows once it is open.
+        showLook(dark = phoneIsDark(resources.configuration))
 
         // The address this copy of the app was built with.
         val builtIn = SiteAddress.parse(BuildConfig.SITE_URL, BuildConfig.ALLOW_HTTP)
@@ -176,6 +179,39 @@ class MainActivity : AppCompatActivity() {
             )
             view.updatePadding(left = taken.left, top = taken.top, right = taken.right, bottom = taken.bottom)
             WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    // ------------------------------------------------- Light and dark
+
+    private fun phoneIsDark(configuration: Configuration) =
+        configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /**
+     * Puts everything around the page in the light or the dark look: the
+     * background behind the status bar, the start-up and problem screens,
+     * and the clock and battery icons (dark icons on light, light on dark).
+     *
+     * The page decides. A person can pick a look with the sun and moon
+     * button on the site, and that may differ from the phone's own setting,
+     * so the page tells the app which look it is showing (see pageAsked).
+     */
+    private fun showLook(dark: Boolean) {
+        val surface = getColor(if (dark) R.color.surface_night else R.color.surface_day)
+        val text = getColor(if (dark) R.color.text_night else R.color.text_day)
+        val muted = getColor(if (dark) R.color.text_muted_night else R.color.text_muted_day)
+        val root = findViewById<View>(R.id.root)
+        root.setBackgroundColor(surface)
+        cover.setBackgroundColor(surface)
+        // What shows for a moment before a page has drawn itself.
+        if (webAlive) web.setBackgroundColor(surface)
+        refresh.setProgressBackgroundColorSchemeColor(surface)
+        coverTitle.setTextColor(text)
+        coverMessage.setTextColor(muted)
+        coverDetails.setTextColor(muted)
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 
@@ -513,7 +549,8 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Gives PCBB's pages two abilities a web page inside an app does not
-     * have: saving a file they made, and opening the share sheet. The pages
+     * have: saving a file they made, and opening the share sheet. It also
+     * lets a page say whether it is showing its light or dark look. The pages
      * can only send a short message; what happens next is decided here and
      * in PageRequests. Only pages from the PCBB server can send one.
      */
@@ -543,6 +580,7 @@ class MainActivity : AppCompatActivity() {
         when (val request = PageRequests.parse(message)) {
             is PageRequests.SaveFile -> askWhereToSave(request)
             is PageRequests.Share -> share(request)
+            is PageRequests.Look -> showLook(request.dark)
         }
     }
 
@@ -609,6 +647,10 @@ class MainActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (webAlive) web.settings.textZoom = (newConfig.fontScale * 100).roundToInt()
+        // The phone may have switched between light and dark. A page that is
+        // showing follows by itself and reports its look. With no page on
+        // screen (starting up, or a problem), follow the phone here.
+        if (screen != Screen.PAGE) showLook(dark = phoneIsDark(newConfig))
     }
 
     override fun onDestroy() {

@@ -34,7 +34,7 @@ function ReadyGift({ gift }: { gift: Gift }) {
 
   return (
     <li className="overflow-hidden rounded-2xl border border-slate-200 bg-white sm:flex">
-      <div className="flex items-center gap-4 bg-brand-700 px-6 py-5 text-white sm:w-64 sm:flex-col sm:items-start sm:justify-center">
+      <div className="on-dark flex items-center gap-4 bg-brand-700 px-6 py-5 text-white sm:w-64 sm:flex-col sm:items-start sm:justify-center">
         <GiftIcon className="h-9 w-9 shrink-0" aria-hidden="true" />
         <div>
           <p className="text-xl font-bold leading-tight">{gift.label}</p>

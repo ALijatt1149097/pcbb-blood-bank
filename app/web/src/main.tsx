@@ -7,6 +7,10 @@ import { AuthProvider } from './auth';
 import '@fontsource-variable/figtree/wght.css';
 import '@fontsource-variable/bricolage-grotesque/wght.css';
 import './index.css';
+import './theme-dark.css';
+import { startTheme } from './lib/theme';
+
+startTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

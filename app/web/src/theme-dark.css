@@ -1,0 +1,283 @@
+/*
+  The dark look of PCBB ("night mode").
+
+  How it works, in three steps:
+
+  1. Every colour on the site has a name, such as slate-700 (a dark grey used
+     for text) or slate-50 (the page background). Screens use the names, not
+     the colours themselves.
+  2. When <html> says data-theme="dark", this file gives the same names new
+     colours: the text greys become light, the background greys become dark,
+     and the soft tints behind messages become deep ones. No screen has to
+     change, so a new screen gets a dark look for free.
+  3. A few places must NOT change: a red button keeps its white label, and
+     the dark bands on the home page are dark already. Anything inside
+     class="on-dark" or class="fixed-colours" gets the daytime colours back.
+
+  Every pair of text and background here was checked for contrast (WCAG AA,
+  at least 4.5 to 1). The write-up is docs/hci/DARK-MODE.md.
+
+  lib/theme.ts decides which look shows.
+*/
+
+/* ---- A few colours with a job, for the cases a name alone cannot cover.
+   "White" is both a surface (a panel) and ink (the label on a red button).
+   Brand red 700 is both ink (a link) and a surface (a button). In the dark
+   look the surface and the ink must go different ways, so each job has its
+   own name here. */
+:root {
+  color-scheme: light;
+  --pcbb-surface: #fff;
+  --pcbb-focus: #1d4ed8;
+  --pcbb-brand-ink: var(--color-brand-700);
+  --pcbb-brand-ink-strong: var(--color-brand-600);
+  --pcbb-brand-line: var(--color-brand-700);
+  --pcbb-brand-line-soft: var(--color-brand-300);
+  --pcbb-red-ink: var(--color-red-700);
+  --pcbb-green-ink: var(--color-green-700);
+  --pcbb-emerald-ink: var(--color-emerald-700);
+  --pcbb-amber-ink: var(--color-amber-700);
+  --pcbb-step-ring: #fef7f7;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --pcbb-surface: #111a2b;
+  --pcbb-focus: #93c5fd;
+  --pcbb-brand-ink: #fca5a5;
+  --pcbb-brand-ink-strong: #f87171;
+  --pcbb-brand-line: #f87171;
+  --pcbb-brand-line-soft: #7f1d1d;
+  --pcbb-red-ink: #fca5a5;
+  --pcbb-green-ink: #4ade80;
+  --pcbb-emerald-ink: #34d399;
+  --pcbb-amber-ink: #fbbf24;
+  --pcbb-step-ring: #0b1120;
+
+  /* Grey: the scale is turned upside down. 50 was the lightest and is now
+     the page background; 950 was the darkest and is now the brightest ink. */
+  --color-slate-50: #0b1120;
+  --color-slate-100: #18233a;
+  --color-slate-200: #26334b;
+  --color-slate-300: #3a4a66;
+  --color-slate-400: #6b7c96;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #b6c2d2;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #f8fafc;
+
+  /* Brand red. 600 and 700 are the red of buttons, under white labels. Each
+     is one step brighter here, so a button stands out from the dark page
+     (3.9 to 1) while its white label stays easy to read (4.8 to 1). The
+     tints behind things go deep, the inks go light. */
+  --color-brand-600: #dc2626;
+  --color-brand-700: #b91c1c;
+  --color-brand-50: #2a0d11;
+  --color-brand-100: #3d1216;
+  --color-brand-200: #5c181d;
+  --color-brand-800: #fecaca;
+  --color-brand-900: #fee2e2;
+
+  /* Messages: red for errors, green for success, amber for warnings, blue
+     for information and links. Same idea: deep tints, light inks, and the
+     solid 500 to 700 steps (buttons, dots, bars) left alone. */
+  --color-red-50: #2d0c0f;
+  --color-red-100: #441317;
+  --color-red-300: #8f2424;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fecaca;
+
+  --color-green-50: #0a2415;
+  --color-green-100: #0f3420;
+  --color-green-300: #1f6b3a;
+  --color-green-800: #86efac;
+  --color-green-900: #bbf7d0;
+  --color-green-950: #dcfce7;
+
+  --color-emerald-800: #6ee7b7;
+
+  --color-amber-50: #2a1c06;
+  --color-amber-100: #3b280a;
+  --color-amber-300: #7c5a12;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-amber-950: #fef3c7;
+
+  --color-blue-50: #0e1d3a;
+  --color-blue-100: #162a52;
+  --color-blue-300: #24509a;
+  --color-blue-800: #93c5fd;
+  --color-blue-900: #bfdbfe;
+  --color-blue-950: #dbeafe;
+}
+
+/* ---- Places that keep the daytime colours in the dark look: the dark and
+   red bands (already dark, with white writing), a printed donor card, a
+   marker on a map. The same list as above, with the daytime values. */
+html[data-theme='dark'] .on-dark,
+html[data-theme='dark'] .fixed-colours {
+  color-scheme: light;
+  --pcbb-surface: #fff;
+  --pcbb-brand-ink: #991b1b;
+  --pcbb-brand-ink-strong: #b91c1c;
+  --pcbb-brand-line: #991b1b;
+  --pcbb-brand-line-soft: #fca5a5;
+  --pcbb-red-ink: #b91c1c;
+  --pcbb-green-ink: #15803d;
+  --pcbb-emerald-ink: #047857;
+  --pcbb-amber-ink: #b45309;
+  --pcbb-step-ring: #fef7f7;
+
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fee2e2;
+  --color-brand-200: #fecaca;
+  --color-brand-600: #b91c1c;
+  --color-brand-700: #991b1b;
+  --color-brand-800: #7f1d1d;
+  --color-brand-900: #5f1518;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-300: #fca5a5;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-300: #86efac;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
+  --color-green-950: #052e16;
+
+  --color-emerald-800: #065f46;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-300: #fcd34d;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-300: #93c5fd;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  --color-blue-950: #172554;
+}
+/* A printed card or a map marker inside the dark page: its own writing is
+   dark again, unless the piece names a colour for its writing itself (the
+   layer makes this the weaker rule of the two). */
+@layer base {
+  html[data-theme='dark'] .fixed-colours {
+    color: #0f172a;
+  }
+}
+/* On a dark band the focus ring is white, in both looks (see index.css). */
+html[data-theme='dark'] .fixed-colours:not(.on-dark) {
+  --pcbb-focus: #1d4ed8;
+}
+
+/* ---- The class names that have two jobs now ask for the colour by its job.
+   These sit in the same layer as the classes they replace, so a more exact
+   rule, such as "this colour while the mouse is over it", still wins. */
+@layer utilities {
+  .bg-white,
+  .focus\:bg-white:focus {
+    background-color: var(--pcbb-surface);
+  }
+  .bg-white\/90 {
+    background-color: color-mix(in oklab, var(--pcbb-surface) 90%, transparent);
+  }
+  .bg-white\/85 {
+    background-color: color-mix(in oklab, var(--pcbb-surface) 85%, transparent);
+  }
+  .ring-white {
+    --tw-ring-color: var(--pcbb-surface);
+  }
+  .ring-\[\#fef7f7\] {
+    --tw-ring-color: var(--pcbb-step-ring);
+  }
+
+  .text-brand-700 {
+    color: var(--pcbb-brand-ink);
+  }
+  .text-brand-600 {
+    color: var(--pcbb-brand-ink-strong);
+  }
+  .border-brand-700:not(.bg-brand-700),
+  .border-brand-600 {
+    border-color: var(--pcbb-brand-line);
+  }
+  .border-brand-300 {
+    border-color: var(--pcbb-brand-line-soft);
+  }
+  .text-red-700 {
+    color: var(--pcbb-red-ink);
+  }
+  .text-green-700 {
+    color: var(--pcbb-green-ink);
+  }
+  .text-emerald-700 {
+    color: var(--pcbb-emerald-ink);
+  }
+  .text-amber-700 {
+    color: var(--pcbb-amber-ink);
+  }
+  .outline-blue-700,
+  .peer:focus-visible ~ .peer-focus-visible\:outline-blue-700 {
+    outline-color: var(--pcbb-focus);
+  }
+
+  @media (hover: hover) {
+    .hover\:text-brand-700:hover,
+    .group:hover .group-hover\:text-brand-700 {
+      color: var(--pcbb-brand-ink);
+    }
+    .hover\:border-brand-600:hover {
+      border-color: var(--pcbb-brand-line);
+    }
+  }
+}
+
+/* ---- Pieces drawn by hand in index.css that need a night version. */
+
+/* The glow behind the top of the public pages: the same red, on the night sky. */
+html[data-theme='dark'] .hero-backdrop {
+  background:
+    radial-gradient(52rem 30rem at 92% 0%, rgb(185 28 28 / 0.3), transparent 62%),
+    radial-gradient(40rem 26rem at -12% 12%, rgb(127 29 29 / 0.32), transparent 60%),
+    #0b1120;
+}
+
+/* The dark bands were made to stand out from a white page. On a dark page
+   they are lifted a little, so they still read as a band of their own. */
+html[data-theme='dark'] .night-backdrop {
+  background:
+    radial-gradient(46rem 24rem at 100% 0%, rgb(185 28 28 / 0.3), transparent 60%),
+    radial-gradient(36rem 22rem at 0% 100%, rgb(30 64 175 / 0.26), transparent 60%),
+    #141d33;
+}
+
+/* Paper is white. A printed card or certificate uses the daytime colours
+   whatever the screen was showing. */
+@media print {
+  html[data-theme='dark'] {
+    color-scheme: light;
+  }
+}

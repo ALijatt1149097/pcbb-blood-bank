@@ -63,11 +63,11 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
         onKeyDown={onKey}
       >
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-          <line x1="0" x2="100" y1="0" y2="0" stroke="#e7e7e7" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <line x1="0" x2="100" y1="100" y2="100" stroke="#cbd5e1" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="100" y1="0" y2="0" className="stroke-slate-200" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="100" y1="100" y2="100" className="stroke-slate-300" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <path d={`${line}L100,100L0,100Z`} fill={WASH} />
           {/* The low mark: below this line the group counts as running low. */}
-          <line x1="0" x2="100" y1={y(low)} y2={y(low)} stroke="#475569" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="100" y1={y(low)} y2={y(low)} className="stroke-slate-600" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           <path d={line} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {/* The label sits on the side of the dashed line that the blue line ends away from. */}
@@ -87,7 +87,7 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
             <span className="pointer-events-none absolute inset-y-0 w-px bg-slate-400" style={{ left: `${x(at)}%` }} aria-hidden="true" />
             <span className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white" style={{ left: `${x(at)}%`, top: `${y(shown.stock)}%`, background: LINE }} aria-hidden="true" />
             <span
-              className={`pointer-events-none absolute -top-2 z-10 -translate-y-full whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white shadow ${
+              className={`pointer-events-none absolute -top-2 z-10 -translate-y-full whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-slate-50 shadow ${
                 at > last / 2 ? '-translate-x-full' : ''
               }`}
               style={{ left: `${x(at)}%` }}

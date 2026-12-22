@@ -27,6 +27,7 @@ import { canSeeAlerts, canSeeCarePlans } from '../lib/matching';
 import { canSeeForecast } from '../lib/outreach';
 import { InviteCarryOver, useUnseenUpdates } from './community';
 import { MatchingLinks, useInbox } from './matching';
+import { ThemeSwitch } from './ThemeSwitch';
 import { Button } from './ui';
 
 // How one menu link looks. The page a person is on gets the red tint.
@@ -258,6 +259,7 @@ export function Layout() {
               <div className="font-semibold">{user.fullName}</div>
               <div className="text-slate-600">{who}</div>
             </div>
+            <ThemeSwitch />
             <Button variant="secondary" onClick={signOut}>
               Sign out
             </Button>

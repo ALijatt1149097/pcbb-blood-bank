@@ -29,7 +29,7 @@ export function AdminNav() {
           end={section.end}
           className={({ isActive }) =>
             `inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${
-              isActive ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-200'
+              isActive ? 'bg-slate-900 text-slate-50' : 'text-slate-700 hover:bg-slate-200'
             }`
           }
         >

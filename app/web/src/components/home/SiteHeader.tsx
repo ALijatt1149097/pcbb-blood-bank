@@ -8,6 +8,7 @@ import { LayoutDashboard, Menu, X } from 'lucide-react';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { useActiveSection } from '../../lib/hooks';
+import { ThemeSwitch } from '../ThemeSwitch';
 import { ButtonLink } from '../ui';
 
 /**
@@ -122,6 +123,7 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeSwitch />
           {user ? (
             <ButtonLink to="/dashboard">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />

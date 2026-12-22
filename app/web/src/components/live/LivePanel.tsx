@@ -396,7 +396,7 @@ function WhoIsWhere({ view }: { view: LiveView }) {
             const hospital = view.places.find((place) => place.kind === 'HOSPITAL');
             return (
               <li key={ride.id} className="flex gap-2">
-                <span aria-hidden="true" className="mt-1.5 h-3 w-3 shrink-0 rotate-45 bg-slate-900" />
+                <span aria-hidden="true" className="mt-1.5 h-3 w-3 shrink-0 rotate-45 fixed-colours bg-slate-900" />
                 <span>
                   <span className="font-medium text-slate-950">{ride.partner.name} driver</span>
                   {hospital ? `: ${distanceText(distanceKm(ride.driverPoint!, hospital.point))} from the hospital` : ''}

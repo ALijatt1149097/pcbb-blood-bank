@@ -7,6 +7,9 @@
 //   2. navigator.share, the standard way for a web page to open the phone's
 //      share sheet.
 //
+//   3. It tells the app whether the page shows its light or its dark look, so
+//      the app can colour the area around the page (the status bar) to match.
+//
 // The page can only send a short message to the app (window.PCBBApp). The app
 // checks every message (PageRequests.kt) and the person confirms each action.
 (function () {
@@ -91,4 +94,19 @@
       return Promise.resolve();
     };
   }
+
+  // ---- 3. Light or dark ---------------------------------------------------
+  // The site writes its look on the page as <html data-theme="dark">. Tell
+  // the app now, and again whenever it changes (the sun and moon button, or
+  // the phone switching to dark in the evening).
+  function tellLook() {
+    var look = document.documentElement && document.documentElement.getAttribute('data-theme');
+    if (look === 'dark' || look === 'light') send({ type: 'theme', dark: look === 'dark' });
+  }
+  function watchLook() {
+    new MutationObserver(tellLook).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    tellLook();
+  }
+  if (document.documentElement) watchLook();
+  else document.addEventListener('DOMContentLoaded', watchLook);
 })();
