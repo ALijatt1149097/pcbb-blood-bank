@@ -115,11 +115,22 @@ shot() { sleep 2; adb exec-out screencap -p >"$OUT/$1.png"; echo "screenshot: $1
 
 running() { adb shell pidof "$1" >/dev/null 2>&1; }
 
+# Looks in the device's crash log. Android writes every crash there with the
+# name of the app it happened in ("Process: ..."). A crash in PCBB fails the
+# test and its first lines are printed, so the reason can be read on the
+# run's page. A crash in one of the emulator's own apps (they are slow and
+# do fall over) is printed too, but it is not PCBB's and does not fail the test.
 no_crash() {
-  if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
-    adb logcat -d -s AndroidRuntime:E >"$OUT/crash.txt"
-    fail "the app crashed (see crash.txt)"
+  local log ours
+  log="$(adb logcat -d -s AndroidRuntime:E 2>/dev/null || true)"
+  echo "$log" | grep -q "FATAL EXCEPTION" || return 0
+  echo "$log" >"$OUT/crash.txt"
+  ours="$(echo "$log" | grep -A12 "Process: io.github.alijatt1149097.pcbb" | sed 's/^.*AndroidRuntime: //' | head -13 | tr '\n' ' ' || true)"
+  if [ -n "$ours" ]; then
+    fail "the app crashed: ${ours:0:700}"
   fi
+  echo "note: another app on the emulator crashed, not PCBB:"
+  echo "$log" | grep -m3 "Process: " || true
 }
 
 adb logcat -c || true
