@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { Container } from './parts';
-import { DONOR_GUIDE, HOME_SECTIONS } from './SiteHeader';
+import { DONOR_GUIDE, HOME_SECTIONS, MORE_PAGES, type PublicPage } from './SiteHeader';
 
 const footerLink = 'inline-flex min-h-9 items-center text-slate-700 underline-offset-4 hover:text-brand-700 hover:underline';
 const columnTitle = 'text-sm font-semibold uppercase tracking-widest text-slate-950';
 
 /** `page` says which public page the footer is on: from the donor guide, the platform links lead back to the home page. */
-export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' }) {
+export function SiteFooter({ page = 'home' }: { page?: PublicPage }) {
   const { user } = useAuth();
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
@@ -53,6 +53,13 @@ export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' }) {
                 {DONOR_GUIDE.label}
               </Link>
             </li>
+            {MORE_PAGES.map((more) => (
+              <li key={more.key}>
+                <Link to={more.path} className={footerLink} aria-current={page === more.key ? 'page' : undefined}>
+                  {more.label}
+                </Link>
+              </li>
+            ))}
             {!user && (
               <li>
                 <Link to="/register" className={footerLink}>

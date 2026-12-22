@@ -26,6 +26,15 @@ export const HOME_SECTIONS = [
 /** The public page with the two donor tools. */
 export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
 
+/** The public pages that have a place in the menus, after the donor guide. */
+export const MORE_PAGES = [
+  { key: 'drives', path: '/drives', label: 'Blood drives' },
+  { key: 'map', path: '/map', label: 'Map' },
+] as const;
+
+/** Which public page a menu is drawn on. */
+export type PublicPage = 'home' | 'guide' | (typeof MORE_PAGES)[number]['key'];
+
 const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
 const NO_SECTIONS: readonly string[] = [];
 
@@ -39,7 +48,7 @@ interface MenuItem {
 }
 
 /** `page` says which public page the bar is on, so it can mark where the visitor is. */
-export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
+export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
   const { user } = useAuth();
   const active = useActiveSection(page === 'home' ? SECTION_IDS : NO_SECTIONS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,12 +70,13 @@ export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
     ...HOME_SECTIONS.map((section) => ({
       key: section.id,
       label: section.label,
-      // From the donor guide, these lead back to the home page and on to the part.
+      // From the other pages, these lead back to the home page and on to the part.
       href: page === 'home' ? `#${section.id}` : `/#${section.id}`,
       current: page === 'home' && active === section.id ? ('location' as const) : undefined,
       inTopBar: section.inTopBar,
     })),
     { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
+    ...MORE_PAGES.map((more) => ({ key: more.key, label: more.label, href: more.path, current: page === more.key ? ('page' as const) : undefined, inTopBar: true })),
   ];
 
   return (

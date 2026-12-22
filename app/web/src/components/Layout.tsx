@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
 import { canReadDonors, canSeeRequests, canSeeStock, useAuth } from '../auth';
+import { canSeeForecast } from '../lib/outreach';
 import { Button } from './ui';
 
 export function Layout() {
@@ -42,6 +43,17 @@ export function Layout() {
                 Requests
               </NavLink>
             )}
+            {canSeeForecast(user.role) && (
+              <NavLink to="/forecast" className={link}>
+                Forecast
+              </NavLink>
+            )}
+            <NavLink to="/drives" className={link}>
+              Drives
+            </NavLink>
+            <NavLink to="/map" className={link}>
+              Map
+            </NavLink>
             <NavLink to="/account" className={link}>
               My account
             </NavLink>

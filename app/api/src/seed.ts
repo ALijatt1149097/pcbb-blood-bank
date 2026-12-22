@@ -1,6 +1,7 @@
 // Fills an empty database with demo data: hospitals, one account per role,
 // donors taken from the simulated ID service's citizens, a donation history
-// for them, and (in seed-supply.ts) blood stock and hospital requests. All
+// for them, (in seed-supply.ts) blood stock and hospital requests, and (in
+// seed-outreach.ts) blood drives and the history the forecast learns from. All
 // of it is fake. Running it twice does no harm: whatever already exists is
 // left alone.
 import { readFileSync } from 'node:fs';
@@ -12,6 +13,7 @@ import { newDonorData } from './lib/donorRecord.js';
 import type { Citizen } from './lib/nadra.js';
 import { cnicFingerprint, encrypt } from './lib/pii.js';
 import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
+import { seedOutreach } from './seed-outreach.js';
 import { seedSupply } from './seed-supply.js';
 
 const prisma = new PrismaClient();
@@ -153,10 +155,13 @@ async function main() {
 
   // Blood stock and hospital requests, built on the donors above.
   const supply = await seedSupply(prisma, chosen);
+  // Blood drives, four weeks of blood sent to hospitals, and a centre for every bag.
+  const outreach = await seedOutreach(prisma, chosen);
 
   console.log(
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
-      `${supply.bags} new blood bags, ${supply.requests} new hospital requests.`,
+      `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ${outreach.drives} new blood drives with ${outreach.signups} sign-ups, ` +
+      `${outreach.history} bags of earlier use, ${outreach.moved} bags shared out to other centres.`,
   );
 }
 
