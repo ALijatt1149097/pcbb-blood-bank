@@ -162,7 +162,50 @@ Wazuh is a free, open monitoring system. Agents on the other machines send it th
 </localfile>
 ```
 
+7. Wazuh now receives every line the PCBB web server writes, but a line is not yet an alert. Teach it what a refused sign-in looks like. On MONITOR, add this to `/var/ossec/etc/rules/local_rules.xml` and restart with `sudo systemctl restart wazuh-manager`:
+
+```xml
+<group name="pcbb,">
+  <!-- One sign-in was refused (wrong email or password). -->
+  <rule id="100100" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="log">/api/auth/login</field>
+    <field name="log">"status":401</field>
+    <description>PCBB: a sign-in was refused</description>
+  </rule>
+  <!-- Eight of them inside two minutes: someone is guessing. -->
+  <rule id="100101" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>100100</if_matched_sid>
+    <description>PCBB: many refused sign-ins in a short time</description>
+  </rule>
+  <!-- PCBB's own limit stepped in and is turning requests away. -->
+  <rule id="100102" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="log">/api/auth/</field>
+    <field name="log">"status":429</field>
+    <description>PCBB: the sign-in limit is refusing requests</description>
+  </rule>
+</group>
+```
+
+   To see that a rule fires before you rely on it: type one wrong password on a staff PC, copy the newest line that mentions `/api/auth/login` from `sudo docker logs pcbb-caddy-1`, and paste it into `sudo /var/ossec/bin/wazuh-logtest` on MONITOR. If it does not name rule 100100, compare the line with the two `<field>` texts above and adjust them to what the line really says.
+
 Screenshot: `NS-47-monitor-agents-connected.png` (the agents list, all green).
+
+### A second pair of eyes on the firewall (Suricata)
+
+The firewall rules only look at addresses and ports. Suricata is a free **intrusion detection system**: it also looks at the pattern of the traffic passing through and raises an alert when it matches a known sign of trouble.
+
+1. In pfSense: **System > Package Manager > Available Packages**, install **suricata**.
+2. **Services > Suricata > Global Settings:** tick "Install ETOpen Emerging Threats rules", save, then **Updates > Update** to download them.
+3. **Interfaces > Add:** choose OUTSIDE, tick "Send Alerts to System Log", save. On its **Categories** tab tick `emerging-scan` and `emerging-policy` to begin with. Start the interface (the green arrow). Do the same for STAFF.
+4. Leave "Block Offenders" off. In a lab you want to see the alert, not lose your own test machine.
+
+Because alerts go to the system log, and the system log already goes to MONITOR (tick "Everything" under Remote Logging), they appear in Wazuh too.
+
+One honest limit to write in the report: the traffic to PCBB is encrypted, so Suricata sees who connects, how often and in what pattern, but not the pages inside. What happens inside is covered by PCBB's own checks and its log, which is why the three rules above exist.
+
+Screenshot: `NS-62-suricata-running.png` (the Suricata interfaces list, both running).
 
 ## 8. The checks: one per protection
 
@@ -179,11 +222,12 @@ Run each check, take the screenshot, and write two sentences in the report: what
 | 7 | Encryption on the wire | On PCBB: `sudo tcpdump -i any -A -c 40 port 443` while you sign in from STAFF-1 | Unreadable bytes. No email, no password, no CNIC in the capture | `NS-55-traffic-is-encrypted.png` |
 | 8 | Login limit | On STAFF-1, at the sign-in page, type a wrong password for `donor@pcbb.test` eleven times | After ten tries: "Too many sign-in attempts. Try again in a few minutes". The right password is refused too until the 15 minutes pass | `NS-56-login-limit.png` |
 | 9 | Activity log | Sign in as `auditor@pcbb.test`, open **Activity log**, filter on refused and failed | The failed sign-ins from check 8, with the time and STAFF-1's address | `NS-57-activity-log-failed-sign-ins.png` |
-| 10 | Monitoring | On MONITOR's dashboard, open the events of the PCBB agent and of the firewall after checks 1, 2 and 8 | The blocked connections and the burst of refused sign-ins, with source address and time | `NS-58-monitor-alerts.png` |
+| 10 | Monitoring | On MONITOR's dashboard, open the events of the PCBB agent and of the firewall after checks 1, 2 and 8 | The blocked connections from the firewall, and the alerts "PCBB: many refused sign-ins in a short time" and "PCBB: the sign-in limit is refusing requests", with time and source | `NS-58-monitor-alerts.png` |
 | 11 | Roles | Sign in as `hospital@pcbb.test` and paste the address of another hospital's request (the main README explains how the demo data is laid out) | "Not found". A hospital sees only its own requests | already taken: `NS-01`, `NS-04` |
 | 12 | Encrypted personal data | On PCBB: `sudo docker exec pcbb-db-1 psql -U pcbb -d pcbb -c 'select * from "Donor" limit 3'` | CNIC, phone and address are unreadable text. Someone who steals the database file still cannot read them | `NS-59-database-pii-encrypted.png` |
 | 13 | Least privilege | On PCBB: `sudo docker inspect pcbb-api-1 --format '{{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}} {{.HostConfig.ReadonlyRootfs}}'` and `sudo docker network inspect pcbb_data --format '{{.Internal}}'` | All special permissions dropped, and the data network is internal (no internet) | `NS-60-container-lockdown.png` |
 | 14 | Backups | On PCBB: `sudo /opt/pcbb/app/infra/prod/backup.sh` then `sudo ls -l /opt/pcbb/backups` | A fresh backup file. Recovery is the last line of defence | `NS-61-backup-made.png` |
+| 15 | Intrusion detection | After checks 1 and 2, in pfSense open **Services > Suricata > Alerts** and pick OUTSIDE | Alerts for the unusual connection attempts from TESTER, if a rule matched them. The same lines reach MONITOR | `NS-63-suricata-alerts.png` |
 
 If the table name in check 12 differs, list the tables with `\dt` first.
 
@@ -193,7 +237,7 @@ Take the steps from your course lab sheets and run them from TESTER, against 10.
 
 | Kind of exercise | The defence in this lab | Where it shows |
 | --- | --- | --- |
-| Finding open ports and services | Firewall rules, ufw, no version banners | pfSense firewall log, MONITOR |
+| Finding open ports and services | Firewall rules, ufw, no version banners, Suricata | pfSense firewall log, Suricata alerts, MONITOR |
 | Listening to traffic on the network | HTTPS everywhere, HSTS | The capture shows only encrypted bytes |
 | Pretending to be the site | The certificate, trusted only on staff PCs | The browser warning |
 | Guessing passwords | Ten tries per address in 15 minutes, five identity checks per CNIC in an hour | Sign-in page message, Activity log, MONITOR |
@@ -218,6 +262,7 @@ Take the steps from your course lab sheets and run them from TESTER, against 10.
 | HTTPS / TLS | Encryption between browser and site, plus proof of who the site is |
 | Certificate authority (CA) | Whoever vouches for a site's certificate. In the lab, Caddy is its own CA |
 | HSTS | A header telling the browser to use only HTTPS for this site from now on |
+| IDS | Intrusion detection system: watches traffic and raises an alert on suspicious patterns. Suricata is one |
 | SIEM | A system that collects logs from many machines and raises alerts. Wazuh is one |
 | Agent | A small program on each machine that sends its logs to the SIEM |
 | Defence in depth | Several independent layers, so that one failing layer is not the end |
