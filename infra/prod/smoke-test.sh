@@ -283,6 +283,8 @@ if [[ -n "$password" ]]; then
   check "A donor sees their own family circle" contains "$body" '"members":['
   code="$(status /api/alerts)"
   check "A donor is refused the list of all alerts (got $code, want 403)" same "$code" 403
+  code="$(status /api/payments)"
+  check "A donor is refused the hospitals' payments (got $code, want 403)" same "$code" 403
   code="$(status /api/care-plans)"
   check "A donor is refused the patients' care plans (got $code, want 403)" same "$code" 403
   body="$(request --cookie "$jar" "$base/api/community" || true)"
@@ -317,6 +319,28 @@ if [[ -n "$password" ]]; then
   check "A hospital is never sent the names of the donors" lacks "$body" '"fullName"'
   code="$(status /api/alerts)"
   check "A hospital is refused the list of donors who were alerted (got $code, want 403)" same "$code" 403
+
+  # The simulated payment. Every hospital sees its own bills and receipts.
+  body="$(request --cookie "$jar" "$base/api/payments" || true)"
+  check "A hospital sees its processing fees and receipts" contains "$body" '"receipts":{'
+  check "A hospital is not shown another hospital's payments" lacks "$body" 'Rehman Medical Centre'
+  code="$(status /fake-pay/pay/ps_made_up)"
+  check "A made-up payment page does not open (got $code, want 410)" same "$code" 410
+  code="$(status /api/payments/webhook)"
+  check "The gateway's address for messages is closed to the outside (got $code, want 404)" same "$code" 404
+  # One whole payment with the test card. Only where SMOKE_PAY is set (the
+  # throwaway copies on GitHub), because it adds a receipt.
+  if [[ -n "${SMOKE_PAY:-}" ]]; then
+    due="$(sed -n 's/.*"due":\[{"requestId":"\([a-z0-9]*\)".*/\1/p' <<<"$body")"
+    check "A delivered request is waiting to be paid" contains "$due" "$due"
+    body="$(request --cookie "$jar" --header 'Content-Type: application/json' --data "{\"requestId\":\"$due\"}" "$base/api/payments" || true)"
+    payment="$(sed -n 's/.*"paymentId":"\([a-z0-9]*\)".*/\1/p' <<<"$body")"
+    page="$(sed -n 's/.*"checkoutPath":"\([^"]*\)".*/\1/p' <<<"$body")"
+    check "A hospital can start a payment" contains "$page" '/fake-pay/pay/ps_'
+    request --output /dev/null --data-urlencode 'card=4242 4242 4242 4242' --data-urlencode 'expiry=12/40' --data 'cvc=123' "$base$page" || true
+    body="$(request --cookie "$jar" "$base/api/payments/$payment" || true)"
+    check "The test card pays the fee and gives a receipt" contains "$body" '"receiptNumber":"RCT-'
+  fi
 
   # A partner fruit shop gets its till and nothing else.
   sign_in shop@pcbb.test

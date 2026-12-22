@@ -22,6 +22,7 @@ export async function emptySupply(): Promise<void> {
   await emptyCare();
   await emptyMatching();
   await emptyVisits();
+  await prisma.payment.deleteMany();
   await prisma.requestEvent.deleteMany();
   await prisma.bloodUnit.deleteMany();
   await prisma.bloodRequest.deleteMany();

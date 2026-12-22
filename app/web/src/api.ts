@@ -222,8 +222,10 @@ export interface RequestDetail extends RequestSummary {
   units: { id: string | null; bagNumber: string; bloodGroup: string; expiresOn: string; status: UnitStatus }[];
   /** The public appeal for donors that the hospital posted for this request, if it did. */
   appeal?: { id: string; number: string; state: string } | null;
-  /** What the signed-in person may do with this request right now. The server decides. `appeal`: post a public appeal for it. */
-  can: { approve: boolean; reject: boolean; release: boolean; dispatch: boolean; cancel: boolean; deliver: boolean; appeal?: boolean };
+  /** What the signed-in person may do with this request right now. The server decides. `appeal`: post a public appeal for it. `pay`: pay its processing fee. */
+  can: { approve: boolean; reject: boolean; release: boolean; dispatch: boolean; cancel: boolean; deliver: boolean; appeal?: boolean; pay?: boolean };
+  /** The (simulated) processing fee, once the blood was delivered. `paymentId` is the payment that settled it. */
+  fee?: { amountRupees: number; paymentId: string | null } | null;
   /** Usable bags for this patient. Sent to the blood bank while a decision is due. */
   stock: { sameGroup: number; compatible: number; compatibleGroups: { bloodGroup: string; available: number }[] } | null;
 }

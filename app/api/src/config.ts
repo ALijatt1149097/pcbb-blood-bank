@@ -64,6 +64,14 @@ export const config = {
   jwtSecret,
   nadraUrl: required('NADRA_URL'),
   nadraApiKey: required('NADRA_API_KEY'),
+  // The simulated payment gateway (src/gateway). `apiKey` proves to the
+  // gateway that PCBB is calling. `webhookSecret` proves to PCBB that a
+  // message about a payment really comes from the gateway.
+  pay: {
+    url: required('PAY_URL'),
+    apiKey: required('PAY_API_KEY'),
+    webhookSecret: required('PAY_WEBHOOK_SECRET'),
+  },
   webOrigin,
   google: googleSettings(),
   // Which version of the code is running: the id of the commit the image was

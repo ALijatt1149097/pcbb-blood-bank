@@ -19,6 +19,7 @@ import { seedCare } from './seed-care.js';
 import { seedCommunity } from './seed-community.js';
 import { seedMatching } from './seed-matching.js';
 import { seedOutreach } from './seed-outreach.js';
+import { seedPayments } from './seed-payments.js';
 import { seedSupply } from './seed-supply.js';
 import { seedVisits } from './seed-visits.js';
 
@@ -170,6 +171,8 @@ async function main() {
   const diary = await seedVisits(prisma, chosen, demoCitizen);
   // Blood drives, four weeks of blood sent to hospitals, and a centre for every bag.
   const outreach = await seedOutreach(prisma, chosen);
+  // Paid processing fees for the requests delivered so far, except the newest of each hospital.
+  const fees = await seedPayments(prisma);
   // Universities, invited friends and "reached a hospital" updates, built on both.
   const community = await seedCommunity(prisma, chosen, demoCitizen);
 
@@ -183,7 +186,7 @@ async function main() {
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
       `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ${diary.visits} new appointments, ` +
       `${outreach.drives} new blood drives with ${outreach.signups} sign-ups, ` +
-      `${outreach.history} bags of earlier use, ${outreach.moved} bags shared out to other centres, ` +
+      `${outreach.history} bags of earlier use, ${outreach.moved} bags shared out to other centres, ${fees.payments} new payments, ` +
       `${community.members} donors in a university, ${community.friends} invited friends, ${community.reached} donations that reached a hospital, ` +
       `${appeals.people} demo people with an account, ${appeals.appeals} new public appeals, ` +
       `${care.shops} new partner shops, ${care.gifts} new gifts, ${care.rides} new rides, ` +

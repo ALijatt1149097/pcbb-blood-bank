@@ -173,6 +173,7 @@ model User {
   familyMembers  FamilyMember[]
   carePlans      CarePlan[]
   panelInvites   CarePlanDonor[]
+  paymentsMade   Payment[]
   createdAt      DateTime        @default(now())
 
   // Booked visits this person made, or checked in at the desk (see Appointment).
@@ -349,6 +350,7 @@ model BloodRequest {
   // The public appeal for donors that the hospital posted for this request, if it did.
   appeal    Appeal?
   alerts    DonorAlert[]
+  payments  Payment[]
   createdAt DateTime       @default(now())
 
   @@index([hospitalId, status])
@@ -1097,4 +1099,47 @@ model LivePosition {
   updatedAt DateTime @updatedAt
 
   @@unique([appealId, userId])
+}
+
+// ------------------------------------------------------ Simulated payment
+
+// Where one attempt to pay stands.
+//   PENDING    the hospital was sent to the payment page, no answer yet.
+//   PAID       the gateway said the test card was accepted.
+//   FAILED     the gateway said the test card was declined.
+//   CANCELLED  the hospital started again, so this attempt no longer counts.
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+// One attempt by a hospital to pay the processing fee of a delivered
+// request. SIMULATED: only test cards work and no money moves. The blood
+// itself is never sold. The fee stands for testing, storing and moving it.
+//
+// PCBB never sees a card number. The gateway (src/gateway) keeps the last
+// four digits and sends those.
+model Payment {
+  id           String        @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the receipt number, for example RCT-2026-000004.
+  serial       Int           @unique @default(autoincrement())
+  request      BloodRequest  @relation(fields: [requestId], references: [id])
+  requestId    String
+  startedBy    User          @relation(fields: [startedById], references: [id])
+  startedById  String
+  // Worked out by the server from the bags that were sent, never by the browser.
+  amountRupees Int
+  status       PaymentStatus @default(PENDING)
+  // Set to the request's id when the payment succeeds. It is unique, so the
+  // database itself refuses to record a second payment for one request.
+  paidFor      String?       @unique
+  // The gateway's own id for this attempt.
+  session      String?       @unique
+  cardLast4    String?
+  settledAt    DateTime?
+  createdAt    DateTime      @default(now())
+
+  @@index([requestId, status])
 }

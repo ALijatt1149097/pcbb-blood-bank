@@ -221,7 +221,7 @@ describe('who gets which screens', () => {
     open('/appointments', bank, { 'GET /appointments/centres': centres, 'GET /appointments?centre=LHE': dayList });
     await title('Appointments');
     const menu = within(screen.getByRole('navigation', { name: 'Main' }));
-    expect(within(menu.getByRole('group', { name: 'Blood' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Donors', 'Stock', 'Requests', 'Forecast']);
+    expect(within(menu.getByRole('group', { name: 'Blood' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Donors', 'Stock', 'Requests', 'Payments', 'Forecast']);
     expect(menu.getByRole('group', { name: 'Donor visits' })).toBeInTheDocument();
     expect(menu.getByRole('group', { name: 'Urgent needs' })).toBeInTheDocument();
     expect(menu.queryByRole('group', { name: 'Yours' })).not.toBeInTheDocument();

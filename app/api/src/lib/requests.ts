@@ -4,6 +4,7 @@ import type { Appeal, BloodRequest, BloodUnit, Prisma, RequestEvent, RequestStat
 import { appealNumberOf, stateOf } from './appeals.js';
 import { supplyOrder, type BloodGroup } from './compatibility.js';
 import { bankToday, dayString } from './dates.js';
+import { feeFor } from './payments.js';
 import { requestNumberOf } from './stock.js';
 
 /** Requests that are still on their way. The rest are finished, one way or another. */
@@ -37,6 +38,8 @@ type RequestForDetail = RequestRow & {
   events: (RequestEvent & { by: { fullName: string; role: Role } | null })[];
   units: BloodUnit[];
   appeal: Pick<Appeal, 'id' | 'serial' | 'createdAt' | 'status' | 'neededBy'> | null;
+  /** The successful payment, when there is one. */
+  payments: { id: string; amountRupees: number }[];
 };
 
 /**
@@ -72,7 +75,13 @@ export function requestDetail(row: RequestForDetail, viewer: { role: Role; hospi
     })),
     // The public appeal for donors that the hospital posted for this request, if it did.
     appeal: row.appeal ? { id: row.appeal.id, number: appealNumberOf(row.appeal), state: stateOf(row.appeal) } : null,
+    // The simulated processing fee. It is due once the blood has arrived, never before.
+    fee:
+      row.status === 'DELIVERED'
+        ? { amountRupees: row.payments[0]?.amountRupees ?? feeFor(row), paymentId: row.payments[0]?.id ?? null }
+        : null,
     can: {
+      pay: ownHospital && row.status === 'DELIVERED' && row.payments.length === 0,
       approve: bank && row.status === 'PENDING',
       reject: bank && row.status === 'PENDING',
       release: bank && row.status === 'APPROVED',
@@ -91,6 +100,7 @@ export const requestInclude = {
   events: { orderBy: { createdAt: 'asc' }, include: { by: { select: { fullName: true, role: true } } } },
   units: { orderBy: [{ expiresOn: 'asc' }, { bagNumber: 'asc' }] },
   appeal: { select: { id: true, serial: true, createdAt: true, status: true, neededBy: true } },
+  payments: { where: { status: 'PAID' }, select: { id: true, amountRupees: true } },
 } satisfies Prisma.BloodRequestInclude;
 
 // ------------------------------------------------------------ Choosing bags

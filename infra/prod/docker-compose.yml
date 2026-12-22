@@ -76,6 +76,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      fake-pay:
+        condition: service_healthy
 
   api:
     image: ${IMAGE_PREFIX}/pcbb-api:${IMAGE_TAG}
@@ -88,6 +90,11 @@ services:
       APP_VERSION: ${IMAGE_TAG}
       NADRA_URL: http://fake-nadra:4100
       NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY}
+      # The simulated payment gateway: where it is, our key for it, and the
+      # secret that proves a message about a payment really comes from it.
+      PAY_URL: http://fake-pay:4200
+      PAY_API_KEY: ${PAY_API_KEY:?Set PAY_API_KEY (run infra/prod/deploy.sh once, it creates the key)}
+      PAY_WEBHOOK_SECRET: ${PAY_WEBHOOK_SECRET:?Set PAY_WEBHOOK_SECRET (run infra/prod/deploy.sh once, it creates the key)}
       # The keys that keep CNICs, phone numbers and addresses encrypted in the
       # database. deploy.sh creates them on the server the first time.
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY (run infra/prod/deploy.sh once, it creates the key)}
@@ -129,6 +136,28 @@ services:
       NADRA_API_KEY: ${NADRA_API_KEY}
     mem_limit: 128m
     networks: [data]
+
+  # The simulated payment gateway. It runs from the API's image, but it is a
+  # separate program that knows none of the API's other secrets, and it is
+  # not on the database's network.
+  fake-pay:
+    image: ${IMAGE_PREFIX}/pcbb-api:${IMAGE_TAG}
+    <<: *locked-down
+    read_only: true
+    environment:
+      NODE_ENV: production
+      PAY_API_KEY: ${PAY_API_KEY}
+      PAY_WEBHOOK_SECRET: ${PAY_WEBHOOK_SECRET}
+      PAY_WEBHOOK_URL: http://api:4000/api/payments/webhook
+    command: node dist/gateway/server.js
+    # The image's own check asks the API's port, so this container needs its own.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4200/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 128m
+    networks: [app]
 
   db:
     image: postgres:16-alpine
@@ -181,7 +210,7 @@ services:
 
 # Three networks, like three rooms with doors between them:
 #   edge: Caddy <-> web                 (the only one with internet access)
-#   app:  web   <-> API
+#   app:  web   <-> API <-> payment gateway
 #   data: API   <-> database, ID service
 # "internal: true" means containers on that network cannot open connections
 # to the internet at all. So even a compromised API could not send data out.

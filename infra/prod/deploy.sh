@@ -36,7 +36,8 @@ set -euo pipefail
 #      blood drives with sign-ups, four weeks of blood sent to hospitals
 #      (what the shortage forecast learns from), five more hospitals, and
 #      the stock shared out over the eight centres
-DEMO_DATA_VERSION=6
+#   7: paid processing fees, with receipts, for the requests delivered so far
+DEMO_DATA_VERSION=7
 
 # Adds a random secret to the env file when it is not there yet.
 #   ensure_secret <env file> <NAME> <number of random bytes>
@@ -177,6 +178,8 @@ main() {
   [[ -f "$root/server.conf" ]] && source "$root/server.conf"
   ensure_secret "$env_file" PII_ENCRYPTION_KEY 32
   ensure_secret "$env_file" PII_INDEX_KEY 32
+  ensure_secret "$env_file" PAY_API_KEY 24
+  ensure_secret "$env_file" PAY_WEBHOOK_SECRET 32
   # "Continue with Google" is on when both of these are present.
   sync_setting "$env_file" GOOGLE_CLIENT_ID
   sync_setting "$env_file" GOOGLE_CLIENT_SECRET
