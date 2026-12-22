@@ -186,11 +186,20 @@ requestsRouter.get('/:id', canSee, handle(async (req, res) => {
     res.status(404).json({ error: NOT_FOUND });
     return;
   }
-  const detail = requestDetail(row, req.user!);
-  // While a decision is due, the blood bank is shown what is in stock for this patient.
-  const stock = detail.can.approve ? await stockFor(prisma, row) : null;
-  res.json({ ...detail, stock });
+  res.json(await withStock(row, req.user!));
 }));
+
+/**
+ * The request as this person may see it. While a decision is due, the blood
+ * bank also gets what is in stock for this patient, so every answer that
+ * leaves a request waiting (opening it, taking an approval back) carries
+ * fresh numbers.
+ */
+async function withStock(row: Parameters<typeof requestDetail>[0], viewer: Parameters<typeof requestDetail>[1]) {
+  const detail = requestDetail(row, viewer);
+  const stock = detail.can.approve ? await stockFor(prisma, row) : null;
+  return { ...detail, stock };
+}
 
 /** Loads the request a step is about, or refuses. Hospital staff only ever reach their own. */
 async function findVisible(req: Request) {
@@ -202,7 +211,7 @@ async function findVisible(req: Request) {
 /** Sends back the request as it now stands. */
 async function answer(req: Request, id: string) {
   const row = await prisma.bloodRequest.findUniqueOrThrow({ where: { id }, include: requestInclude });
-  return requestDetail(row, req.user!);
+  return withStock(row, req.user!);
 }
 
 /** The one way a request changes status: only if it is still in one of `from`. */

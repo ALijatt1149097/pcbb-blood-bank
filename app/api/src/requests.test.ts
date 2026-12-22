@@ -125,7 +125,7 @@ describe('a hospital asks for blood', () => {
     expect((await request(app).post('/api/requests').send(form())).status).toBe(401);
   });
 
-  it('slows down an account that files requests far too fast', async () => {
+  it('slows down an address that files requests far too fast', async () => {
     const ward = await signIn('ward-a@test.local');
     let last = 0;
     for (let i = 0; i < 32; i++) last = (await ward.post('/api/requests').set('X-Forwarded-For', '10.250.0.1').send(form())).status;
@@ -327,6 +327,8 @@ describe('the blood bank decides', () => {
     expect((await bank.post(`/api/requests/${id}/release`).send({})).status).toBe(400);
     const res = await bank.post(`/api/requests/${id}/release`).send({ reason: 'Bag found damaged at packing' });
     expect(res.body).toMatchObject({ status: 'PENDING', unitsApproved: null, units: [] });
+    // The answer already counts the returned bag, so the screen can show the decision form again.
+    expect(res.body.stock).toMatchObject({ sameGroup: 1 });
     expect(await prisma.bloodUnit.findUniqueOrThrow({ where: { id: bag.id } })).toMatchObject({ status: 'AVAILABLE', requestId: null });
     expect(res.body.events.map((e: { kind: string }) => e.kind)).toEqual(['SUBMITTED', 'APPROVED', 'RELEASED']);
   });
