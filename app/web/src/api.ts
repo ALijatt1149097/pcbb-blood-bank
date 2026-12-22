@@ -159,11 +159,11 @@ export const DISCARD_REASONS: Record<string, string> = {
 export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'DISPATCHED' | 'DELIVERED';
 export type Urgency = 'ROUTINE' | 'URGENT' | 'EMERGENCY';
 
-export const URGENCY_LABELS: Record<Urgency, string> = { ROUTINE: 'Routine', URGENT: 'Urgent', EMERGENCY: 'Emergency' };
+export const URGENCY_LABELS: Record<Urgency, string> = { ROUTINE: msg('Routine'), URGENT: msg('Urgent'), EMERGENCY: msg('Emergency') };
 export const URGENCY_HINTS: Record<Urgency, string> = {
-  ROUTINE: 'Planned treatment. Needed within days.',
-  URGENT: 'Needed today.',
-  EMERGENCY: 'A life is at risk now.',
+  ROUTINE: msg('Planned treatment. Needed within days.'),
+  URGENT: msg('Needed today.'),
+  EMERGENCY: msg('A life is at risk now.'),
 };
 
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
@@ -176,13 +176,13 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
 };
 
 export const REQUEST_REASONS: Record<string, string> = {
-  SURGERY: 'Surgery',
-  TRAUMA: 'Accident or injury',
-  CHILDBIRTH: 'Childbirth',
-  THALASSAEMIA: 'Thalassaemia',
-  ANAEMIA: 'Anaemia',
-  CANCER: 'Cancer treatment',
-  OTHER: 'Other',
+  SURGERY: msg('Surgery'),
+  TRAUMA: msg('Accident or injury'),
+  CHILDBIRTH: msg('Childbirth'),
+  THALASSAEMIA: msg('Thalassaemia'),
+  ANAEMIA: msg('Anaemia'),
+  CANCER: msg('Cancer treatment'),
+  OTHER: msg('Other'),
 };
 
 export interface RequestSummary {

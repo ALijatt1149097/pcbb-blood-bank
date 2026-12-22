@@ -1,5 +1,5 @@
 // Small helpers for showing and checking values the same way on every screen.
-import { msg, screenLang } from './i18n';
+import { msg, screenLang, t } from './i18n';
 
 /** Dates use Urdu month names in Urdu, with the same digits as in English (0-9), as Pakistani forms and cards do. */
 export const dateLocale = () => (screenLang() === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB');
@@ -42,7 +42,7 @@ export function daysLeftText(daysLeft: number): string {
 }
 
 /** 1 bag, 2 bags. */
-export const bags = (count: number): string => `${count} ${count === 1 ? 'bag' : 'bags'}`;
+export const bags = (count: number): string => (count === 1 ? t('1 bag') : t('{n} bags', { n: count }));
 
 /**
  * The same password rules the server applies, so people see what is wrong

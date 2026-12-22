@@ -9,7 +9,7 @@ import { APPEAL_STATE_LABELS, neededByText, shareLink, shareText, timeAgo, type 
 import { bags, today } from '../lib/format';
 import { useLoad } from '../lib/hooks';
 import { ltr } from '../lib/compatibility';
-import { t } from '../lib/i18n';
+import { rich, t } from '../lib/i18n';
 import { Chip, UrgencyChip } from './supply';
 import { CheckedBadge, SharePicture } from './trust';
 import { buttonClass, ButtonLink } from './ui';
@@ -21,7 +21,7 @@ export function GroupDrop({ group, size = 'md', faded = false }: { group: string
       <svg viewBox="6 2 20 28" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <path d="M16 3C11 10 7 15 7 20a9 9 0 0 0 18 0c0-5-4-10-9-17z" fill="#b91c1c" />
       </svg>
-      <span className={`relative font-display font-bold text-white ${size === 'lg' ? 'mt-8 text-2xl' : 'mt-5 text-base'}`} aria-hidden="true">
+      <span dir="ltr" className={`relative font-display font-bold text-white ${size === 'lg' ? 'mt-8 text-2xl' : 'mt-5 text-base'}`} aria-hidden="true">
         {group}
       </span>
     </span>
@@ -39,7 +39,7 @@ const STATE_LOOK: Record<AppealState, { tone: 'green' | 'amber' | 'grey' | 'red'
 export function AppealStateChip({ state }: { state: AppealState }) {
   return (
     <Chip tone={STATE_LOOK[state].tone} icon={STATE_LOOK[state].icon}>
-      {APPEAL_STATE_LABELS[state]}
+      {t(APPEAL_STATE_LABELS[state])}
     </Chip>
   );
 }
@@ -51,7 +51,7 @@ export function PostedBy({ appeal }: { appeal: Pick<Appeal, 'postedBy'> }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
       <Icon className="h-4 w-4 text-brand-700" aria-hidden="true" />
-      {hospital ? 'Posted by the hospital' : 'Posted by a verified person'}
+      {hospital ? t('Posted by the hospital') : t('Posted by a verified person')}
     </span>
   );
 }
@@ -62,7 +62,7 @@ export function BagsFound({ appeal }: { appeal: Pick<Appeal, 'unitsNeeded' | 'un
   return (
     <div>
       <p className="text-sm font-medium text-slate-800">
-        {appeal.unitsDonated} of {bags(appeal.unitsNeeded)} found
+        {t('{found} of {bags} found', { found: appeal.unitsDonated, bags: bags(appeal.unitsNeeded) })}
       </p>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
         <div className="h-full rounded-full bg-green-700" style={{ width: `${share}%` }} />
@@ -80,16 +80,19 @@ export function AppealLine({ appeal, extra }: { appeal: Appeal; extra?: React.Re
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Link to={`/appeals/${appeal.id}`} className="text-lg font-semibold text-slate-950 after:absolute after:inset-0 after:content-['']">
-            {open ? bags(appeal.unitsStillNeeded) : bags(appeal.unitsNeeded)} of {appeal.bloodGroup}{' '}
-            <span className="font-normal text-slate-700">at {appeal.hospitalName}</span>
+            {rich('{bags} of {group} {where}', {
+              bags: open ? bags(appeal.unitsStillNeeded) : bags(appeal.unitsNeeded),
+              group: ltr(appeal.bloodGroup),
+              where: <span className="font-normal text-slate-700">{t('at {hospital}', { hospital: appeal.hospitalName })}</span>,
+            })}
           </Link>
           {open ? <UrgencyChip urgency={appeal.urgency} /> : <AppealStateChip state={appeal.state} />}
         </p>
         <p className="mt-1 text-sm text-slate-700">
-          {appeal.city}
+          <bdi>{appeal.city}</bdi>
           {/* "Other" says nothing, so it is left out. */}
-          {appeal.reason !== 'OTHER' && ` · ${REQUEST_REASONS[appeal.reason] ?? appeal.reason}`} · needed by {neededByText(appeal.neededBy, today())}
-          {open && appeal.donorsOffered > 0 && ` · ${appeal.donorsOffered} ${appeal.donorsOffered === 1 ? 'donor has' : 'donors have'} offered`}
+          {appeal.reason !== 'OTHER' && ` · ${t(REQUEST_REASONS[appeal.reason] ?? appeal.reason)}`} · {t('needed by {when}', { when: neededByText(appeal.neededBy, today()) })}
+          {open && appeal.donorsOffered > 0 && ` · ${appeal.donorsOffered === 1 ? t('1 donor has offered') : t('{n} donors have offered', { n: appeal.donorsOffered })}`}
         </p>
         {appeal.checkedByBank && (
           <p className="mt-1">
@@ -98,7 +101,7 @@ export function AppealLine({ appeal, extra }: { appeal: Appeal; extra?: React.Re
         )}
         {extra}
       </div>
-      <span className="hidden shrink-0 text-right text-sm text-slate-600 sm:block">Posted {timeAgo(appeal.postedAt)}</span>
+      <span className="hidden shrink-0 text-end text-sm text-slate-600 sm:block">{t('Posted {ago}', { ago: timeAgo(appeal.postedAt) })}</span>
       <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
     </li>
   );
@@ -127,7 +130,7 @@ export function ShareAppeal({ appeal }: { appeal: Appeal }) {
 
   return (
     <div>
-      <p className="text-sm font-semibold text-slate-900">Pass it on</p>
+      <p className="text-sm font-semibold text-slate-900">{t('Pass it on')}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`}
@@ -140,12 +143,12 @@ export function ShareAppeal({ appeal }: { appeal: Appeal }) {
         </a>
         <button type="button" onClick={copy} className={buttonClass('secondary')}>
           {copied ? <Check className="h-4 w-4 text-green-700" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}
-          <span role="status">{copied ? 'Link copied' : 'Copy link'}</span>
+          <span role="status">{copied ? t('Link copied') : t('Copy link')}</span>
         </button>
         {canShare && (
-          <button type="button" onClick={() => void navigator.share({ title: `${appeal.bloodGroup} blood needed`, text, url: link }).catch(() => undefined)} className={buttonClass('secondary')}>
+          <button type="button" onClick={() => void navigator.share({ title: t('{group} blood needed', { group: appeal.bloodGroup }), text, url: link }).catch(() => undefined)} className={buttonClass('secondary')}>
             <Share2 className="h-4 w-4" aria-hidden="true" />
-            Share
+            {t('Share')}
           </button>
         )}
       </div>
@@ -179,7 +182,7 @@ export function AppealsNote({ row = false }: { row?: boolean } = {}) {
     line = {
       text: `${plural(counts.open, 'public appeal is', 'public appeals are')} open${counts.reported > 0 ? `, and ${plural(counts.reported, 'has', 'have')} been reported` : ''}.`,
       to: counts.reported > 0 ? '/appeals/manage?view=reported' : '/appeals/manage',
-      button: counts.reported > 0 ? 'Read the reports' : 'Public appeals',
+      button: counts.reported > 0 ? t('Read the reports') : t('Public appeals'),
       alert: counts.reported > 0,
     };
   } else if (counts.forYou?.canHelp) {

@@ -130,7 +130,8 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
           {user ? (
             <ButtonLink to="/dashboard">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-              {tc('Open dashboard')}
+              {/* On a phone the picture alone fits beside the language switch. */}
+              <span className="max-sm:sr-only">{tc('Open dashboard')}</span>
             </ButtonLink>
           ) : (
             <>
