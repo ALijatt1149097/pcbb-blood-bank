@@ -16,9 +16,8 @@ export function PublicShell({ page, children }: { page: 'home' | 'guide' | 'appe
         Skip to content
       </a>
       {/* Said first and plainly, so nobody mistakes the demonstration for a real service. */}
-      <aside aria-label="Demo notice" className="bg-slate-900 px-4 py-1.5 text-center text-sm text-slate-100">
-        <strong className="font-semibold">Demo system</strong> for a university project. The organisation, people and records
-        are all made up.
+      <aside aria-label="Demo notice" className="bg-slate-950 px-4 py-1.5 text-center text-sm text-slate-200">
+        <strong className="font-semibold text-white">Demo system.</strong> The organisation, people and records are all made up.
       </aside>
       <SiteHeader page={page} />
       <main id="main" tabIndex={-1} className="outline-none">

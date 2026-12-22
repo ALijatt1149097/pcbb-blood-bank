@@ -185,7 +185,7 @@ For the HCI report.
 | `app/web/src/pages/Appeals.test.tsx` | 44 | Each screen as each kind of person: what is shown, what is sent, what is refused before sending. Accessibility checks |
 | `infra/prod/smoke-test.sh` | 9 more checks | On a running system: the board answers a visitor and carries no private field, private routes need a login, a donor is refused the blood bank's overview |
 
-Totals after this change: 163 API tests and 128 web tests.
+Totals after this change: 163 API tests and 129 web tests.
 
 ## The demo data, and how to try it
 

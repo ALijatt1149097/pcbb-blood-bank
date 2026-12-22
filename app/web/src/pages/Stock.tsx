@@ -104,7 +104,7 @@ export function Stock() {
           <StockGrid
             groups={summary.data.groups}
             linkFor={(group) => (
-              <Link to={`/stock?view=available&bloodGroup=${encodeURIComponent(group)}`} className="absolute inset-0 rounded-xl">
+              <Link to={`/stock?view=available&bloodGroup=${encodeURIComponent(group)}`} className="absolute inset-0 rounded-lg">
                 <span className="sr-only">Show the {group} bags in stock</span>
               </Link>
             )}

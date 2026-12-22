@@ -38,7 +38,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 
 ## What works today
 
-- A public home page that gives an overview of the platform (what it does, who it is for, how it works, how data is protected and how the system is run), with sign in, create account and account recovery one click away and live totals from the database. It shows no records: those are behind the sign-in
+- A public home page that gives an overview of the platform in few words (its three sides, how it works, how data is protected and how the system is run), with sign in, create account and account recovery one click away and live totals from the database. It shows no records: those are behind the sign-in
 - A public donor guide at `/donate` with the donation rules, a "can I donate today?" check and a blood group compatibility chart
 - Sign in and sign out, with six roles and permission checks on the server
 - Create your own account: the CNIC, date of birth and card issue date are checked with the simulated ID service (NADRA). A person who is not in it is refused, and each CNIC can hold one account
@@ -52,7 +52,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Public appeals for donors: a board anyone can read without an account, posted by hospitals and by people whose identity was checked. A donor offers, and only then do the two see each other's phone number. The person who posted an appeal can ask a matching donor directly. No patient name, and no person, is ever shown in public
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request and of an appeal
-- 163 automated API tests and 128 web tests (including accessibility checks of the home page, the donor guide, the stock and request screens and the appeal screens), run on every pull request by GitHub Actions
+- 163 automated API tests and 129 web tests (including accessibility checks of the home page, the donor guide, the stock and request screens and the appeal screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 

@@ -17,7 +17,6 @@ import { ButtonLink } from '../ui';
  */
 export const HOME_SECTIONS = [
   { id: 'platform', label: 'Platform', inTopBar: true },
-  { id: 'who', label: 'Who it is for', inTopBar: true },
   { id: 'how', label: 'How it works', inTopBar: true },
   { id: 'security', label: 'Security', inTopBar: true },
   { id: 'faq', label: 'Questions', inTopBar: false },
