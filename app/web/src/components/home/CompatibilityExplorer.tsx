@@ -13,9 +13,8 @@ export function CompatibilityExplorer() {
   const receivesFrom = donorsFor(group);
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <h3 className="font-display text-2xl font-bold tracking-tight text-slate-950">Who can your blood help?</h3>
-      <p className="mt-2 text-slate-700">Pick your blood group to see who can receive your red cells, and whose you can receive.</p>
+    <div className="flex flex-col rounded-3xl bg-slate-100 p-6 sm:p-10">
+      <h3 className="font-display text-3xl font-extrabold tracking-tight text-slate-950">Who can your blood help?</h3>
 
       <fieldset className="mt-6">
         <legend className="text-sm font-semibold text-slate-900">Your blood group</legend>
@@ -47,9 +46,8 @@ export function CompatibilityExplorer() {
         <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900">{groupFact(group)}</p>
       </div>
 
-      <p className="mt-auto pt-5 text-sm text-slate-600">
-        This is the chart for red cells. Hospitals always test a donor's and a patient's blood together before a
-        transfusion.
+      <p className="mt-auto pt-6 text-sm text-slate-600">
+        For red cells. Hospitals always test the two bloods together before a transfusion.
       </p>
     </div>
   );
@@ -70,7 +68,7 @@ function GroupRow({ title, chosen }: { title: string; chosen: BloodGroup[] }) {
             <li
               key={g}
               className={`flex h-10 items-center justify-center gap-0.5 rounded-lg text-sm font-bold ${
-                match ? 'bg-green-100 text-green-900 ring-1 ring-green-300' : 'bg-slate-50 text-slate-500 line-through decoration-slate-400'
+                match ? 'bg-green-100 text-green-900 ring-1 ring-green-300' : 'bg-white text-slate-600 line-through decoration-slate-400'
               }`}
             >
               {match && <Check className="h-3.5 w-3.5" strokeWidth={3} />}

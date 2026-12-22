@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
+import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
 import { drivesRouter } from './routes/drives.js';
 import { forecastRouter } from './routes/forecast.js';
@@ -37,6 +38,10 @@ export function createApp() {
   app.use('/api/drives', drivesRouter);
   app.use('/api/map', mapRouter);
   app.use('/api/forecast', forecastRouter);
+  // Invites, the university leaderboard and "reached a hospital" updates.
+  app.use('/api/community', communityRouter);
+  app.use('/api/invites', invitesRouter);
+  app.use('/api/leaderboard', leaderboardRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 

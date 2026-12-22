@@ -25,10 +25,12 @@ set -euo pipefail
 #   2: sample donation history, demo donor linked to a citizen
 #   3: blood bags for the donations, demo stock, demo hospital requests,
 #      a second hospital account
-#   4: blood drives with sign-ups, four weeks of blood sent to hospitals
+#   4: donors in universities, invited friends and two "reached a hospital"
+#      updates for the demo donor
+#   5: blood drives with sign-ups, four weeks of blood sent to hospitals
 #      (what the shortage forecast learns from), five more hospitals, and
 #      the stock shared out over the eight centres
-DEMO_DATA_VERSION=4
+DEMO_DATA_VERSION=5
 
 # Adds a random secret to the env file when it is not there yet.
 #   ensure_secret <env file> <NAME> <number of random bytes>

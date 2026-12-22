@@ -17,7 +17,6 @@ import { ButtonLink } from '../ui';
  */
 export const HOME_SECTIONS = [
   { id: 'platform', label: 'Platform', inTopBar: true },
-  { id: 'who', label: 'Who it is for', inTopBar: true },
   { id: 'how', label: 'How it works', inTopBar: true },
   { id: 'security', label: 'Security', inTopBar: true },
   { id: 'faq', label: 'Questions', inTopBar: false },
@@ -25,6 +24,8 @@ export const HOME_SECTIONS = [
 
 /** The public page with the two donor tools. */
 export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
+/** The public ranking of universities by the blood their donors gave. */
+export const LEADERBOARD = { path: '/leaderboard', label: 'Leaderboard' } as const;
 
 /** The public pages that have a place in the menus, after the donor guide. */
 export const MORE_PAGES = [
@@ -32,8 +33,8 @@ export const MORE_PAGES = [
   { key: 'map', path: '/map', label: 'Map' },
 ] as const;
 
-/** Which public page a menu is drawn on. */
-export type PublicPage = 'home' | 'guide' | (typeof MORE_PAGES)[number]['key'];
+/** Which public page a bar or footer is on. 'other' is a page that has no entry in the menus. */
+export type PublicPage = 'home' | 'guide' | 'leaderboard' | 'other' | (typeof MORE_PAGES)[number]['key'];
 
 const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
 const NO_SECTIONS: readonly string[] = [];
@@ -77,6 +78,8 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
     })),
     { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
     ...MORE_PAGES.map((more) => ({ key: more.key, label: more.label, href: more.path, current: page === more.key ? ('page' as const) : undefined, inTopBar: true })),
+    // In the phone menu and the footer. The top bar on laptops is full.
+    { key: 'leaderboard', label: LEADERBOARD.label, href: LEADERBOARD.path, current: page === 'leaderboard' ? ('page' as const) : undefined, inTopBar: false },
   ];
 
   return (
