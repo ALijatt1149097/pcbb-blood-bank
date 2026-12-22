@@ -77,12 +77,17 @@ export function Layout() {
                 Forecast
               </NavLink>
             )}
-            <NavLink to="/drives" className={link}>
-              Drives
-            </NavLink>
-            <NavLink to="/map" className={link}>
-              Map
-            </NavLink>
+            {/* A partner shop's menu stays its till and nothing else. */}
+            {!isPartnerShop(user.role) && (
+              <>
+                <NavLink to="/drives" className={link}>
+                  Drives
+                </NavLink>
+                <NavLink to="/map" className={link}>
+                  Map
+                </NavLink>
+              </>
+            )}
             {hasOwnAppeals(user.role) && (
               <NavLink to="/appeals/mine" className={link}>
                 Appeals
