@@ -336,6 +336,19 @@ describe('a ride moves on', () => {
     expect(again.body.error).toMatch(/already booked/);
   });
 
+  it('counts a ride as finished even when nobody watched it finish', async () => {
+    // The donor books, closes the page, and comes back long after the ride
+    // ended. Nobody opened the ride in between.
+    const there = await newRide();
+    await ageRide(there, 900);
+    const donor = await signIn('donor@test.local');
+    const options = await donor.get('/api/rides/options');
+    expect(options.body.openRide).toBeNull();
+    expect(options.body.home).toEqual({ allowed: true, reason: null });
+    const back = await bookAs(donor, { direction: 'HOME' });
+    expect(back.status).toBe(201);
+  });
+
   it('offers the ride home to someone who walked in and donated today', async () => {
     const { bankToday } = await import('./lib/dates.js');
     await prisma.donor.update({ where: { id: me.id }, data: { lastDonationAt: bankToday() } });

@@ -64,12 +64,20 @@ export interface RideOptions {
   openRide: { id: string; number: string } | null;
 }
 
+/** 16 Mar 2027: a day the way a person writes it, for the messages people read. */
+function dayInWords(day: Date): string {
+  return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
 /**
  * Works out which rides a donor may book right now. The same function
  * decides what the booking screen offers and what the API accepts, so the
  * two can never disagree.
  */
 export async function rideOptions(donor: Donor, now: Date = new Date()): Promise<RideOptions> {
+  // A ride that finished while nobody had its page open is brought up to
+  // date first. Otherwise it would still count as "under way" here.
+  await syncOpenRides({ donorId: donor.id }, now);
   const centres = centresIn(donor.city);
   const today = bankToday(now);
   const since = new Date(now.getTime() - RIDE_HOME_HOURS * HOUR_MS);
@@ -103,7 +111,7 @@ export async function rideOptions(donor: Donor, now: Date = new Date()): Promise
     const age = eligibility(dateOfBirthOf(donor), null, earliest);
     if (!age.eligible) toCentre = no(age.reason);
     else if (earliest > lastBookable) {
-      toCentre = no(`You can donate again from ${earliest.toISOString().slice(0, 10)}. A ride can be booked up to ${RIDE_MAX_DAYS_AHEAD} days ahead`);
+      toCentre = no(`You can donate again from ${dayInWords(earliest)}. A ride can be booked up to ${RIDE_MAX_DAYS_AHEAD} days ahead`);
     } else if (withoutDonating >= RIDES_WITHOUT_DONATING) {
       toCentre = no('You have taken rides to a centre without a donation being recorded. Please speak to the blood bank before booking another');
     }
