@@ -17,6 +17,9 @@ enum Role {
   LAB_TECH
   DONOR
   AUDITOR
+  // A partner fruit shop. It can check and redeem thank-you gift codes, and
+  // nothing else.
+  PARTNER_SHOP
 }
 
 // Where a bag of blood is in its life.
@@ -68,6 +71,9 @@ model User {
   role         Role
   hospital     Hospital? @relation(fields: [hospitalId], references: [id])
   hospitalId   String?
+  // Set for a partner shop's account: the shop it redeems gift codes for.
+  shop         PartnerShop? @relation(fields: [shopId], references: [id])
+  shopId       String?
 
   // Filled in for people who created their own account. Their identity was
   // checked with the ID service first.
@@ -91,6 +97,8 @@ model User {
   passwordChangedAt DateTime?
 
   donor          Donor?         @relation("DonorAccount")
+  ridesBooked    Ride[]         @relation("RideBookedBy")
+  giftsRedeemed  GiftVoucher[]  @relation("GiftRedeemedBy")
   donors         Donor[]        @relation("DonorCreatedBy")
   donations      Donation[]
   unitsTested    BloodUnit[]    @relation("UnitTestedBy")
@@ -123,6 +131,9 @@ model Donor {
   addressEnc     String
   nadraVerified  Boolean   @default(false)
   lastDonationAt DateTime?
+  // The free rides this person took to donate, and their thank-you gifts.
+  rides          Ride[]
+  gifts          GiftVoucher[]
 
   // The person's own login, when they have one.
   user        User?      @relation("DonorAccount", fields: [userId], references: [id])
@@ -150,6 +161,8 @@ model Donation {
   hemoglobin   Float?
   location     String
   notes        String?
+  // The thank-you gift this donation earned, if it earned one.
+  gift         GiftVoucher?
   recordedBy   User?      @relation(fields: [recordedById], references: [id])
   recordedById String?
   // The bag this donation filled. Donations recorded before stock tracking
@@ -249,6 +262,143 @@ model RequestEvent {
   createdAt DateTime     @default(now())
 
   @@index([requestId, createdAt])
+}
+
+// ------------------------------------------------- Donor rides and gifts
+//
+// Two ways PCBB thanks a donor: a free ride to the donation centre and back
+// home, and a gift to collect at a partner fruit shop after donating.
+//
+// The ride companies and the shops are SIMULATED (see src/lib/ridePartner.ts
+// and docs/software-engineering/RIDES-AND-GIFTS.md). No real ride is booked
+// and no real company or shop is involved.
+
+enum RideDirection {
+  TO_CENTRE
+  HOME
+}
+
+// Where a ride is on its way. The order matters: a ride only moves forward.
+//   BOOKED           the partner has the booking and is finding a driver
+//   DRIVER_ASSIGNED  a driver is on the way to the pickup point
+//   ARRIVED          the driver is waiting at the pickup point
+//   ON_TRIP          the donor is on the way
+//   COMPLETED        the donor was dropped off
+//   CANCELLED        called off before the trip started
+enum RideStatus {
+  BOOKED
+  DRIVER_ASSIGNED
+  ARRIVED
+  ON_TRIP
+  COMPLETED
+  CANCELLED
+}
+
+// One row per ride. PCBB pays the fare, so the donor is never asked for money.
+model Ride {
+  id         String        @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the ride number, for example RIDE-2026-000012.
+  serial     Int           @unique @default(autoincrement())
+  donor      Donor         @relation(fields: [donorId], references: [id])
+  donorId    String
+  // Who made the booking: the donor's own account, or staff at the counter.
+  bookedBy   User?         @relation("RideBookedBy", fields: [bookedById], references: [id])
+  bookedById String?
+  direction  RideDirection
+  // The donation centre at one end of the trip (see src/lib/centres.ts).
+  centreId   String
+  // The donor's end of the trip: where to pick them up, or where to drop
+  // them. A home address is personal data, so it is stored encrypted.
+  addressEnc String
+  // The ride company (see src/lib/ridePartner.ts) and its own booking number.
+  partner    String
+  partnerRef String        @unique
+  pickupAt   DateTime
+  distanceKm Float
+  // What the trip costs PCBB, in rupees.
+  fareRupees Int
+  // When the donor agreed that their first name, mobile number and this
+  // address may go to the ride company for this one trip.
+  consentAt  DateTime
+
+  status      RideStatus  @default(BOOKED)
+  // Known once the partner has found a driver.
+  driverName  String?
+  vehicle     String?
+  plate       String?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  events      RideEvent[]
+  createdAt   DateTime    @default(now())
+
+  @@index([donorId, createdAt])
+  @@index([status, pickupAt])
+}
+
+// The history of a ride: one row each time it moved on, with the time the
+// ride company reported. The progress line on the ride screen is drawn from
+// these rows. A ride reaches each stage once, which the unique rule enforces.
+model RideEvent {
+  id     String     @id @default(cuid())
+  ride   Ride       @relation(fields: [rideId], references: [id])
+  rideId String
+  status RideStatus
+  at     DateTime
+
+  @@unique([rideId, status])
+}
+
+// A fruit shop where donors collect their thank-you gift. All of them are made up.
+model PartnerShop {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  city      String
+  area      String
+  address   String
+  users     User[]
+  gifts     GiftVoucher[]
+  createdAt DateTime      @default(now())
+
+  @@index([city])
+}
+
+enum GiftStatus {
+  ISSUED
+  REDEEMED
+}
+
+// A thank-you gift for one donation, collected with a code at a partner
+// shop. A donation earns at most one gift (donationId is unique).
+//
+// The code works like cash, so it is kept the way a password would be:
+//   codeHash  a keyed fingerprint, used to find the voucher when a shop
+//             types the code in. The database cannot be searched for codes.
+//   codeEnc   the code itself, encrypted, so the donor can look it up again
+//             in their own account.
+// "Expired" is worked out from expiresOn. Nothing has to run at midnight.
+model GiftVoucher {
+  id           String       @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the gift number, for example GIFT-2026-000031.
+  serial       Int          @unique @default(autoincrement())
+  donor        Donor        @relation(fields: [donorId], references: [id])
+  donorId      String
+  donation     Donation     @relation(fields: [donationId], references: [id])
+  donationId   String       @unique
+  codeHash     String       @unique
+  codeEnc      String
+  // The last day the gift can be collected.
+  expiresOn    DateTime     @db.Date
+  status       GiftStatus   @default(ISSUED)
+  redeemedAt   DateTime?
+  shop         PartnerShop? @relation(fields: [shopId], references: [id])
+  shopId       String?
+  redeemedBy   User?        @relation("GiftRedeemedBy", fields: [redeemedById], references: [id])
+  redeemedById String?
+  createdAt    DateTime     @default(now())
+
+  @@index([donorId, createdAt])
+  @@index([status, expiresOn])
+  @@index([shopId, redeemedAt])
 }
 
 // One row per failed identity check, kept for a day. Too many for the same

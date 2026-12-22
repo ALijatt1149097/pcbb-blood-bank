@@ -7,8 +7,10 @@ import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
+import { giftsRouter } from './routes/gifts.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
+import { ridesRouter } from './routes/rides.js';
 import { stockRouter } from './routes/stock.js';
 
 export function createApp() {
@@ -28,6 +30,9 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/account', accountRouter);
   app.use('/api/donors', donorsRouter);
+  // Free rides for donors, and their thank-you gifts.
+  app.use('/api/rides', ridesRouter);
+  app.use('/api/gifts', giftsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
 
