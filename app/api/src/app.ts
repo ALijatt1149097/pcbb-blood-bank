@@ -5,8 +5,11 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
+import { alertsRouter } from './routes/alerts.js';
 import { authRouter } from './routes/auth.js';
+import { carePlansRouter } from './routes/carePlans.js';
 import { donorsRouter } from './routes/donors.js';
+import { familyRouter } from './routes/family.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
 import { stockRouter } from './routes/stock.js';
@@ -30,6 +33,9 @@ export function createApp() {
   app.use('/api/donors', donorsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
+  app.use('/api/alerts', alertsRouter);
+  app.use('/api/family', familyRouter);
+  app.use('/api/care-plans', carePlansRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
