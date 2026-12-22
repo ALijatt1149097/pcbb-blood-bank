@@ -2,7 +2,7 @@
 import { t } from '../lib/i18n';
 import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent } from 'react';
-import { api, ApiError, BLOOD_GROUPS, type Citizen, type DonorDetail } from '../api';
+import { api, BLOOD_GROUPS, errorMessage, type Citizen, type DonorDetail } from '../api';
 import { Alert, Button, ButtonLink, Field, PageTitle } from '../components/ui';
 import { formatCnic } from '../lib/format';
 
@@ -27,7 +27,7 @@ export function DonorNew() {
     try {
       setCitizen(await api<Citizen>(`/donors/verify-cnic/${cnic}`));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('Something went wrong'));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -44,7 +44,7 @@ export function DonorNew() {
     try {
       setSaved(await api<DonorDetail>('/donors', { method: 'POST', body: { cnic, bloodGroup, phone } }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('Something went wrong'));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
