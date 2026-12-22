@@ -99,6 +99,10 @@ model User {
   requestEvents  RequestEvent[]
   auditLogs      AuditLog[]
   createdAt      DateTime       @default(now())
+
+  // Booked visits this person made, or checked in at the desk (see Appointment).
+  appointmentsBooked    Appointment[] @relation("AppointmentBookedBy")
+  appointmentsCheckedIn Appointment[] @relation("AppointmentCheckedInBy")
 }
 
 // One row per person, found by their CNIC. Everything about that person's
@@ -133,6 +137,10 @@ model Donor {
   donations   Donation[]
   createdAt   DateTime   @default(now())
 
+  // Booked visits and donor cards (see Appointment and DonorCard).
+  appointments Appointment[]
+  cards        DonorCard[]
+
   @@index([bloodGroup])
   @@index([fullName])
 }
@@ -156,6 +164,9 @@ model Donation {
   // existed, and already past their shelf life by then, have none.
   unit         BloodUnit?
   createdAt    DateTime   @default(now())
+
+  // The booked visit this donation was given at, when there was one.
+  appointment Appointment?
 
   @@index([donorId, donatedAt])
 }
@@ -273,4 +284,100 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ------------------------------------------ Appointments and donor cards
+
+// Where a booked visit to a donation centre stands.
+//   BOOKED     a place is held for the donor.
+//   ARRIVED    the donor is at the desk and was checked in.
+//   DONATED    a donation was recorded for that day. The visit is done.
+//   DEFERRED   the donor came but did not give blood that day.
+//   CANCELLED  called off before the visit. The place went back to others.
+//   MISSED     the day passed and the donor did not come.
+enum AppointmentStatus {
+  BOOKED
+  ARRIVED
+  DONATED
+  DEFERRED
+  CANCELLED
+  MISSED
+}
+
+// A donor's booked visit: one centre, one day, one time slot.
+//
+// Two columns exist only so that the database itself enforces two rules,
+// even when two people press "Book" in the same instant:
+//
+//   place    the chair the donor will sit in, counted 1, 2, 3... The same
+//            chair cannot be given twice for the same centre, day and time
+//            (see the @@unique line), so a slot can never be overbooked.
+//            It is emptied when the appointment is cancelled, which frees
+//            the chair for someone else.
+//   openFor  the donor's id for as long as the visit is still ahead of
+//            them (BOOKED or ARRIVED), empty afterwards. It is unique, so
+//            a donor holds at most one open appointment at a time.
+model Appointment {
+  id       String   @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the appointment number, for example APT-2026-000012.
+  serial   Int      @unique @default(autoincrement())
+  donor    Donor    @relation(fields: [donorId], references: [id])
+  donorId  String
+  // One of the centres listed in src/lib/centres.ts.
+  centreId String
+  day      DateTime @db.Date
+  // The time the slot starts on the blood bank's clock, for example 10:30.
+  slot     String
+  place    Int?
+  openFor  String?  @unique
+
+  status     AppointmentStatus @default(BOOKED)
+  // Who made the booking: the donor, or staff on the donor's behalf.
+  bookedBy   User?             @relation("AppointmentBookedBy", fields: [bookedById], references: [id])
+  bookedById String?
+
+  // Filled in at the desk. `checkedInWith` says how staff found the person:
+  // CARD (the donor card was scanned) or MANUAL (looked up by name or CNIC).
+  arrivedAt     DateTime?
+  checkedInBy   User?     @relation("AppointmentCheckedInBy", fields: [checkedInById], references: [id])
+  checkedInById String?
+  checkedInWith String?
+
+  // The donation given at this visit, once one is on record.
+  donation   Donation? @relation(fields: [donationId], references: [id])
+  donationId String?   @unique
+
+  // When and why the visit ended without a donation (cancelled, missed, deferred).
+  closedAt   DateTime?
+  closedNote String?
+  createdAt  DateTime  @default(now())
+
+  @@unique([centreId, day, slot, place])
+  @@index([donorId, day])
+  @@index([status, day])
+}
+
+// A donor's digital card: the QR code staff scan at the desk.
+//
+// Nothing secret is stored here. The QR code holds this row's id and a
+// signature made from it with a key that lives outside the database (see
+// src/lib/donorCard.ts). A copy of this table is therefore not enough to
+// make a card that the desk accepts.
+//
+// A replaced card keeps its row, with `replacedAt` filled in, so that the
+// desk can say "this card was replaced" instead of "unknown card".
+model DonorCard {
+  // 24 random characters, made by the API. It says nothing about the donor.
+  id            String    @id
+  donor         Donor     @relation(fields: [donorId], references: [id])
+  donorId       String
+  // The donor's id while this is their current card, empty once replaced.
+  // Unique, so a donor has exactly one working card.
+  currentFor    String?   @unique
+  issuedAt      DateTime  @default(now())
+  replacedAt    DateTime?
+  // Shown to the donor, so they can notice a scan they did not expect.
+  lastScannedAt DateTime?
+
+  @@index([donorId])
 }

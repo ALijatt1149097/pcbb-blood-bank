@@ -13,8 +13,15 @@ export async function emptyDatabase(): Promise<void> {
 
 /** Removes every bag, request and donation, and leaves people and hospitals alone. */
 export async function emptySupply(): Promise<void> {
+  await emptyVisits();
   await prisma.requestEvent.deleteMany();
   await prisma.bloodUnit.deleteMany();
   await prisma.bloodRequest.deleteMany();
   await prisma.donation.deleteMany();
+}
+
+/** Removes every appointment and donor card. They point at donors and donations, so they go first. */
+export async function emptyVisits(): Promise<void> {
+  await prisma.appointment.deleteMany();
+  await prisma.donorCard.deleteMany();
 }
