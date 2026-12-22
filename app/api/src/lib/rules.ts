@@ -86,6 +86,12 @@ export const MAX_OPEN_OFFERS_PER_DONOR = 3;
  */
 export const OFFERS_PER_BAG = 3;
 /**
+ * A donation given for an appeal can be confirmed by the two people
+ * involved for this many days afterwards. After that it is too long ago
+ * for either to be sure of the day, and the blood bank's staff decide.
+ */
+export const APPEAL_DONATION_MAX_DAYS_BACK = 14;
+/**
  * Direct requests: the person who posted an appeal may ask this many
  * matching donors per bag, in total. Enough to find someone, too few to
  * work through the whole list of donors.

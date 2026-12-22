@@ -31,7 +31,9 @@ export interface DonorSummary {
 
 export interface Donation {
   id: string;
-  bagNumber: string;
+  /** Null for blood given at a hospital for a public appeal: it never became a PCBB bag. */
+  bagNumber: string | null;
+  forAppeal?: boolean;
   donatedAt: string;
   volumeMl: number;
   hemoglobin: number | null;

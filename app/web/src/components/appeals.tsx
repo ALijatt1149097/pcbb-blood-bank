@@ -166,7 +166,12 @@ export function AppealsNote({ row = false }: { row?: boolean } = {}) {
 
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   let line: { text: string; to: string; button: string; alert?: boolean } | null = null;
-  if (counts.forYou && counts.forYou.requests > 0) {
+  if (counts.forYou?.toConfirm) {
+    // First, because the donor's own record waits on it.
+    line = { text: counts.forYou.toConfirm === 1 ? t('1 person says you gave blood for their appeal.') : t('{n} people say you gave blood for their appeal.', { n: counts.forYou.toConfirm }), to: '/appeals/mine', button: t('Confirm'), alert: true };
+  } else if (counts.mine?.toConfirm) {
+    line = { text: counts.mine.toConfirm === 1 ? t('1 donor says they gave blood for your appeal.') : t('{n} donors say they gave blood for your appeal.', { n: counts.mine.toConfirm }), to: '/appeals/mine', button: t('Confirm'), alert: true };
+  } else if (counts.forYou && counts.forYou.requests > 0) {
     line = { text: counts.forYou.requests === 1 ? t('1 person has asked you directly to donate blood.') : t('{n} people have asked you directly to donate blood.', { n: counts.forYou.requests }), to: '/appeals/mine', button: t('Answer'), alert: true };
   } else if (counts.mine && counts.mine.offersWaiting > 0) {
     line = { text: counts.mine.offersWaiting === 1 ? t('1 donor has offered for your appeals and can be phoned.') : t('{n} donors have offered for your appeals and can be phoned.', { n: counts.mine.offersWaiting }), to: '/appeals/mine', button: t('See them'), alert: true };

@@ -283,19 +283,104 @@ describe('The page of one appeal', () => {
     expect(screen.queryByRole('button', { name: /Report this appeal/ })).toBeNull();
   });
 
-  it('lets the owner record that a donor gave blood', async () => {
+  it('lets the owner say that a donor gave blood, with the day, and waits for the donor', async () => {
     const user = userEvent.setup();
-    const after = { ...owner, offers: [{ ...owner.offers![0]!, status: 'DONATED' as const, phone: null }, owner.offers![1]!] };
+    const waiting = { ...owner.offers![0]!, status: 'DONATED' as const, phone: null, gave: 'WAITING_FOR_DONOR' as const, donatedOn: today(), can: { gave: false, notNeeded: false, undo: true } };
+    const after = { ...owner, offers: [waiting, owner.offers![1]!] };
     const { sent } = open('/appeals/a1', donor, {
       'GET /appeals/a1': page(owner), 'GET /appeals/a1/donors': matches,
       'POST /appeals/a1/offers/o1/mark': page(after, { unitsDonated: 1, unitsStillNeeded: 2 }),
     });
 
     await user.click(await screen.findByRole('button', { name: 'Gave blood' }));
-    expect(await screen.findByText('Recorded: Kiran Farooq gave blood.')).toBeVisible();
-    expect(sent('POST /appeals/a1/offers/o1/mark')).toEqual([{ status: 'DONATED' }]);
+    // Nothing is sent until the day is confirmed. Today is filled in.
+    expect(sent('POST /appeals/a1/offers/o1/mark')).toEqual([]);
+    expect(screen.getByLabelText('Day the blood was given')).toHaveValue(today());
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText("Saved. It goes on Kiran Farooq's record when they confirm it.")).toBeVisible();
+    expect(sent('POST /appeals/a1/offers/o1/mark')).toEqual([{ status: 'DONATED', donatedOn: today() }]);
     expect(screen.getByText('1 of 3 bags found')).toBeVisible();
+    expect(screen.getByText(/waiting for the donor to confirm/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeVisible();
+  });
+
+  it('lets the owner confirm a donor who says they gave blood, and offers no undo once it is on record', async () => {
+    const user = userEvent.setup();
+    const claims = { ...owner.offers![0]!, gave: 'WAITING_FOR_OWNER' as const, donatedOn: '2026-12-20', can: { gave: true, notNeeded: false, undo: false } };
+    const recorded = { ...claims, status: 'DONATED' as const, phone: null, gave: 'RECORDED' as const, can: { gave: false, notNeeded: false, undo: false } };
+    const { sent } = open('/appeals/a1', donor, {
+      'GET /appeals/a1': page({ ...owner, offers: [claims] }), 'GET /appeals/a1/donors': matches,
+      'POST /appeals/a1/offers/o1/mark': page({ ...owner, offers: [recorded] }, { unitsDonated: 1, unitsStillNeeded: 2 }),
+    });
+
+    expect(await screen.findByText(/Says they gave blood on 20 Dec 2026/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Not needed' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Yes, they gave blood' }));
+    expect(await screen.findByText('Confirmed: Kiran Farooq gave blood. It is on their record.')).toBeVisible();
+    // The donor named the day, so the owner is not asked for one.
+    expect(sent('POST /appeals/a1/offers/o1/mark')).toEqual([{ status: 'DONATED' }]);
+    expect(screen.getByText(/Gave blood on 20 Dec 2026, confirmed by the donor/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('asks a donor to confirm a donation, and shows it on their record afterwards', async () => {
+    const user = userEvent.setup();
+    const at = new Date().toISOString();
+    const asked = viewer({
+      offer: { status: 'DONATED', direct: false, at, gave: { state: 'WAITING_FOR_DONOR', on: '2026-12-20', gift: false, problem: null } },
+      canOffer: false, can: { ...nothing, confirmGave: true, denyGave: true },
+    });
+    const done = viewer({ offer: { status: 'DONATED', direct: false, at, gave: { state: 'RECORDED', on: '2026-12-20', gift: true, problem: null } }, canOffer: false });
+    const { sent, container } = open('/appeals/a1', donor, { 'GET /appeals/a1': page(asked), 'POST /appeals/a1/offers/gave': page(done) });
+
+    expect(await screen.findByRole('heading', { name: 'Did you give blood?' })).toBeVisible();
+    expect(screen.getByText(/says you gave blood on 20 Dec 2026/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'No, I did not' })).toBeVisible();
+    expect((await axe.run(container)).violations).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Yes, I gave blood' }));
+    expect(await screen.findByRole('heading', { name: 'You gave blood for this appeal' })).toBeVisible();
+    expect(sent('POST /appeals/a1/offers/gave')).toEqual([{ confirm: true }]);
+    expect(screen.getByText(/Your donation on 20 Dec 2026 is on your record/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Your thank-you gift' })).toHaveAttribute('href', '/gifts');
+  });
+
+  it('lets a donor answer that they did not give blood', async () => {
+    const user = userEvent.setup();
+    const at = new Date().toISOString();
+    const gave = { state: 'WAITING_FOR_DONOR' as const, on: today(), gift: false, problem: null };
+    const asked = viewer({ offer: { status: 'DONATED', direct: false, at, gave }, canOffer: false, can: { ...nothing, confirmGave: true, denyGave: true } });
+    const denied = viewer({ offer: { status: 'DONATED', direct: false, at, gave: { ...gave, state: 'DONOR_SAYS_NO' } }, canOffer: false, can: { ...nothing, confirmGave: true } });
+    const { sent } = open('/appeals/a1', donor, { 'GET /appeals/a1': page(asked), 'POST /appeals/a1/offers/not-given': page(denied) });
+
+    await user.click(await screen.findByRole('button', { name: 'No, I did not' }));
+    expect(await screen.findByText(/You answered that you did not give blood/)).toBeVisible();
+    expect(sent('POST /appeals/a1/offers/not-given')).toHaveLength(1);
+    // A wrong press can be put right.
+    expect(screen.getByRole('button', { name: 'I did give blood' })).toBeVisible();
+  });
+
+  it('lets a donor say first that they gave blood, and tells them why when it cannot go on record', async () => {
+    const user = userEvent.setup();
+    const at = new Date().toISOString();
+    const can = { ...nothing, withdraw: true, sayGave: true };
+    const said = viewer({
+      offer: { status: 'OFFERED', direct: false, at, gave: { state: 'WAITING_FOR_OWNER', on: today(), gift: false, problem: null } },
+      canOffer: false, contact, can: { ...nothing, takeBackGave: true },
+    });
+    const { sent, unmount } = open('/appeals/a1', donor, { 'GET /appeals/a1': page({ ...offered, can }), 'POST /appeals/a1/offers/gave': page(said) });
+
+    await user.click(await screen.findByRole('button', { name: 'I gave blood' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByRole('heading', { name: 'You said you gave blood' })).toBeVisible();
+    expect(sent('POST /appeals/a1/offers/gave')).toEqual([{ confirm: true, donatedOn: today() }]);
+    expect(screen.getByRole('button', { name: 'Take it back' })).toBeVisible();
+    unmount();
+
+    const problem = 'Too soon after the last donation. Eligible again on 2027-03-01. This donation was not put on your record. Please speak to the blood bank, who can put it right';
+    open('/appeals/a1', donor, {
+      'GET /appeals/a1': page(viewer({ offer: { status: 'DONATED', direct: false, at, gave: { state: 'NOT_RECORDED', on: today(), gift: false, problem } }, canOffer: false })),
+    });
+    expect(await screen.findByText(problem)).toBeVisible();
   });
 
   it('lists matching donors to ask directly without a name, a few first, and sends only the handle', async () => {
@@ -537,6 +622,14 @@ describe('My appeals and offers', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)[0]).toBe('Requests sent to you (1)');
   });
 
+  it('puts a donation that waits for the donor\'s answer at the top of their offers', async () => {
+    const waiting = { status: 'DONATED' as const, direct: false, at: new Date().toISOString(), gave: 'WAITING_FOR_DONOR' as const, appeal: appeal({ id: 'a4', bloodGroup: 'O-', hospitalName: 'Mayo Hospital' }) };
+    open('/appeals/mine', donor, { 'GET /appeals/mine': { ...mine, offers: [...mine.offers, waiting] } });
+    const offers = await screen.findByRole('region', { name: 'Your offers to donate (2)' });
+    expect(within(offers).getAllByRole('link')[0]).toHaveAttribute('href', '/appeals/a4');
+    expect(within(offers).getByText('They say you gave blood. Open it to confirm.')).toBeVisible();
+  });
+
   it('lets a donor switch direct requests off and on', async () => {
     const user = userEvent.setup();
     const { sent } = open('/appeals/mine', donor, { 'GET /appeals/mine': mine, 'POST /appeals/availability': (body: Record<string, unknown>) => ({ openToRequests: body.open }) });
@@ -609,6 +702,17 @@ describe('The note about appeals on the dashboard', () => {
       </MemoryRouter>,
     );
   }
+
+  it('tells a donor before anything else that a donation waits for their answer', async () => {
+    note(donor, { open: 12, emergencies: 2, forYou: { bloodGroup: 'B+', canHelp: 4, requests: 1, toConfirm: 1 }, mine: { open: 1, offersWaiting: 1, toConfirm: 2 } });
+    expect(await screen.findByText('1 person says you gave blood for their appeal.')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Confirm' })).toHaveAttribute('href', '/appeals/mine');
+  });
+
+  it('tells the person who posted an appeal that donors say they gave blood', async () => {
+    note(donor, { open: 12, emergencies: 2, forYou: { bloodGroup: 'B+', canHelp: 4, requests: 1, toConfirm: 0 }, mine: { open: 1, offersWaiting: 1, toConfirm: 2 } });
+    expect(await screen.findByText('2 donors say they gave blood for your appeal.')).toBeVisible();
+  });
 
   it('tells a donor first about a request sent straight to them', async () => {
     note(donor, { open: 12, emergencies: 2, forYou: { bloodGroup: 'B+', canHelp: 4, requests: 1 }, mine: { open: 1, offersWaiting: 1 } });

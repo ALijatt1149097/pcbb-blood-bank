@@ -163,7 +163,13 @@ export async function settleVisits(now: Date = new Date()): Promise<void> {
   });
   if (candidates.length > 0) {
     const donations = await prisma.donation.findMany({
-      where: { appointment: null, OR: candidates.map((visit) => ({ donorId: visit.donorId, donatedAt: visit.day })) },
+      where: {
+        appointment: null,
+        OR: candidates.map((visit) => ({ donorId: visit.donorId, donatedAt: visit.day })),
+        // Blood given at a hospital for a public appeal was not given at this visit.
+        // (A donation with a bag was taken at a centre, whatever it is linked to.)
+        AND: [{ OR: [{ appealOfferId: null }, { unit: { isNot: null } }] }],
+      },
       select: { id: true, donorId: true, donatedAt: true },
     });
     const given = new Map(donations.map((donation) => [`${donation.donorId} ${donation.donatedAt.getTime()}`, donation.id]));

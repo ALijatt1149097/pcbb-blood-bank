@@ -29,12 +29,14 @@ import { prisma } from '../lib/prisma.js';
 import {
   appealInclude, appealNumberOf, donorHandle, experienceOf, liveAppeals, offerProblem, openContact, progressOf, publicAppeal, sealContact, stateOf,
 } from '../lib/appeals.js';
+import { awaitingDonor, awaitingOwner, gaveDayProblem, gaveForDonor, gaveStateOf, recordIfAgreed, recordProblem } from '../lib/appealDonations.js';
 import { audit } from '../lib/audit.js';
 import { BLOOD_GROUPS } from '../lib/bloodGroups.js';
 import { CITIES } from '../lib/appealCities.js';
 import { canGiveTo, isBloodGroup, recipientsOf } from '../lib/compatibility.js';
 import { addDays, bankToday, dayString, parseDay } from '../lib/dates.js';
 import { dateOfBirthOf } from '../lib/donorRecord.js';
+import { giftNumberOf } from '../lib/gifts.js';
 import { firstProblem, handle, limiter, Refusal } from '../lib/http.js';
 import { decrypt, maskPhone } from '../lib/pii.js';
 import {
@@ -135,6 +137,8 @@ appealsRouter.get('/summary', boardLimiter, optionalAuth, handle(async (req, res
       canHelp: group ? await prisma.appeal.count({ where: { ...live, bloodGroup: { in: recipientsOf(group) }, postedById: { not: user.id } } }) : null,
       // Direct requests waiting for this donor's answer.
       requests: donor ? await prisma.appealOffer.count({ where: { donorId: donor.id, status: 'INVITED', appeal: live } }) : 0,
+      // "This donor gave blood", said by the person who posted an appeal, waiting for the donor's own yes or no.
+      toConfirm: donor ? await prisma.appealOffer.count({ where: { ...awaitingDonor, donorId: donor.id, appeal: { status: { not: 'REMOVED' } } } }) : 0,
     };
   }
   if (user && (isBank(user) || user.role === 'AUDITOR')) {
@@ -146,6 +150,8 @@ appealsRouter.get('/summary', boardLimiter, optionalAuth, handle(async (req, res
       open: await prisma.appeal.count({ where: { ...live, ...mine } }),
       // Donors who offered and are waiting for a phone call.
       offersWaiting: await prisma.appealOffer.count({ where: { status: 'OFFERED', appeal: { ...live, ...mine } } }),
+      // Donors who say they gave blood and wait for this person to confirm it.
+      toConfirm: await prisma.appealOffer.count({ where: { ...awaitingOwner, appeal: { ...mine, status: { not: 'REMOVED' } } } }),
     };
   }
   res.set('Cache-Control', 'no-store');
@@ -391,7 +397,7 @@ appealsRouter.get('/mine', requireAuth, handle(async (req, res) => {
           where: { donorId: donor.id },
           orderBy: { updatedAt: 'desc' },
           take: 50,
-          include: { appeal: { include: appealInclude } },
+          include: { appeal: { include: appealInclude }, donation: { select: { id: true } } },
         })
       : [],
     posterOf(user),
@@ -401,7 +407,11 @@ appealsRouter.get('/mine', requireAuth, handle(async (req, res) => {
     canPost: poster.allowed,
     posted: posted.map((row) => publicAppeal(row)),
     // What the donor offered, and what they were asked directly (status INVITED until they answer).
-    offers: offers.map((offer) => ({ status: offer.status, direct: offer.direct, at: offer.createdAt, appeal: publicAppeal(offer.appeal) })),
+    // `gave` says where "I gave blood" stands, so the list can show what waits for the donor.
+    offers: offers.map((offer) => ({
+      status: offer.status, direct: offer.direct, at: offer.createdAt, appeal: publicAppeal(offer.appeal),
+      gave: offer.appeal.status === 'REMOVED' ? 'NONE' : gaveStateOf(offer),
+    })),
     // Whether people who posted an appeal may ask this donor directly. Null for an account with no donor record.
     openToRequests: donor ? donor.openToRequests : null,
   });
@@ -467,7 +477,7 @@ appealsRouter.get('/manage', requireAuth, overseers, handle(async (req, res) => 
 // ---------------------------------------------------------- One appeal
 
 const detailInclude = {
-  offers: { orderBy: { createdAt: 'asc' }, include: { donor: true } },
+  offers: { orderBy: { createdAt: 'asc' }, include: { donor: true, donation: { select: { id: true, gift: { select: { id: true } } } } } },
   reports: { orderBy: { createdAt: 'desc' } },
   postedBy: { select: { fullName: true } },
   removedBy: { select: { fullName: true } },
@@ -496,6 +506,9 @@ async function describe(row: AppealDetail, user: SessionUser | undefined) {
   const overseer = bank || user.role === 'AUDITOR';
   const donor = user.role === 'DONOR' ? await prisma.donor.findUnique({ where: { userId: user.id } }) : null;
   const myOffer = donor ? row.offers.find((offer) => offer.donorId === donor.id) : undefined;
+  // "Gave blood" can still be settled after the appeal has ended, but not on one the blood bank took down.
+  const standing = row.status !== 'REMOVED';
+  const myGave = myOffer && standing ? gaveForDonor(myOffer) : null;
 
   let whyNot: string | null;
   if (owner) whyNot = 'This is your own appeal';
@@ -507,7 +520,7 @@ async function describe(row: AppealDetail, user: SessionUser | undefined) {
     ...shared,
     viewer: {
       isOwner: owner,
-      offer: myOffer ? { status: myOffer.status, direct: myOffer.direct, at: myOffer.createdAt } : null,
+      offer: myOffer ? { status: myOffer.status, direct: myOffer.direct, at: myOffer.createdAt, gave: myGave } : null,
       canOffer: whyNot === null,
       whyNot,
       // Who to phone: for the owner, and for a donor whose offer stands, and
@@ -527,6 +540,16 @@ async function describe(row: AppealDetail, user: SessionUser | undefined) {
             bloodGroup: offer.donor.bloodGroup,
             city: offer.donor.city,
             phone: open && offer.status === 'OFFERED' ? decrypt(offer.donor.phoneEnc, 'donor.phone') : null,
+            // Where "gave blood" stands. Never why a donation could not go on the donor's record: that is the donor's own business.
+            gave: gaveStateOf(offer),
+            donatedOn: dayString(offer.donatedOn),
+            can: {
+              // While the appeal is open, or later to answer a donor who says they gave.
+              gave: offer.status === 'OFFERED' && standing && (row.status === 'OPEN' || offer.donorSaidAt !== null),
+              notNeeded: offer.status === 'OFFERED' && row.status === 'OPEN' && offer.donorSaidAt === null,
+              // Once a donation is on the donor's record, only the blood bank can change it.
+              undo: (offer.status === 'DONATED' || offer.status === 'NOT_NEEDED') && row.status === 'OPEN' && !offer.donation,
+            },
           }))
         : null,
       // How many more donors the owner may ask directly.
@@ -541,6 +564,12 @@ async function describe(row: AppealDetail, user: SessionUser | undefined) {
             removedBy: row.removedBy?.fullName ?? null,
             closedAt: row.closedAt,
             reports: row.reports.map((report) => ({ reason: report.reason, note: report.note, at: report.createdAt })),
+            // How the "gave blood" claims on this appeal stand. A donor who says no is worth a look.
+            gave: {
+              recorded: row.offers.filter((offer) => gaveStateOf(offer) === 'RECORDED').length,
+              waiting: row.offers.filter((offer) => ['WAITING_FOR_DONOR', 'WAITING_FOR_OWNER', 'NOT_RECORDED'].includes(gaveStateOf(offer))).length,
+              disputed: row.offers.filter((offer) => gaveStateOf(offer) === 'DONOR_SAYS_NO').length,
+            },
           }
         : null,
       can: {
@@ -548,6 +577,12 @@ async function describe(row: AppealDetail, user: SessionUser | undefined) {
         close: owner && row.status === 'OPEN',
         withdraw: open && myOffer?.status === 'OFFERED',
         decline: open && myOffer?.status === 'INVITED',
+        // The donor's side of "gave blood": say it first, answer yes or no, or take their own word back.
+        sayGave: standing && myOffer?.status === 'OFFERED' && myOffer.donorSaidAt === null,
+        // Also for an offer that was marked before donations from appeals were recorded at all.
+        confirmGave: standing && myOffer?.status === 'DONATED' && !myOffer.donation && myOffer.donorSaidAt === null,
+        denyGave: myGave?.state === 'WAITING_FOR_DONOR' || myGave?.state === 'NOT_RECORDED',
+        takeBackGave: myGave?.state === 'WAITING_FOR_OWNER',
         askDonors: owner && open,
         report: !owner && !overseer && open,
         remove: bank && row.status === 'OPEN',
@@ -626,7 +661,24 @@ appealsRouter.post('/:id/close', requireAuth, handle(async (req, res) => {
 }));
 
 // What the owner says about a donor who offered.
-const markSchema = z.object({ status: z.enum(['DONATED', 'NOT_NEEDED', 'OFFERED'], { message: 'Choose what happened' }) });
+//
+// "Gave blood" is half of what puts a donation on the donor's record: the
+// donor says the other half (see lib/appealDonations.ts). `donatedOn` is the
+// day the blood was given, today when it is left out.
+const gaveDayField = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the day the blood was given as year-month-day')
+  .refine((value) => dayString(parseDay(value)) === value, 'That is not a real date')
+  .nullish();
+const markSchema = z.object({ status: z.enum(['DONATED', 'NOT_NEEDED', 'OFFERED'], { message: 'Choose what happened' }), donatedOn: gaveDayField });
+
+/** Writes what a recorded donation needs in the log. The log names the appeal and the donor's record, never a gift code. */
+async function logRecorded(req: Request, row: AppealDetail, donorId: string, recorded: Awaited<ReturnType<typeof recordIfAgreed>>) {
+  if (!recorded) return;
+  await audit(req, recorded.linked ? 'LINK' : 'CREATE', 'Donation', recorded.donationId, `donor ${donorId}, for appeal ${appealNumberOf(row)}, confirmed by both sides`);
+  if (recorded.gift) await audit(req, 'GIFT_ISSUED', 'GiftVoucher', recorded.gift.id, `${giftNumberOf(recorded.gift)} for donor ${donorId}`);
+}
 
 appealsRouter.post('/:id/offers/:offerId/mark', requireAuth, handle(async (req, res) => {
   const row = await ownAppeal(req);
@@ -636,22 +688,124 @@ appealsRouter.post('/:id/offers/:offerId/mark', requireAuth, handle(async (req, 
     return;
   }
   const to = parsed.data.status;
-  if (row.status !== 'OPEN') throw new Refusal(409, 'This appeal has ended');
   const offer = row.offers.find((o) => o.id === req.params.offerId);
   if (!offer) throw new Refusal(404, 'Offer not found');
+  // After the appeal has ended one thing can still be said: "yes" to a donor
+  // who says they gave blood. Never on an appeal the blood bank took down.
+  const answeringDonor = to === 'DONATED' && offer.donorSaidAt !== null && row.status !== 'REMOVED';
+  if (row.status !== 'OPEN' && !answeringDonor) throw new Refusal(409, 'This appeal has ended');
+  if (to === 'OFFERED' && offer.donation) {
+    throw new Refusal(409, 'This donation is already on the donor\'s record, so it cannot be undone here. Ask the blood bank');
+  }
+
+  let data: Prisma.AppealOfferUpdateManyMutationInput;
+  if (to === 'DONATED') {
+    // The donor named the day already? Then that day is what is being confirmed.
+    const day = offer.donorSaidAt && offer.donatedOn ? offer.donatedOn : parsed.data.donatedOn ? parseDay(parsed.data.donatedOn) : bankToday();
+    const problem = offer.donorSaidAt ? null : gaveDayProblem(day, offer);
+    if (problem) throw new Refusal(400, problem);
+    data = { status: 'DONATED', donatedOn: day, ownerSaidAt: new Date(), donorDeniedAt: null };
+  } else if (to === 'NOT_NEEDED') {
+    data = { status: 'NOT_NEEDED' };
+  } else {
+    // Undone: the owner's word is taken back. What the donor said stays the donor's.
+    data = { status: 'OFFERED', ownerSaidAt: null, donorDeniedAt: null, ...(offer.donorSaidAt ? {} : { donatedOn: null }) };
+  }
   // "Gave blood" and "not needed" are said about an offer that stands.
   // Either can be undone. An offer the donor took back is the donor's to change.
   const from = to === 'OFFERED' ? (['DONATED', 'NOT_NEEDED'] as const) : (['OFFERED'] as const);
-  await prisma.$transaction(async (tx) => {
-    const changed = await tx.appealOffer.updateMany({ where: { id: offer.id, status: { in: [...from] } }, data: { status: to } });
+  const recorded = await prisma.$transaction(async (tx) => {
+    const changed = await tx.appealOffer.updateMany({ where: { id: offer.id, status: { in: [...from] }, donation: null }, data });
     if (changed.count !== 1) throw new Refusal(409, MOVED_ON);
     // The last bag found: the appeal closes itself and leaves the board.
     const given = await tx.appealOffer.count({ where: { appealId: row.id, status: 'DONATED' } });
     if (given >= row.unitsNeeded) {
       await tx.appeal.updateMany({ where: { id: row.id, status: 'OPEN' }, data: { status: 'FULFILLED', closedAt: new Date() } });
     }
+    // The donor had said so first: with this second "yes" it goes on their record.
+    return to === 'DONATED' ? recordIfAgreed(tx, offer.id) : null;
   });
   await audit(req, `OFFER_${to}`, 'Appeal', row.id);
+  await logRecorded(req, row, offer.donorId, recorded);
+  res.json(await answer(req, row.id));
+}));
+
+// ------------------------------------------- A donor: "I gave blood", or not
+//
+// The donor's half. Either an answer to the person who posted the appeal
+// ("this donor gave blood": yes, or no), or said first by the donor, to be
+// confirmed by that person.
+
+const gaveSchema = z.object({
+  donatedOn: gaveDayField,
+  confirm: ticked('Tick the box to confirm that you gave blood'),
+});
+
+/** The signed-in donor's own offer on an appeal that still stands. */
+async function ownOffer(req: Request) {
+  const donor = await prisma.donor.findUnique({ where: { userId: req.user!.id } });
+  const row = await load(req.params.id);
+  // To a donor, an appeal the blood bank took down does not exist. Nothing is confirmed on it.
+  if (row.status === 'REMOVED') throw new Refusal(404, NOT_FOUND);
+  const offer = donor ? row.offers.find((o) => o.donorId === donor.id) : undefined;
+  if (!donor || !offer) throw new Refusal(409, 'You have not offered to donate for this appeal');
+  return { row, donor, offer };
+}
+
+appealsRouter.post('/:id/offers/gave', requireAuth, requireRole('DONOR'), offerLimiter, handle(async (req, res) => {
+  const parsed = gaveSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: firstProblem(parsed.error, 'Tick the box first') });
+    return;
+  }
+  const { row, donor, offer } = await ownOffer(req);
+  if (offer.donation) throw new Refusal(409, 'This donation is already on your record');
+  if (offer.status === 'DONATED' && offer.donorSaidAt) throw new Refusal(409, 'You have already confirmed this donation');
+
+  if (offer.status === 'DONATED') {
+    // The person who posted the appeal said it first, and named the day. This is the donor's yes.
+    const recorded = await prisma.$transaction(async (tx) => {
+      const changed = await tx.appealOffer.updateMany({
+        // "Not said yet" is part of the condition, so of several presses at once only one goes through.
+        where: { id: offer.id, status: 'DONATED', donorSaidAt: null, donation: null },
+        // An offer marked before donations from appeals were recorded has no day yet: the donor names it.
+        data: { donorSaidAt: new Date(), donorDeniedAt: null, ...(offer.ownerSaidAt ? {} : { ownerSaidAt: offer.updatedAt, donatedOn: bankToday(offer.updatedAt) }) },
+      });
+      if (changed.count !== 1) throw new Refusal(409, MOVED_ON);
+      return recordIfAgreed(tx, offer.id);
+    });
+    await audit(req, 'DONATION_CONFIRMED', 'Appeal', row.id, recorded ? 'put on the donor\'s record' : 'not put on the record: the donation rules do not allow it');
+    await logRecorded(req, row, donor.id, recorded);
+  } else if (offer.status === 'OFFERED') {
+    // Said first by the donor. It waits for the person who posted the appeal.
+    if (offer.donorSaidAt) throw new Refusal(409, 'You have already said that you gave blood. The person who posted the appeal has been asked to confirm it');
+    const day = parsed.data.donatedOn ? parseDay(parsed.data.donatedOn) : bankToday();
+    const problem = gaveDayProblem(day, offer) ?? recordProblem(donor, day);
+    if (problem) throw new Refusal(422, problem);
+    const changed = await prisma.appealOffer.updateMany({ where: { id: offer.id, status: 'OFFERED', donorSaidAt: null }, data: { donorSaidAt: new Date(), donatedOn: day } });
+    if (changed.count !== 1) throw new Refusal(409, MOVED_ON);
+    await audit(req, 'DONATION_CLAIMED', 'Appeal', row.id);
+  } else {
+    throw new Refusal(409, 'Your offer on this appeal no longer stands');
+  }
+  res.json(await answer(req, row.id));
+}));
+
+// "No, I did not give blood", or taking back the donor's own "I gave blood".
+appealsRouter.post('/:id/offers/not-given', requireAuth, requireRole('DONOR'), handle(async (req, res) => {
+  const { row, offer } = await ownOffer(req);
+  if (offer.donation) throw new Refusal(409, 'This donation is already on your record. If that is wrong, speak to the blood bank');
+  if (offer.status === 'DONATED') {
+    const changed = await prisma.appealOffer.updateMany({ where: { id: offer.id, status: 'DONATED', donation: null }, data: { donorDeniedAt: new Date(), donorSaidAt: null } });
+    if (changed.count !== 1) throw new Refusal(409, MOVED_ON);
+    await audit(req, 'DONATION_DENIED', 'Appeal', row.id);
+  } else if (offer.status === 'OFFERED' && offer.donorSaidAt) {
+    const changed = await prisma.appealOffer.updateMany({ where: { id: offer.id, status: 'OFFERED' }, data: { donorSaidAt: null, donatedOn: null } });
+    if (changed.count !== 1) throw new Refusal(409, MOVED_ON);
+    await audit(req, 'DONATION_CLAIM_WITHDRAWN', 'Appeal', row.id);
+  } else {
+    throw new Refusal(409, 'There is nothing waiting for your answer on this appeal');
+  }
   res.json(await answer(req, row.id));
 }));
 
@@ -697,7 +851,7 @@ appealsRouter.post('/:id/offers/withdraw', requireAuth, requireRole('DONOR'), ha
   const donor = await prisma.donor.findUnique({ where: { userId: req.user!.id }, select: { id: true } });
   const row = await load(req.params.id);
   const changed = donor
-    ? await prisma.appealOffer.updateMany({ where: { appealId: row.id, donorId: donor.id, status: 'OFFERED' }, data: { status: 'WITHDRAWN' } })
+    ? await prisma.appealOffer.updateMany({ where: { appealId: row.id, donorId: donor.id, status: 'OFFERED' }, data: { status: 'WITHDRAWN', donorSaidAt: null, donatedOn: null } })
     : { count: 0 };
   if (changed.count !== 1) throw new Refusal(409, 'You have no open offer on this appeal');
   await audit(req, 'OFFER_WITHDRAWN', 'Appeal', row.id);
