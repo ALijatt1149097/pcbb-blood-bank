@@ -31,7 +31,15 @@ SERVER_PID=""
 mkdir -p "$OUT"
 
 say() { printf '\n=== %s\n' "$*"; }
-fail() { printf '\nFAILED: %s\n' "$*" >&2; adb logcat -d -t 300 >"$OUT/logcat-at-failure.txt" 2>/dev/null || true; exit 1; }
+# On GitHub the "::error::" line shows the reason on the run's summary page.
+fail() {
+  local seen
+  seen="$(adb shell cat /sdcard/window.xml 2>/dev/null | grep -o 'text="[^"]\{1,60\}"' | head -12 | tr '\n' ' ' || true)"
+  printf '\nFAILED: %s\n' "$*" >&2
+  echo "::error title=App check failed::$* | On screen: ${seen:-nothing readable}"
+  adb logcat -d -t 300 >"$OUT/logcat-at-failure.txt" 2>/dev/null || true
+  exit 1
+}
 
 start_site() {
   bash -c "$SERVE_CMD" >"$OUT/site.log" 2>&1 &
