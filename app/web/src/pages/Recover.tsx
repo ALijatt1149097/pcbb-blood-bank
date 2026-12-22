@@ -1,6 +1,7 @@
 // Get back into an account: set a new password, or find out your login ID.
 // Both start by proving who you are with your CNIC card details, which the
 // server checks with the ID service again.
+import { rich, t } from '../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { api, errorMessage } from '../api';
@@ -27,16 +28,16 @@ export function Recover() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError('');
-    if (!isCnic(form.cnic)) return setError('Enter all 13 digits of your CNIC');
-    if (!form.dateOfBirth || !form.cnicIssueDate) return setError('Enter your date of birth and the card date of issue');
+    if (!isCnic(form.cnic)) return setError(t('Enter all 13 digits of your CNIC'));
+    if (!form.dateOfBirth || !form.cnicIssueDate) return setError(t('Enter your date of birth and the card date of issue'));
     const card = { cnic: form.cnic, dateOfBirth: form.dateOfBirth, cnicIssueDate: form.cnicIssueDate };
 
     if (problem === 'password') {
-      if (form.code.trim().length < 8) return setError('Enter your recovery code');
-      if (checks.some((c) => !c.ok)) return setError('The new password does not meet the rules shown under it yet');
-      if (form.newPassword !== form.confirm) return setError('The two passwords are not the same');
+      if (form.code.trim().length < 8) return setError(t('Enter your recovery code'));
+      if (checks.some((c) => !c.ok)) return setError(t('The new password does not meet the rules shown under it yet'));
+      if (form.newPassword !== form.confirm) return setError(t('The two passwords are not the same'));
     } else if (!form.password) {
-      return setError('Enter your password');
+      return setError(t('Enter your password'));
     }
 
     setBusy(true);
@@ -60,14 +61,14 @@ export function Recover() {
 
   if (newCode) {
     return (
-      <AuthShell title="Password changed" wide>
+      <AuthShell title={t('Password changed')} wide>
         <div className="space-y-4">
           <Alert kind="success">
-            Your new password is set. Every device that was signed in with the old password has been signed out.
+            {t('Your new password is set. Every device that was signed in with the old password has been signed out.')}
           </Alert>
-          <p className="text-sm text-slate-700">The code you just used will not work again. Here is your new one.</p>
+          <p className="text-sm text-slate-700">{t('The code you just used will not work again. Here is your new one.')}</p>
           <RecoveryCodeBox code={newCode} />
-          <ButtonLink to="/login">Go to sign in</ButtonLink>
+          <ButtonLink to="/login">{t('Go to sign in')}</ButtonLink>
         </div>
       </AuthShell>
     );
@@ -75,20 +76,26 @@ export function Recover() {
 
   if (loginId) {
     return (
-      <AuthShell title="Your login ID" wide>
+      <AuthShell title={t('Your login ID')} wide>
         <div className="space-y-4">
           <Alert kind="success">
-            Your login ID is <strong data-testid="login-id">{loginId}</strong>
+            {rich('Your login ID is {email}', {
+              email: (
+                <strong data-testid="login-id" dir="ltr">
+                  {loginId}
+                </strong>
+              ),
+            })}
           </Alert>
           <p className="text-sm text-slate-700">
-            Want a different one? Sign in, open <strong>My account</strong> and choose “Change login ID”.
+            {rich('Want a different one? Sign in, open {page} and choose “Change login ID”.', { page: <strong>{t('My account')}</strong> })}
           </p>
           <Link
             to="/login"
             state={{ email: loginId }}
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
           >
-            Go to sign in
+            {t('Go to sign in')}
           </Link>
         </div>
       </AuthShell>
@@ -108,21 +115,21 @@ export function Recover() {
   );
 
   return (
-    <AuthShell title="Get back into your account" wide>
+    <AuthShell title={t('Get back into your account')} wide>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-medium text-slate-800">What do you need?</legend>
-          {choice('password', 'I forgot my password', 'Set a new one with your recovery code.')}
-          {choice('login-id', 'I forgot my login ID', 'See the email you sign in with. You need your password.')}
+          <legend className="mb-1 text-sm font-medium text-slate-800">{t('What do you need?')}</legend>
+          {choice('password', t('I forgot my password'), t('Set a new one with your recovery code.'))}
+          {choice('login-id', t('I forgot my login ID'), t('See the email you sign in with. You need your password.'))}
         </fieldset>
 
         {error && <Alert>{error}</Alert>}
 
-        <h2 className="pt-2 text-base font-semibold">Your CNIC card details</h2>
+        <h2 className="pt-2 text-base font-semibold">{t('Your CNIC card details')}</h2>
         <Field
           id="cnic"
-          label="CNIC number"
-          hint="13 digits. Dashes are added for you."
+          label={t('CNIC number')}
+          hint={t('13 digits. Dashes are added for you.')}
           inputMode="numeric"
           autoComplete="off"
           placeholder="35202-1234567-1"
@@ -130,17 +137,17 @@ export function Recover() {
           onChange={(e) => setForm({ ...form, cnic: formatCnic(e.target.value) })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="dateOfBirth" label="Date of birth" type="date" max={today()} value={form.dateOfBirth} onChange={set('dateOfBirth')} />
-          <Field id="cnicIssueDate" label="Card date of issue" type="date" max={today()} value={form.cnicIssueDate} onChange={set('cnicIssueDate')} />
+          <Field id="dateOfBirth" label={t('Date of birth')} type="date" max={today()} value={form.dateOfBirth} onChange={set('dateOfBirth')} />
+          <Field id="cnicIssueDate" label={t('Card date of issue')} type="date" max={today()} value={form.cnicIssueDate} onChange={set('cnicIssueDate')} />
         </div>
 
         {problem === 'password' ? (
           <>
-            <h2 className="pt-2 text-base font-semibold">Your recovery code and new password</h2>
+            <h2 className="pt-2 text-base font-semibold">{t('Your recovery code and new password')}</h2>
             <Field
               id="code"
-              label="Recovery code"
-              hint="The code you saved when you created the account. Lost it? Bring your CNIC card to the blood bank and staff will give you a one-time code to type here."
+              label={t('Recovery code')}
+              hint={t('The code you saved when you created the account. Lost it? Bring your CNIC card to the blood bank and staff will give you a one-time code to type here.')}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -148,18 +155,18 @@ export function Recover() {
               onChange={set('code')}
             />
             <div>
-              <PasswordField id="newPassword" label="New password" autoComplete="new-password" value={form.newPassword} onChange={set('newPassword')} />
+              <PasswordField id="newPassword" label={t('New password')} autoComplete="new-password" value={form.newPassword} onChange={set('newPassword')} />
               <PasswordRules checks={checks} />
             </div>
-            <PasswordField id="confirm" label="New password again" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+            <PasswordField id="confirm" label={t('New password again')} autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
           </>
         ) : (
           <>
-            <h2 className="pt-2 text-base font-semibold">Your password</h2>
+            <h2 className="pt-2 text-base font-semibold">{t('Your password')}</h2>
             <PasswordField
               id="password"
-              label="Password"
-              hint="Forgot this too? Choose “I forgot my password” above first."
+              label={t('Password')}
+              hint={t('Forgot this too? Choose “I forgot my password” above first.')}
               autoComplete="current-password"
               value={form.password}
               onChange={set('password')}
@@ -168,12 +175,12 @@ export function Recover() {
         )}
 
         <Button type="submit" disabled={busy} className="w-full">
-          {busy ? 'Checking…' : problem === 'password' ? 'Set new password' : 'Show my login ID'}
+          {busy ? t('Checking…') : problem === 'password' ? t('Set new password') : t('Show my login ID')}
         </Button>
       </form>
       <p className="mt-6 border-t border-slate-200 pt-4 text-center text-sm">
         <Link to="/login" className="font-medium text-blue-800 underline">
-          Back to sign in
+          {t('Back to sign in')}
         </Link>
       </p>
     </AuthShell>

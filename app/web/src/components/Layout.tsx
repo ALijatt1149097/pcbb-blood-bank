@@ -27,6 +27,7 @@ import { canSeeAlerts, canSeeCarePlans } from '../lib/matching';
 import { canSeeForecast } from '../lib/outreach';
 import { InviteCarryOver, useUnseenUpdates } from './community';
 import { MatchingLinks, useInbox } from './matching';
+import { contentLanguage, EnglishOnlyNote, LanguageSwitch, msg, tc } from '../lib/i18n';
 import { Button } from './ui';
 
 // How one menu link looks. The page a person is on gets the red tint.
@@ -41,7 +42,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div role="group" aria-labelledby={id} className="break-inside-avoid pb-5">
       <p id={id} className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-        {title}
+        {tc(title)}
       </p>
       {children}
     </div>
@@ -52,7 +53,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function Count({ count, what }: { count: number; what: string }) {
   if (count === 0) return null;
   return (
-    <span className="ml-1.5 rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-bold tabular-nums text-white">
+    <span className="ms-1.5 rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-bold tabular-nums text-white">
       {count}
       <span className="sr-only"> {what}</span>
     </span>
@@ -64,12 +65,12 @@ function MenuLinks({ role, unseen, inbox }: { role: Role; unseen: number; inbox:
   // A partner shop has one screen, its till, so its menu stays that short.
   if (isPartnerShop(role)) {
     return (
-      <Group title="Your shop">
+      <Group title={msg('Your shop')}>
         <NavLink to="/gifts/till" className={link}>
-          Gift till
+          {tc('Gift till')}
         </NavLink>
         <NavLink to="/account" className={link}>
-          My account
+          {tc('My account')}
         </NavLink>
       </Group>
     );
@@ -84,78 +85,78 @@ function MenuLinks({ role, unseen, inbox }: { role: Role; unseen: number; inbox:
     <>
       <div className="break-inside-avoid pb-5">
         <NavLink to="/dashboard" end className={link}>
-          {donor ? 'My record' : 'Dashboard'}
+          {donor ? tc('My record') : tc('Dashboard')}
         </NavLink>
       </div>
 
       {/* Staff: the blood itself. A donor has none of these. */}
       {bloodWork && (
-        <Group title="Blood">
+        <Group title={msg('Blood')}>
           {canReadDonors(role) && (
             <NavLink to="/donors" className={link}>
-              Donors
+              {tc('Donors')}
             </NavLink>
           )}
           {canSeeStock(role) && (
             <NavLink to="/stock" className={link}>
-              Stock
+              {tc('Stock')}
             </NavLink>
           )}
           {canSeeRequests(role) && (
             <NavLink to="/requests" className={link}>
-              Requests
+              {tc('Requests')}
             </NavLink>
           )}
           {canSeeForecast(role) && (
             <NavLink to="/forecast" className={link}>
-              Forecast
+              {tc('Forecast')}
             </NavLink>
           )}
         </Group>
       )}
 
       {/* Everything about coming in to give blood. */}
-      <Group title={donor ? 'Give blood' : 'Donor visits'}>
+      <Group title={donor ? msg('Give blood') : msg('Donor visits')}>
         {canSeeVisits(role) && (
           <NavLink to="/appointments" className={link}>
-            Appointments
+            {tc('Appointments')}
           </NavLink>
         )}
         {canWorkDesk(role) && (
           <NavLink to="/desk" className={link}>
-            Desk
+            {tc('Desk')}
           </NavLink>
         )}
         <NavLink to="/drives" className={link}>
-          Drives
+          {tc('Drives')}
         </NavLink>
         {canSeeRides(role) && (
           <NavLink to="/rides" className={link}>
-            Rides
+            {tc('Rides')}
           </NavLink>
         )}
         {!donor && canSeeGifts(role) && (
           <NavLink to="/gifts" className={link}>
-            Gifts
+            {tc('Gifts')}
           </NavLink>
         )}
         <NavLink to="/map" className={link}>
-          Map
+          {tc('Map')}
         </NavLink>
       </Group>
 
       {/* Someone needs blood now, or needs it every few weeks. */}
       {urgent && (
-        <Group title={donor ? 'Help someone' : 'Urgent needs'}>
+        <Group title={donor ? msg('Help someone') : msg('Urgent needs')}>
           <MatchingLinks role={role} inbox={inbox} className={link} />
           {hasOwnAppeals(role) && (
             <NavLink to="/appeals/mine" className={link}>
-              Appeals
+              {tc('Appeals')}
             </NavLink>
           )}
           {canOverseeAppeals(role) && (
             <NavLink to="/appeals/manage" className={link}>
-              Appeals
+              {tc('Appeals')}
             </NavLink>
           )}
         </Group>
@@ -163,22 +164,22 @@ function MenuLinks({ role, unseen, inbox }: { role: Role; unseen: number; inbox:
 
       {/* A donor's own things. */}
       {donor && (
-        <Group title="Yours">
+        <Group title={msg('Yours')}>
           <NavLink to="/card" className={link}>
-            My card
+            {tc('My card')}
           </NavLink>
           <NavLink to="/rewards" className={link}>
-            Rewards
+            {tc('Rewards')}
           </NavLink>
           {canSeeGifts(role) && (
             <NavLink to="/gifts" className={link}>
-              Gifts
+              {tc('Gifts')}
             </NavLink>
           )}
           {hasCommunity(role) && (
             <NavLink to="/community" className={link}>
-              Community
-              <Count count={unseen} what={unseen === 1 ? 'new update' : 'new updates'} />
+              {tc('Community')}
+              <Count count={unseen} what={unseen === 1 ? tc('new update') : tc('new updates')} />
             </NavLink>
           )}
         </Group>
@@ -186,15 +187,15 @@ function MenuLinks({ role, unseen, inbox }: { role: Role; unseen: number; inbox:
 
       {/* The auditor reads the activity log. The super admin finds it inside Admin. */}
       {oversight && (
-        <Group title="Oversight">
+        <Group title={msg('Oversight')}>
           {canSeeActivity(role) && !isSuperAdmin(role) && (
             <NavLink to="/activity" className={link}>
-              Activity log
+              {tc('Activity log')}
             </NavLink>
           )}
           {isSuperAdmin(role) && (
             <NavLink to="/admin" className={link}>
-              Admin
+              {tc('Admin')}
             </NavLink>
           )}
         </Group>
@@ -202,7 +203,7 @@ function MenuLinks({ role, unseen, inbox }: { role: Role; unseen: number; inbox:
 
       <div className="break-inside-avoid pb-5">
         <NavLink to="/account" className={link}>
-          My account
+          {tc('My account')}
         </NavLink>
       </div>
     </>
@@ -236,30 +237,32 @@ export function Layout() {
 
   // With the menu folded, the Menu button carries the count, so nothing waiting goes unseen.
   const waiting = unseen + inbox.alerts + inbox.invitations;
-  const who = `${ROLE_LABELS[user.role]}${user.hospital ? `, ${user.hospital}` : ''}`;
+  const who = `${tc(ROLE_LABELS[user.role])}${user.hospital ? `, ${user.hospital}` : ''}`;
 
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded focus:bg-white focus:p-2">
-        Skip to content
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-20 focus:rounded focus:bg-white focus:p-2">
+        {tc('Skip to content')}
       </a>
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[88rem] items-center gap-3 px-4 py-2.5">
           <Link
             to={isPartnerShop(user.role) ? '/gifts/till' : '/dashboard'}
             className="flex items-center gap-2 rounded-lg font-display text-lg font-extrabold tracking-tight text-brand-700"
-            aria-label={isPartnerShop(user.role) ? 'PCBB, your till' : 'PCBB, your dashboard'}
+            aria-label={isPartnerShop(user.role) ? tc('PCBB, your till') : tc('PCBB, your dashboard')}
           >
             <img src="/drop.svg" alt="" className="h-6 w-6" />
             PCBB
           </Link>
-          <div className="ml-auto flex items-center gap-3">
-            <div className="hidden text-right text-sm leading-tight sm:block">
+          <div className="ms-auto flex items-center gap-2 sm:gap-3">
+            <div className="hidden text-end text-sm leading-tight md:block">
               <div className="font-semibold">{user.fullName}</div>
               <div className="text-slate-600">{who}</div>
             </div>
+            {/* On a phone the bar is full, so the switch moves into the folded menu. */}
+            <LanguageSwitch className="max-sm:hidden" />
             <Button variant="secondary" onClick={signOut}>
-              Sign out
+              {tc('Sign out')}
             </Button>
             <button
               type="button"
@@ -269,8 +272,8 @@ export function Layout() {
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 xl:hidden"
             >
               {open ? <X aria-hidden className="h-5 w-5" /> : <MenuIcon aria-hidden className="h-5 w-5" />}
-              Menu
-              {!open && <Count count={waiting} what="waiting for you" />}
+              {tc('Menu')}
+              {!open && <Count count={waiting} what={tc('waiting for you')} />}
             </button>
           </div>
         </div>
@@ -280,25 +283,29 @@ export function Layout() {
       <div className="mx-auto flex w-full max-w-[88rem] flex-1 flex-col xl:flex-row">
         <nav
           id="main-menu"
-          aria-label="Main"
+          aria-label={tc('Main')}
           className={`${open ? 'block' : 'hidden'} border-b border-slate-200 bg-white px-2 pt-4 xl:block xl:w-56 xl:shrink-0 xl:border-b-0 xl:bg-transparent xl:px-3 xl:pt-8`}
         >
           {/* Side by side in columns on a phone or tablet, one column down the side on a wide screen. */}
           <div className="columns-2 gap-2 sm:columns-3 xl:sticky xl:top-20 xl:columns-1">
             <MenuLinks role={user.role} unseen={unseen} inbox={inbox} />
           </div>
+          <div className="px-3 pb-4 sm:hidden">
+            <LanguageSwitch />
+          </div>
         </nav>
-        <main id="main" className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-8">
+        <main id="main" className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-8" {...contentLanguage()}>
+          <EnglishOnlyNote />
           {/* A screen opened for the first time is fetched first. The frame stays in place meanwhile. */}
-          <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+          <Suspense fallback={<p className="text-slate-600">{tc('Loading…')}</p>}>
             <Outlet />
           </Suspense>
         </main>
       </div>
       <footer className="border-t border-slate-200 bg-white py-3 text-center text-sm text-slate-600">
-        Demo data, not real patients. University coursework project.{' '}
+        {tc('Demo data, not real patients. University coursework project.')}{' '}
         <Link to="/" className="font-medium text-blue-800 underline">
-          About PCBB
+          {tc('About PCBB')}
         </Link>
       </footer>
     </div>

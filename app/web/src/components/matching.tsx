@@ -3,6 +3,7 @@
 // entries, the note on a request's page, the numbers on the dashboard.
 //
 // As elsewhere, every label carries an icon and words as well as a colour.
+import { t, tc } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
@@ -136,7 +137,7 @@ export function useInbox(role: Role | undefined): InboxCount {
 function Waiting({ count, what }: { count: number; what: string }) {
   if (count === 0) return null;
   return (
-    <span className="ml-1.5 rounded-full bg-red-700 px-1.5 py-0.5 text-xs font-bold tabular-nums text-white">
+    <span className="ms-1.5 rounded-full bg-red-700 px-1.5 py-0.5 text-xs font-bold tabular-nums text-white">
       {count}
       <span className="sr-only"> {what}</span>
     </span>
@@ -159,19 +160,19 @@ export function MatchingLinks({
     <>
       {(donor || canSeeAlerts(role)) && (
         <NavLink to="/alerts" className={className}>
-          Alerts
-          {donor && <Waiting count={inbox.alerts} what="waiting for your answer" />}
+          {tc('Alerts')}
+          {donor && <Waiting count={inbox.alerts} what={tc('waiting for your answer')} />}
         </NavLink>
       )}
       {donor && (
         <NavLink to="/family" className={className}>
-          Family circle
+          {tc('Family circle')}
         </NavLink>
       )}
       {(donor || canSeeCarePlans(role)) && (
         <NavLink to="/thalassaemia" className={className}>
-          {donor ? 'Regular donor' : 'Thalassaemia'}
-          {donor && <Waiting count={inbox.invitations} what="invitation waiting for your answer" />}
+          {donor ? tc('Regular donor') : tc('Thalassaemia')}
+          {donor && <Waiting count={inbox.invitations} what={tc('invitation waiting for your answer')} />}
         </NavLink>
       )}
     </>
@@ -247,15 +248,15 @@ export function DonorInboxNote() {
     <>
       {inbox.alerts > 0 && (
         <div role="alert" className={row}>
-          <p className="font-medium text-brand-900">Blood of a group you can give is needed near you.</p>
-          <ButtonLink to="/alerts">See the {inbox.alerts === 1 ? 'alert' : `${inbox.alerts} alerts`} and answer</ButtonLink>
+          <p className="font-medium text-brand-900">{t('Blood of a group you can give is needed near you.')}</p>
+          <ButtonLink to="/alerts">{inbox.alerts === 1 ? t('See the alert and answer') : t('See the {n} alerts and answer', { n: inbox.alerts })}</ButtonLink>
         </div>
       )}
       {inbox.invitations > 0 && (
         <div role="status" className={row}>
-          <p className="font-medium text-slate-800">You have been matched with a patient who needs blood regularly.</p>
+          <p className="font-medium text-slate-800">{t('You have been matched with a patient who needs blood regularly.')}</p>
           <ButtonLink to="/thalassaemia" variant="secondary">
-            Read the invitation
+            {t('Read the invitation')}
           </ButtonLink>
         </div>
       )}

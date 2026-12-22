@@ -3,6 +3,7 @@
 //
 // The ride companies and the fruit shops are simulated. See
 // docs/software-engineering/RIDES-AND-GIFTS.md.
+import { msg } from './i18n';
 import type { Page, Role } from '../api';
 
 // The server enforces permissions. These only decide what to show.
@@ -97,15 +98,15 @@ export interface RideCounts {
   spentThisMonthRupees: number;
 }
 
-export const DIRECTION_LABELS: Record<RideDirection, string> = { TO_CENTRE: 'To the centre', HOME: 'Back home' };
+export const DIRECTION_LABELS: Record<RideDirection, string> = { TO_CENTRE: msg('To the centre'), HOME: msg('Back home') };
 
 export const RIDE_STATUS_LABELS: Record<RideStatus, string> = {
-  BOOKED: 'Booked',
-  DRIVER_ASSIGNED: 'Driver on the way',
-  ARRIVED: 'Driver waiting',
-  ON_TRIP: 'On the trip',
-  COMPLETED: 'Finished',
-  CANCELLED: 'Cancelled',
+  BOOKED: msg('Booked'),
+  DRIVER_ASSIGNED: msg('Driver on the way'),
+  ARRIVED: msg('Driver waiting'),
+  ON_TRIP: msg('On the trip'),
+  COMPLETED: msg('Finished'),
+  CANCELLED: msg('Cancelled'),
 };
 
 /** The one line at the top of a ride's page: what is happening right now. */

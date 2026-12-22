@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Award, Ban, CalendarCheck, CalendarClock, CalendarX, CircleCheck, QrCode as QrIcon, UserCheck, type LucideIcon } from 'lucide-react';
 import { VISIT_STATUS_LABELS, type MyVisits, type Rewards, type VisitStatus } from '../api';
 import { useLoad } from '../lib/hooks';
+import { t } from '../lib/i18n';
 import { whenText } from '../lib/visits';
 import { Chip } from './supply';
 
@@ -49,14 +50,14 @@ export function DonorShortcuts() {
   const tile = 'flex h-full items-center gap-3 bg-white px-5 py-4 hover:bg-slate-50 focus-visible:-outline-offset-2';
   const icon = 'h-6 w-6 shrink-0 text-brand-700';
   return (
-    <nav aria-label="Your visits, card and rewards">
+    <nav aria-label={t('Your visits, card and rewards')}>
       <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-3">
         <li>
           <Link to={next || visits.data?.booking.allowed === false ? '/appointments' : '/appointments/new'} className={tile}>
             <CalendarClock className={icon} aria-hidden="true" />
             <span>
-              <span className="block text-sm text-slate-600">{next ? 'Your next visit' : 'Appointments'}</span>
-              <span className="block font-semibold">{next ? whenText(next) : visits.data?.booking.allowed === false ? 'See my appointments' : 'Book a visit'}</span>
+              <span className="block text-sm text-slate-600">{next ? t('Your next visit') : t('Appointments')}</span>
+              <span className="block font-semibold">{next ? <bdi>{whenText(next)}</bdi> : visits.data?.booking.allowed === false ? t('See my appointments') : t('Book a visit')}</span>
             </span>
           </Link>
         </li>
@@ -64,8 +65,8 @@ export function DonorShortcuts() {
           <Link to="/card" className={tile}>
             <QrIcon className={icon} aria-hidden="true" />
             <span>
-              <span className="block text-sm text-slate-600">At the donation desk</span>
-              <span className="block font-semibold">Show my donor card</span>
+              <span className="block text-sm text-slate-600">{t('At the donation desk')}</span>
+              <span className="block font-semibold">{t('Show my donor card')}</span>
             </span>
           </Link>
         </li>
@@ -73,8 +74,8 @@ export function DonorShortcuts() {
           <Link to="/rewards" className={tile}>
             <Award className={icon} aria-hidden="true" />
             <span>
-              <span className="block text-sm text-slate-600">{rewards.data ? `${rewards.data.points} points` : 'Levels and badges'}</span>
-              <span className="block font-semibold">{rewards.data ? rewards.data.level.name : 'My rewards'}</span>
+              <span className="block text-sm text-slate-600">{rewards.data ? t('{n} points', { n: rewards.data.points }) : t('Levels and badges')}</span>
+              <span className="block font-semibold">{rewards.data ? t(rewards.data.level.name) : t('My rewards')}</span>
             </span>
           </Link>
         </li>

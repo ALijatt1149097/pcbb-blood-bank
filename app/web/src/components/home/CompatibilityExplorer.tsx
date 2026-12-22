@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { BLOOD_GROUPS } from '../../api';
-import { donorsFor, groupFact, groupName, recipientsOf, type BloodGroup } from '../../lib/compatibility';
+import { donorsFor, groupFact, groupName, ltr, recipientsOf, type BloodGroup } from '../../lib/compatibility';
+import { t } from '../../lib/i18n';
 
 export function CompatibilityExplorer() {
   // O+ is the most common group among PCBB's donors, so the tool opens on it.
@@ -14,11 +15,12 @@ export function CompatibilityExplorer() {
 
   return (
     <div className="flex flex-col rounded-3xl bg-slate-100 p-6 sm:p-10">
-      <h3 className="font-display text-3xl font-extrabold tracking-tight text-slate-950">Who can your blood help?</h3>
+      <h3 className="font-display text-3xl font-extrabold tracking-tight text-slate-950">{t('Who can your blood help?')}</h3>
 
       <fieldset className="mt-6">
-        <legend className="text-sm font-semibold text-slate-900">Your blood group</legend>
-        <div className="mt-2 grid grid-cols-4 gap-2">
+        <legend className="text-sm font-semibold text-slate-900">{t('Your blood group')}</legend>
+        {/* The eight groups keep their usual order, left to right, in both languages. */}
+        <div dir="ltr" className="mt-2 grid grid-cols-4 gap-2">
           {BLOOD_GROUPS.map((g) => (
             <label key={g} className="cursor-pointer">
               <input
@@ -41,13 +43,13 @@ export function CompatibilityExplorer() {
 
       {/* Read out when the choice changes, so the answer is not only visual. */}
       <div className="mt-6 space-y-5" aria-live="polite">
-        <GroupRow title={`${group} can give to`} chosen={givesTo} />
-        <GroupRow title={`${group} can receive from`} chosen={receivesFrom} />
+        <GroupRow title={t('{group} can give to', { group: ltr(group) })} chosen={givesTo} />
+        <GroupRow title={t('{group} can receive from', { group: ltr(group) })} chosen={receivesFrom} />
         <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900">{groupFact(group)}</p>
       </div>
 
       <p className="mt-auto pt-6 text-sm text-slate-600">
-        For red cells. Hospitals always test the two bloods together before a transfusion.
+        {t('For red cells. Hospitals always test the two bloods together before a transfusion.')}
       </p>
     </div>
   );
@@ -58,10 +60,10 @@ function GroupRow({ title, chosen }: { title: string; chosen: BloodGroup[] }) {
   return (
     <div>
       <p className="text-sm font-semibold text-slate-900">
-        {title} <span className="font-normal text-slate-600">({chosen.length} of {BLOOD_GROUPS.length})</span>
+        {title} <span className="font-normal text-slate-600">({t('{n} of {all}', { n: chosen.length, all: BLOOD_GROUPS.length })})</span>
       </p>
       <p className="sr-only">{chosen.map(groupName).join(', ')}.</p>
-      <ul className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-8" aria-hidden="true">
+      <ul dir="ltr" className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-8" aria-hidden="true">
         {BLOOD_GROUPS.map((g) => {
           const match = chosen.includes(g);
           return (

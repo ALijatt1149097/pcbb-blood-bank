@@ -5,6 +5,7 @@
 // the last donation). The blood bank still checks haemoglobin and health on
 // the day, and the server applies the full rules when a donation is recorded
 // (app/api/src/lib/rules.ts).
+import { t } from './i18n';
 
 export interface DonationRules {
   minAge: number;
@@ -66,4 +67,4 @@ export function quickCheck(
 }
 
 /** 84 becomes "12 weeks"; a number that is not whole weeks stays in days. */
-export const asWeeks = (days: number): string => (days % 7 === 0 ? `${days / 7} weeks` : `${days} days`);
+export const asWeeks = (days: number): string => (days % 7 === 0 ? t('{n} weeks', { n: days / 7 }) : t('{n} days', { n: days }));

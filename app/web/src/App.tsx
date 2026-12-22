@@ -23,6 +23,7 @@ import { canBookRides, canSeeGifts, canSeeRides, isPartnerShop } from './lib/car
 import { SiteNotice } from './components/SiteNotice';
 import { OpenPages } from './components/OpenPages';
 import { useScrollOnNavigate } from './lib/hooks';
+import { noteScreen, t, useLang } from './lib/i18n';
 import { lazyPage } from './lib/lazyPage';
 import { canRegisterPatients, canSeeAlerts, canSeeCarePlans, canSendAlerts, isDonorAccount } from './lib/matching';
 import { canReadAllDrives, canSeeForecast } from './lib/outreach';
@@ -89,7 +90,7 @@ const AdminOverview = lazyPage(() => import('./pages/admin/Overview').then((m) =
 const AdminSettings = lazyPage(() => import('./pages/admin/Settings').then((m) => m.AdminSettingsPage));
 const SetPassword = lazyPage(() => import('./pages/SetPassword').then((m) => m.SetPassword));
 
-const Loading = () => <p className="p-8 text-center text-slate-600">Loading…</p>;
+const Loading = () => <p className="p-8 text-center text-slate-600">{t('Loading…')}</p>;
 
 // Sends visitors to the sign-in screen, and signed-in users without the
 // right role back to the dashboard.
@@ -105,6 +106,12 @@ function Protected({ allow }: { allow?: (role: Role) => boolean }) {
 
 export function App() {
   useScrollOnNavigate();
+  // Redraws every screen when the language is switched.
+  useLang();
+  // Tells the language code which screen is on show, so that a screen without
+  // Urdu words yet stays wholly in English (see lib/i18n.tsx).
+  const { user } = useAuth();
+  noteScreen(useLocation().pathname, user?.role);
   return (
     // Shown for the moment it takes to fetch a screen that is opened for the first time.
     <Suspense fallback={<Loading />}>
