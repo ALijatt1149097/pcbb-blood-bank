@@ -6,8 +6,9 @@
 # It checks what a visitor would notice first: the site answers, HTTPS and
 # the security headers are on, the home page gets its totals, data is locked
 # without a login, a made-up person cannot create an account, and (when you
-# give the demo password) that signing in, reading donors and a donor's own
-# record work.
+# give the demo password) that signing in, reading donors, a donor's own
+# record, the blood stock and hospital requests work, and that one hospital
+# is not shown another hospital's requests.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -37,7 +38,18 @@ check() {
   fi
 }
 contains() { [[ -n "$2" && "$1" == *"$2"* ]]; }
+lacks() { [[ -n "$2" && "$1" != *"$2"* ]]; }
 same() { [[ "$1" == "$2" ]]; }
+
+# sign_in <email>: signs in and keeps the login cookie in the jar.
+sign_in() {
+  request --output /dev/null --cookie-jar "$jar" \
+    --header 'Content-Type: application/json' \
+    --data "{\"email\":\"$1\",\"password\":\"$password\"}" \
+    "$base/api/auth/login" || true
+}
+# status <path>: the HTTP status code the signed-in person gets for a page of the API.
+status() { request --cookie "$jar" --output /dev/null --write-out '%{http_code}' "$base$1" || true; }
 
 echo "Checking $base"
 
@@ -77,6 +89,10 @@ check "Browsers check for a new version of the app on every visit" contains "$he
 
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/donors" || true)"
 check "Donor data needs a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/stock/summary" || true)"
+check "Blood stock needs a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/requests" || true)"
+check "Hospital requests need a login (got $code, want 401)" same "$code" 401
 
 # Nobody holds this CNIC. The API has to ask the ID service and then refuse.
 # (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
@@ -102,13 +118,32 @@ if [[ -n "$password" ]]; then
   check "Donor list returns data" contains "$body" '"items":[{'
   check "Donor list hides the middle of each CNIC" contains "$body" '-*******-'
 
-  # The demo donor signs in and sees their own donation history.
-  request --output /dev/null --cookie-jar "$jar" \
-    --header 'Content-Type: application/json' \
-    --data "{\"email\":\"donor@pcbb.test\",\"password\":\"$password\"}" \
-    "$base/api/auth/login" || true
+  # Blood stock and hospital requests, as the blood bank sees them.
+  body="$(request --cookie "$jar" "$base/api/stock/summary" || true)"
+  check "Blood stock is counted for every blood group" contains "$body" '"bloodGroup":"O-"'
+  body="$(request --cookie "$jar" "$base/api/stock/units?view=available" || true)"
+  check "Bags in stock are listed by bag number" contains "$body" '"bagNumber":"PCBB-'
+  body="$(request --cookie "$jar" "$base/api/requests?view=all" || true)"
+  check "The blood bank sees the requests of every hospital" contains "$body" '"hospital":"Rehman Medical Centre"'
+
+  # The demo donor signs in and sees their own donation history, and
+  # nothing of the stock or the requests.
+  sign_in donor@pcbb.test
   body="$(request --cookie "$jar" "$base/api/account" || true)"
   check "A donor sees their own donation record" contains "$body" '"donations":[{'
+  code="$(status /api/stock/summary)"
+  check "A donor is refused the blood stock (got $code, want 403)" same "$code" 403
+  code="$(status /api/requests)"
+  check "A donor is refused the hospital requests (got $code, want 403)" same "$code" 403
+
+  # A hospital sees its own requests and not those of another hospital. It
+  # is told how much blood there is, but not about single bags.
+  sign_in hospital@pcbb.test
+  body="$(request --cookie "$jar" "$base/api/requests?view=all" || true)"
+  check "A hospital sees its own requests" contains "$body" '"hospital":"City General Hospital"'
+  check "A hospital is not shown another hospital's requests" lacks "$body" 'Rehman Medical Centre'
+  code="$(status /api/stock/units)"
+  check "A hospital cannot look at single bags (got $code, want 403)" same "$code" 403
 else
   echo "  skip  Sign-in checks (no demo password given)"
 fi
