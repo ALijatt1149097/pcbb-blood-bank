@@ -38,7 +38,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 
 ## What works today
 
-- A public home page that gives an overview of the platform (what it does, who it is for, how it works, how data is protected and how the system is run), with sign in, create account and account recovery one click away and live totals from the database. It shows no records: those are behind the sign-in
+- A public home page that gives an overview of the platform in few words (its three sides, how it works, how data is protected and how the system is run), with sign in, create account and account recovery one click away and live totals from the database. It shows no records: those are behind the sign-in
 - A public donor guide at `/donate` with the donation rules, a "can I donate today?" check and a blood group compatibility chart
 - Sign in and sign out, with six roles and permission checks on the server
 - Create your own account: the CNIC, date of birth and card issue date are checked with the simulated ID service (NADRA). A person who is not in it is refused, and each CNIC can hold one account
@@ -51,7 +51,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Hospital requests: a ward asks for blood for a patient, the blood bank approves and reserves the oldest suitable bags, sends them, and the ward confirms delivery. A hospital sees only its own requests
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request
-- 126 automated API tests and 84 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
+- 126 automated API tests and 85 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 

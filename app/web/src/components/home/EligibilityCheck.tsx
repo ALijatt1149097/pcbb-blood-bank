@@ -1,7 +1,7 @@
 // A quick "can I donate?" check. It runs in the visitor's browser with the
 // rules the server sends: nothing typed here leaves the device.
 import { useState, type FormEvent } from 'react';
-import { CalendarClock, CircleCheck, ShieldCheck } from 'lucide-react';
+import { CalendarClock, CircleCheck } from 'lucide-react';
 import { useAuth } from '../../auth';
 import { asWeeks, quickCheck, type DonationRules, type QuickCheck } from '../../lib/eligibility';
 import { formatDate, today } from '../../lib/format';
@@ -14,8 +14,6 @@ export function EligibilityCheck({ rules }: { rules: DonationRules }) {
   const [ageError, setAgeError] = useState('');
   const [dateError, setDateError] = useState('');
   const [result, setResult] = useState<QuickCheck | null>(null);
-
-  const wait = asWeeks(rules.daysBetweenDonations);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -34,9 +32,8 @@ export function EligibilityCheck({ rules }: { rules: DonationRules }) {
   }
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <h3 className="font-display text-2xl font-bold tracking-tight text-slate-950">Can I donate today?</h3>
-      <p className="mt-2 text-slate-700">Two questions tell you whether your age and timing are right, before you make the trip.</p>
+    <div className="flex flex-col rounded-3xl bg-slate-100 p-6 sm:p-10">
+      <h3 className="font-display text-3xl font-extrabold tracking-tight text-slate-950">Can I donate today?</h3>
 
       <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-4 sm:grid-cols-2">
         <Field
@@ -78,22 +75,8 @@ export function EligibilityCheck({ rules }: { rules: DonationRules }) {
         {result && <Answer result={result} rules={rules} signedIn={user !== null} />}
       </div>
 
-      <div className="mt-6 border-t border-slate-200 pt-5">
-        <p className="text-sm font-semibold text-slate-900">The rules PCBB applies</p>
-        <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-          <li>
-            Aged {rules.minAge} to {rules.maxAge - 1}. You can give until the day you turn {rules.maxAge}.
-          </li>
-          <li>
-            At least {wait} ({rules.daysBetweenDonations} days) since your last whole blood donation.
-          </li>
-          <li>Haemoglobin of {rules.minHemoglobin} g/dL or more, measured by staff on the day.</li>
-        </ul>
-      </div>
-
-      <p className="mt-auto flex items-start gap-2 pt-5 text-sm text-slate-600">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-        This check runs on your own device. Nothing you type here is sent or saved.
+      <p className="mt-auto pt-6 text-sm text-slate-600">
+        Staff still measure your haemoglobin on the day: it must be {rules.minHemoglobin} g/dL or more.
       </p>
     </div>
   );
