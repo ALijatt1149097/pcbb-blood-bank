@@ -57,3 +57,7 @@ export const canTestBags = (role: Role) => ['SUPER_ADMIN', 'LAB_TECH'].includes(
 export const canRemoveBags = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
 export const canSeeRequests = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR', 'HOSPITAL_STAFF'].includes(role);
 export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
+/** May open the admin control panel. */
+export const isSuperAdmin = (role: Role) => role === 'SUPER_ADMIN';
+/** May read the activity log. */
+export const canSeeActivity = (role: Role) => ['SUPER_ADMIN', 'AUDITOR'].includes(role);

@@ -13,7 +13,7 @@ import { newDonorData } from '../lib/donorRecord.js';
 import { firstProblem, handle, limiter } from '../lib/http.js';
 import { failIdentity, proveIdentity } from '../lib/identity.js';
 import { encrypt } from '../lib/pii.js';
-import { siteSettings } from '../lib/settings.js';
+import { DEFAULT_PAUSED_MESSAGE, siteSettings } from '../lib/settings.js';
 import { clearFailedChecks } from '../lib/throttle.js';
 import { bloodGroupField, emailField, identityFields, passwordField, phoneField } from '../lib/validation.js';
 import { clearSessionCookie, optionalAuth, requireAuth, setSessionCookie } from '../middleware/auth.js';
@@ -135,7 +135,7 @@ authRouter.post('/register', registerLimiter, handle(async (req, res) => {
   // example while a flood of fake registrations is being dealt with.
   const { registration } = await siteSettings();
   if (!registration.open) {
-    res.status(403).json({ error: registration.message, code: 'REGISTRATION_PAUSED' });
+    res.status(403).json({ error: registration.message || DEFAULT_PAUSED_MESSAGE, code: 'REGISTRATION_PAUSED' });
     return;
   }
 

@@ -2,7 +2,7 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
-import { canReadDonors, canSeeRequests, canSeeStock, useAuth } from '../auth';
+import { canReadDonors, canSeeActivity, canSeeRequests, canSeeStock, isSuperAdmin, useAuth } from '../auth';
 import { Button } from './ui';
 
 export function Layout() {
@@ -40,6 +40,17 @@ export function Layout() {
             {canSeeRequests(user.role) && (
               <NavLink to="/requests" className={link}>
                 Requests
+              </NavLink>
+            )}
+            {/* The auditor reads the activity log. The super admin finds it inside Admin. */}
+            {canSeeActivity(user.role) && !isSuperAdmin(user.role) && (
+              <NavLink to="/activity" className={link}>
+                Activity log
+              </NavLink>
+            )}
+            {isSuperAdmin(user.role) && (
+              <NavLink to="/admin" className={link}>
+                Admin
               </NavLink>
             )}
             <NavLink to="/account" className={link}>

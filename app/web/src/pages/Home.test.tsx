@@ -74,14 +74,13 @@ describe('home page for a visitor', () => {
     for (const part of parts) expect(part).not.toHaveTextContent('Coming next');
   });
 
-  it('still marks what is planned but not built: screens to manage staff accounts', async () => {
+  it('no longer marks anything in the workspaces as planned: the screens to manage staff accounts are built', async () => {
     fakeApi();
     renderHome();
     const roles = within(screen.getByRole('region', { name: 'One workspace for each role' }));
-    expect(roles.getAllByText('Coming next')).toHaveLength(1);
-    expect(roles.getByText('Manage staff accounts on screen').closest('li')).toHaveTextContent('Coming next');
-    expect(roles.getByText('Request blood for a patient').closest('li')).not.toHaveTextContent('Coming next');
-    expect(roles.getByText('Track stock by blood group and expiry date').closest('li')).not.toHaveTextContent('Coming next');
+    expect(roles.queryByText('Coming next')).not.toBeInTheDocument();
+    expect(roles.getByText('Manage staff accounts on screen')).toBeInTheDocument();
+    expect(roles.getByText('Search the activity log: who did what, and when')).toBeInTheDocument();
   });
 
   it('has a workspace for each of the six roles', async () => {

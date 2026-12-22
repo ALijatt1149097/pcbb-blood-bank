@@ -7,6 +7,7 @@ import { api, ApiError, BLOOD_GROUPS, errorMessage, type User } from '../api';
 import { useAuth } from '../auth';
 import { Alert, AuthShell, Button, Field, PasswordField, PasswordRules, RecoveryCodeBox, Select } from '../components/ui';
 import { formatCnic, isCnic, passwordChecks, today } from '../lib/format';
+import { useSite } from '../lib/site';
 
 export function Register() {
   const { user, refresh } = useAuth();
@@ -23,9 +24,26 @@ export function Register() {
 
   const set = (name: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value });
   const checks = passwordChecks(form.password);
+  const site = useSite();
 
   // Already signed in (and not in the middle of finishing registration): nothing to do here.
   if (user && !created) return <Navigate to="/dashboard" replace />;
+
+  // An administrator has paused sign-up. Say so before anyone fills in the
+  // form. (The server refuses too: this only saves people the typing.)
+  if (site && !site.registrationOpen && !created) {
+    return (
+      <AuthShell title="Create your account" subtitle="Sign-up is paused">
+        <Alert kind="info">{site.registrationMessage}</Alert>
+        <p className="mt-6 border-t border-slate-200 pt-4 text-center text-sm">
+          Already have an account?{' '}
+          <Link to="/login" className="font-medium text-blue-800 underline">
+            Sign in
+          </Link>
+        </p>
+      </AuthShell>
+    );
+  }
 
   function toStepTwo(event: FormEvent) {
     event.preventDefault();

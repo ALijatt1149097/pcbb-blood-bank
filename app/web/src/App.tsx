@@ -2,8 +2,9 @@
 import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
-import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, useAuth } from './auth';
+import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeActivity, canSeeRequests, canSeeStock, isSuperAdmin, useAuth } from './auth';
 import { Layout } from './components/Layout';
+import { SiteNotice } from './components/SiteNotice';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
 import { Home } from './pages/Home';
@@ -26,6 +27,15 @@ const RequestNew = lazyPage(() => import('./pages/RequestNew').then((m) => m.Req
 const Requests = lazyPage(() => import('./pages/Requests').then((m) => m.Requests));
 const Stock = lazyPage(() => import('./pages/Stock').then((m) => m.Stock));
 const UnitDetail = lazyPage(() => import('./pages/UnitDetail').then((m) => m.UnitDetail));
+// The admin control panel and the activity log.
+const Activity = lazyPage(() => import('./pages/Activity').then((m) => m.Activity));
+const AdminAccount = lazyPage(() => import('./pages/admin/Account').then((m) => m.AdminAccountPage));
+const AdminAccountNew = lazyPage(() => import('./pages/admin/AccountNew').then((m) => m.AdminAccountNewPage));
+const AdminAccounts = lazyPage(() => import('./pages/admin/Accounts').then((m) => m.AdminAccountsPage));
+const AdminHospitals = lazyPage(() => import('./pages/admin/Hospitals').then((m) => m.AdminHospitalsPage));
+const AdminOverview = lazyPage(() => import('./pages/admin/Overview').then((m) => m.AdminOverviewPage));
+const AdminSettings = lazyPage(() => import('./pages/admin/Settings').then((m) => m.AdminSettingsPage));
+const SetPassword = lazyPage(() => import('./pages/SetPassword').then((m) => m.SetPassword));
 
 const Loading = () => <p className="p-8 text-center text-slate-600">Loading…</p>;
 
@@ -46,6 +56,8 @@ export function App() {
   return (
     // Shown for the moment it takes to fetch a screen that is opened for the first time.
     <Suspense fallback={<Loading />}>
+      {/* The announcement an administrator can put on every page. Nothing is drawn when there is none. */}
+      <SiteNotice />
       <Routes>
         {/* Open to everyone: the home page, the donor guide, sign in, create an account, get back into one. */}
         <Route path="/" element={<Home />} />
@@ -53,6 +65,7 @@ export function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/recover" element={<Recover />} />
+        <Route path="/set-password" element={<SetPassword />} />
         {/* Everything below needs a signed-in person. */}
         <Route element={<Protected />}>
           <Route element={<Layout />}>
@@ -75,6 +88,17 @@ export function App() {
             <Route element={<Protected allow={canSeeRequests} />}>
               <Route path="/requests" element={<Requests />} />
               <Route path="/requests/:id" element={<RequestDetail />} />
+            </Route>
+            <Route element={<Protected allow={isSuperAdmin} />}>
+              <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/accounts" element={<AdminAccounts />} />
+              <Route path="/admin/accounts/new" element={<AdminAccountNew />} />
+              <Route path="/admin/accounts/:id" element={<AdminAccount />} />
+              <Route path="/admin/hospitals" element={<AdminHospitals />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
+            </Route>
+            <Route element={<Protected allow={canSeeActivity} />}>
+              <Route path="/activity" element={<Activity />} />
             </Route>
           </Route>
         </Route>

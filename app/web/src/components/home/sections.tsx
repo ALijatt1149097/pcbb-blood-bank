@@ -191,6 +191,7 @@ const WORKSPACES: { role: Role; icon: LucideIcon; text: string; can: { text: str
     can: [
       { text: 'Read the donor register, without changing it', ready: true },
       { text: 'Identity details stay hidden on every record', ready: true },
+      { text: 'Search the activity log: who did what, and when', ready: true },
     ],
   },
   {
@@ -200,7 +201,8 @@ const WORKSPACES: { role: Role; icon: LucideIcon; text: string; can: { text: str
     can: [
       { text: 'Everything blood bank staff can do', ready: true },
       { text: 'Full records, with every view logged', ready: true },
-      { text: 'Manage staff accounts on screen', ready: false },
+      { text: 'Manage staff accounts on screen', ready: true },
+      { text: 'Put an announcement on the site, pause sign-up', ready: true },
     ],
   },
 ];
@@ -560,11 +562,16 @@ export function Questions({ rules }: { rules: DonationRules }) {
           </Question>
           <Question question="I work at a hospital or the blood bank. How do I get in?">
             <p>
-              Staff accounts are set up by the PCBB administrator, not through the public sign-up.{' '}
-              <Link to="/login" className={textLink}>
-                Sign in
+              Staff accounts are set up by the PCBB administrator, not through the public sign-up. You are given a login
+              ID and a one-time code.{' '}
+              <Link to="/set-password" className={textLink}>
+                Set your own password
               </Link>{' '}
-              with the login ID and password you were given.
+              with the code, then{' '}
+              <Link to="/login" className={textLink}>
+                sign in
+              </Link>
+              . The administrator never sees your password.
             </p>
           </Question>
           <Question question="Who can see my details?">
