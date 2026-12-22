@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, BLOOD_GROUPS, errorMessage, type DonorDetail as Donor } from '../api';
 import { canRegisterDonors, useAuth } from '../auth';
+import { DonorCareCard, IssuedGiftNote } from '../components/DonorCare';
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
 import { Alert, Button, Card, Field, PageTitle, Select } from '../components/ui';
+import { canSeeRides, type IssuedGift } from '../lib/care';
 import { today } from '../lib/format';
 
 function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void }) {
@@ -14,6 +16,7 @@ function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void 
   });
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
+  const [gift, setGift] = useState<IssuedGift | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (name: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value });
 
@@ -21,10 +24,11 @@ function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void 
     event.preventDefault();
     setError('');
     setSaved('');
+    setGift(null);
     if (!donor.bloodGroup && !form.bloodGroup) return setError('Choose the tested blood group');
     setBusy(true);
     try {
-      const result = await api<{ bagNumber: string; inStock: boolean }>(`/donors/${donor.id}/donations`, {
+      const result = await api<{ bagNumber: string; inStock: boolean; gift?: IssuedGift | null }>(`/donors/${donor.id}/donations`, {
         method: 'POST',
         body: {
           donatedAt: form.donatedAt,
@@ -40,6 +44,7 @@ function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void 
           result.inStock ? 'The bag is now waiting for the lab to test it.' : 'It is past its shelf life, so no bag was added to stock.'
         }`,
       );
+      setGift(result.gift ?? null);
       setForm({ ...form, hemoglobin: '', notes: '' });
       onSaved();
     } catch (e) {
@@ -54,6 +59,7 @@ function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void 
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Alert>{error}</Alert>}
         {saved && <Alert kind="success">{saved}</Alert>}
+        {gift && <IssuedGiftNote gift={gift} />}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field id="donatedAt" label="Date" type="date" max={today()} value={form.donatedAt} onChange={set('donatedAt')} />
           <Field id="volumeMl" label="Volume (ml)" hint="350 to 500" type="number" inputMode="numeric" min={350} max={500} step={10} value={form.volumeMl} onChange={set('volumeMl')} />
@@ -199,6 +205,8 @@ export function DonorDetail() {
               )}
             </Card>
             {canWrite && <AccountHelp donor={donor} />}
+            {/* Loaded afresh after each new donation, which brings a new gift. */}
+            {user && canSeeRides(user.role) && <DonorCareCard key={donor.donations?.length ?? 0} donorId={donor.id} role={user.role} />}
           </div>
           <div className="space-y-6">
             <Card title={`Donations (${donor.donations?.length ?? 0})`}>

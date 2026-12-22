@@ -7,6 +7,7 @@ import { prisma } from '../lib/prisma.js';
 import { audit } from '../lib/audit.js';
 import { codeFingerprint, newResetCode, RESET_CODE_MINUTES } from '../lib/credentials.js';
 import { dateOfBirthOf, donationView, donationWithUnit, donorDetail, donorSummary, newDonorData } from '../lib/donorRecord.js';
+import { GIFT, giftNumberOf, issueGift } from '../lib/gifts.js';
 import { firstProblem, handle } from '../lib/http.js';
 import { CNIC_PATTERN, isActive, lookupCitizen } from '../lib/nadra.js';
 import { cnicFingerprint, maskEmail } from '../lib/pii.js';
@@ -273,10 +274,27 @@ donorsRouter.post('/:id/donations', canWrite, handle(async (req, res) => {
     // history only: there is no bag to put in the fridge.
     const inStock = !isPastShelfLife(day);
     if (inStock) await tx.bloodUnit.create({ data: newUnitData(created, bagGroup) });
-    return { ...created, inStock };
+    // The thank-you gift, for a donation given in the last few days.
+    const gift = await issueGift(tx, created);
+    return { ...created, inStock, gift };
   });
   await audit(req, 'CREATE', 'Donation', donation.id, `donor ${donor.id}`);
-  res.status(201).json({ ...donationView(donation), inStock: donation.inStock });
+  const { gift } = donation;
+  if (gift) await audit(req, 'GIFT_ISSUED', 'GiftVoucher', gift.voucher.id, `${giftNumberOf(gift.voucher)} for donor ${donor.id}`);
+  res.status(201).json({
+    ...donationView(donation),
+    inStock: donation.inStock,
+    gift: gift && {
+      number: giftNumberOf(gift.voucher),
+      label: GIFT.label,
+      valueRupees: GIFT.valueRupees,
+      expiresOn: gift.voucher.expiresOn.toISOString().slice(0, 10),
+      // The code works like cash. A donor with an online account finds it
+      // there, so staff are not shown it. For a donor without one, staff see
+      // it this once, to write on the thank-you card.
+      code: donor.userId ? null : gift.code,
+    },
+  });
 }));
 
 // ------------------------------------------------ Help for a locked-out donor

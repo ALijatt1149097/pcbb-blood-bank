@@ -162,6 +162,7 @@ The public sees which blood is needed, how much, where and by when. It never see
 A signed-in donor presses **I can donate** and agrees to share their name and number. Only then do the donor and the person who posted the appeal see each other's number, and only until the appeal ends. The person who posted it can also **ask a matching donor directly**. Those donors are listed by blood group and city only, and only if they switched this on.
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/PUBLIC-APPEALS.md`](software-engineering/PUBLIC-APPEALS.md).
+A donor can also book a free ride to the donation centre and home, and gets a thank-you gift after donating, which a partner fruit shop hands over against a one-time code. The ride companies and the shops are simulated inside the app. See [`docs/software-engineering/RIDES-AND-GIFTS.md`](software-engineering/RIDES-AND-GIFTS.md).
 
 ## How personal data is protected
 
@@ -229,7 +230,7 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts`, `seed-supply.ts` | Create the demo data: accounts and donors, then stock and requests |
-| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts` | Automated tests of the API |
+| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts`, `rides.test.ts`, `gifts.test.ts` | Automated tests of the API |
 | `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including accessibility checks of the home page, the donor guide and the stock and request screens |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
 | `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |

@@ -1,7 +1,7 @@
 // Small helper for calling the API. Every screen uses this instead of
 // calling fetch directly, so errors are handled the same way everywhere.
 
-export type Role = 'SUPER_ADMIN' | 'BANK_STAFF' | 'HOSPITAL_STAFF' | 'LAB_TECH' | 'DONOR' | 'AUDITOR';
+export type Role = 'SUPER_ADMIN' | 'BANK_STAFF' | 'HOSPITAL_STAFF' | 'LAB_TECH' | 'DONOR' | 'AUDITOR' | 'PARTNER_SHOP';
 
 export interface User {
   id: string;
@@ -235,6 +235,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   LAB_TECH: 'Lab technician',
   DONOR: 'Donor',
   AUDITOR: 'Auditor',
+  PARTNER_SHOP: 'Partner shop',
 };
 
 export class ApiError extends Error {
