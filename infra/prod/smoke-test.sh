@@ -149,6 +149,16 @@ body="$(request "$base/api/public/site" || true)"
 check "Visitors are told whether sign-up is open" contains "$body" '"registrationOpen":'
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/community" || true)"
 check "Invites and donation updates need a login (got $code, want 401)" same "$code" 401
+# The map, the blood drives and the forecast.
+body="$(request "$base/api/map" || true)"
+check "The map lists the PCBB centres" contains "$body" '"centres":[{'
+check "The map gives visitors levels, not numbers of bags" lacks "$body" '"available":'
+body="$(request "$base/api/drives/public" || true)"
+check "Coming blood drives are open to visitors" contains "$body" '"items":['
+check "The list of drives names no person" lacks "$body" '"fullName"'
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/forecast" || true)"
+check "The forecast is closed to visitors (got $code, want 401)" same "$code" 401
+
 body="$(request "$base/api/leaderboard" || true)"
 check "The university leaderboard is open to visitors" contains "$body" '"standings":['
 check "The leaderboard lists universities only, never a person" lacks "$body" '"fullName"'
@@ -198,6 +208,10 @@ if [[ -n "$password" ]]; then
   body="$(request --cookie "$jar" "$base/api/requests?view=all" || true)"
   check "The blood bank sees the requests of every hospital" contains "$body" '"hospital":"Rehman Medical Centre"'
 
+  body="$(request --cookie "$jar" "$base/api/forecast" || true)"
+  check "The forecast covers every blood group" contains "$body" '"bloodGroup":"O-"'
+  body="$(request --cookie "$jar" "$base/api/map" || true)"
+  check "Staff get the number of bags at each centre" contains "$body" '"available":'
   body="$(request --cookie "$jar" "$base/api/appeals/manage?view=all" || true)"
   check "The blood bank sees who posted each appeal" contains "$body" '"postedByName":'
   # Donor rides and thank-you gifts, as the blood bank sees them: every ride,
@@ -232,6 +246,8 @@ if [[ -n "$password" ]]; then
   check "A donor is refused the blood stock (got $code, want 403)" same "$code" 403
   code="$(status /api/requests)"
   check "A donor is refused the hospital requests (got $code, want 403)" same "$code" 403
+  code="$(status /api/forecast)"
+  check "A donor is refused the forecast (got $code, want 403)" same "$code" 403
   body="$(request --cookie "$jar" "$base/api/appeals/mine" || true)"
   check "A donor sees their own appeals, offers and requests sent to them" contains "$body" '"openToRequests":'
   code="$(status /api/appeals/manage)"

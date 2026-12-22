@@ -21,9 +21,11 @@ import {
 import { Layout } from './components/Layout';
 import { canBookRides, canSeeGifts, canSeeRides, isPartnerShop } from './lib/care';
 import { SiteNotice } from './components/SiteNotice';
+import { OpenPages } from './components/OpenPages';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
 import { canRegisterPatients, canSeeAlerts, canSeeCarePlans, canSendAlerts, isDonorAccount } from './lib/matching';
+import { canReadAllDrives, canSeeForecast } from './lib/outreach';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { NotFound } from './pages/NotFound';
@@ -58,6 +60,13 @@ const Gifts = lazyPage(() => import('./pages/Gifts').then((m) => m.Gifts));
 const GiftTill = lazyPage(() => import('./pages/GiftTill').then((m) => m.GiftTill));
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
 const Family = lazyPage(() => import('./pages/Family').then((m) => m.Family));
+const DriveDetail = lazyPage(() => import('./pages/DriveDetail').then((m) => m.DriveDetail));
+const DriveHost = lazyPage(() => import('./pages/DriveHost').then((m) => m.DriveHost));
+const Drives = lazyPage(() => import('./pages/Drives').then((m) => m.Drives));
+const DrivesManage = lazyPage(() => import('./pages/DrivesManage').then((m) => m.DrivesManage));
+const DrivesMine = lazyPage(() => import('./pages/DrivesMine').then((m) => m.DrivesMine));
+const Forecast = lazyPage(() => import('./pages/Forecast').then((m) => m.Forecast));
+const PlacesMap = lazyPage(() => import('./pages/PlacesMap').then((m) => m.PlacesMap));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
 const RegisterGoogle = lazyPage(() => import('./pages/RegisterGoogle').then((m) => m.RegisterGoogle));
@@ -117,11 +126,26 @@ export function App() {
         <Route path="/register/google" element={<RegisterGoogle />} />
         <Route path="/recover" element={<Recover />} />
         <Route path="/set-password" element={<SetPassword />} />
+        {/* Open to everyone too, and drawn inside the app for someone who is signed in: the map and the blood drives. */}
+        <Route element={<OpenPages />}>
+          <Route path="/map" element={<PlacesMap />} />
+          <Route path="/drives" element={<Drives />} />
+          <Route path="/drives/:id" element={<DriveDetail />} />
+        </Route>
         {/* Everything below needs a signed-in person. */}
         <Route element={<Protected />}>
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/account" element={<Account />} />
+            {/* Anyone with an account may offer to host a blood drive, and follow the drives they are part of. */}
+            <Route path="/drives/host" element={<DriveHost />} />
+            <Route path="/drives/mine" element={<DrivesMine />} />
+            <Route element={<Protected allow={canReadAllDrives} />}>
+              <Route path="/drives/manage" element={<DrivesManage />} />
+            </Route>
+            <Route element={<Protected allow={canSeeForecast} />}>
+              <Route path="/forecast" element={<Forecast />} />
+            </Route>
             {/* Posting an appeal and "my appeals" need an account. The form itself says who may post. */}
             <Route path="/appeals/new" element={<AppealNew />} />
             <Route path="/appeals/mine" element={<MyAppeals />} />

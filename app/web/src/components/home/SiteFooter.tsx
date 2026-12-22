@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { Container } from './parts';
-import { APPEALS, DONOR_GUIDE, HOME_SECTIONS, LEADERBOARD, type PublicPage } from './SiteHeader';
+import { APPEALS, DONOR_GUIDE, HOME_SECTIONS, LEADERBOARD, MORE_PAGES, type PublicPage } from './SiteHeader';
 
 const footerLink = 'inline-flex min-h-11 items-center text-slate-700 underline-offset-4 hover:text-brand-700 hover:underline';
 
@@ -44,6 +44,13 @@ export function SiteFooter({ page = 'home' }: { page?: PublicPage }) {
                 {DONOR_GUIDE.label}
               </Link>
             </li>
+            {MORE_PAGES.map((more) => (
+              <li key={more.key}>
+                <Link to={more.path} className={footerLink} aria-current={page === more.key ? 'page' : undefined}>
+                  {more.label}
+                </Link>
+              </li>
+            ))}
             <li>
               <Link to={LEADERBOARD.path} className={footerLink} aria-current={page === 'leaderboard' ? 'page' : undefined}>
                 University leaderboard

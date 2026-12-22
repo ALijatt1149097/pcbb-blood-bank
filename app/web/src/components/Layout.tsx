@@ -17,6 +17,7 @@ import {
   useAuth,
 } from '../auth';
 import { canSeeGifts, canSeeRides, isPartnerShop } from '../lib/care';
+import { canSeeForecast } from '../lib/outreach';
 import { InviteCarryOver, useUnseenUpdates } from './community';
 import { MatchingLinks } from './matching';
 import { Button } from './ui';
@@ -71,6 +72,17 @@ export function Layout() {
                 Requests
               </NavLink>
             )}
+            {canSeeForecast(user.role) && (
+              <NavLink to="/forecast" className={link}>
+                Forecast
+              </NavLink>
+            )}
+            <NavLink to="/drives" className={link}>
+              Drives
+            </NavLink>
+            <NavLink to="/map" className={link}>
+              Map
+            </NavLink>
             {hasOwnAppeals(user.role) && (
               <NavLink to="/appeals/mine" className={link}>
                 Appeals

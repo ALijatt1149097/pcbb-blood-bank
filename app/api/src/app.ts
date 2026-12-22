@@ -15,6 +15,9 @@ import { cardRouter } from './routes/card.js';
 import { carePlansRouter } from './routes/carePlans.js';
 import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
+import { drivesRouter } from './routes/drives.js';
+import { forecastRouter } from './routes/forecast.js';
+import { mapRouter } from './routes/map.js';
 import { giftsRouter } from './routes/gifts.js';
 import { googleRouter } from './routes/google.js';
 import { familyRouter } from './routes/family.js';
@@ -48,6 +51,10 @@ export function createApp() {
   app.use('/api/gifts', giftsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
+  // Blood drives and the map have a part anyone may read, and say so route by route.
+  app.use('/api/drives', drivesRouter);
+  app.use('/api/map', mapRouter);
+  app.use('/api/forecast', forecastRouter);
   // The public board of appeals for donors. Reading it needs no account; each route says who may do more.
   app.use('/api/appeals', appealsRouter);
   app.use('/api/alerts', alertsRouter);

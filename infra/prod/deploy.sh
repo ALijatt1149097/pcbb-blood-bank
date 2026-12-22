@@ -32,7 +32,10 @@ set -euo pipefail
 #   6: partner fruit shops, two shop accounts, thank-you gifts, donor rides,
 #      regular donors, thalassaemia care plans, donor alerts, a family circle
 #      for the demo donor, a third hospital account, appointments (two weeks
-#      behind and two weeks ahead), and the demo donor's visits and donor card
+#      behind and two weeks ahead), the demo donor's visits and donor card,
+#      blood drives with sign-ups, four weeks of blood sent to hospitals
+#      (what the shortage forecast learns from), five more hospitals, and
+#      the stock shared out over the eight centres
 DEMO_DATA_VERSION=6
 
 # Adds a random secret to the env file when it is not there yet.

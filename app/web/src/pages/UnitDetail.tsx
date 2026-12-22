@@ -240,6 +240,7 @@ export function UnitDetail() {
               rows={[
                 ['Blood group', <BloodBadge group={unit.bloodGroup} />],
                 ['Given on', formatDate(unit.collectedOn)],
+                ...(unit.centre ? ([['Held at', unit.centre.name]] as [string, ReactNode][]) : []),
                 [
                   'Use by',
                   <>

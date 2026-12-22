@@ -6,7 +6,9 @@
 // bags are counted.
 import type { BloodUnit, Prisma, UnitStatus } from '@prisma/client';
 import { BLOOD_GROUPS } from './bloodGroups.js';
+import { centreById } from './centres.js';
 import { addDays, bankToday, dayString, daysBetween } from './dates.js';
+import { centreIdForLocation, MAIN_CENTRE_ID } from './geo.js';
 import { decrypt, encrypt } from './pii.js';
 import { prisma } from './prisma.js';
 import { EXPIRY_WARNING_DAYS, LOW_STOCK_UNITS, SCREENING_TESTS, SHELF_LIFE_DAYS, type ScreeningTest } from './rules.js';
@@ -21,15 +23,26 @@ export const expiryOf = (collectedOn: Date): Date => addDays(collectedOn, SHELF_
 /** True when blood given that day is already too old to keep, so no bag is put into stock for it. */
 export const isPastShelfLife = (collectedOn: Date, today: Date = bankToday()): boolean => expiryOf(collectedOn) < today;
 
-/** The new bag for a donation that was just saved. It waits in quarantine for the lab. */
-export function newUnitData(donation: { id: string; serial: number; donatedAt: Date }, bloodGroup: string) {
+/**
+ * The new bag for a donation that was just saved. It waits in quarantine for
+ * the lab. The bag is kept at the centre the donation's "where the blood was
+ * given" points to, and at the main bank when that names no centre.
+ */
+export function newUnitData(donation: { id: string; serial: number; donatedAt: Date; location?: string | null }, bloodGroup: string) {
   return {
     donationId: donation.id,
     bagNumber: bagNumberOf(donation),
     bloodGroup,
     collectedOn: donation.donatedAt,
     expiresOn: expiryOf(donation.donatedAt),
+    centreId: centreIdForLocation(donation.location),
   };
+}
+
+/** The centre whose fridge a bag is in. Bags from before centres were tracked are at the main bank. */
+export function centreOf(row: { centreId: string | null }) {
+  const centre = centreById(row.centreId ?? MAIN_CENTRE_ID) ?? centreById(MAIN_CENTRE_ID)!;
+  return { id: centre.id, name: centre.name, city: centre.city };
 }
 
 // ---------------------------------------------------------------- Screening
@@ -66,6 +79,7 @@ export function unitSummary(row: UnitWithRequest, today: Date = bankToday()) {
     daysLeft: left,
     expired: left < 0,
     status: row.status,
+    centre: centreOf(row),
     discardReason: row.discardReason,
     request: row.request
       ? { id: row.request.id, number: requestNumberOf(row.request), hospital: row.request.hospital?.name ?? null }

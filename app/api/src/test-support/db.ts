@@ -16,6 +16,8 @@ export async function emptyDatabase(): Promise<void> {
 
 /** Removes every bag, request and donation, and leaves people and hospitals alone. */
 export async function emptySupply(): Promise<void> {
+  await prisma.driveSignup.deleteMany();
+  await prisma.bloodDrive.deleteMany();
   await emptyAppeals();
   await emptyCare();
   await emptyMatching();

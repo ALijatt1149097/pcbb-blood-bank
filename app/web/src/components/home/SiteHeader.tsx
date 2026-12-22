@@ -30,8 +30,14 @@ export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
 /** The public ranking of universities by the blood their donors gave. */
 export const LEADERBOARD = { path: '/leaderboard', label: 'Leaderboard' } as const;
 
+/** The public pages that have a place in the menus, after the donor guide. */
+export const MORE_PAGES = [
+  { key: 'drives', path: '/drives', label: 'Blood drives' },
+  { key: 'map', path: '/map', label: 'Map' },
+] as const;
+
 /** Which public page a bar or footer is on. 'other' is a page that has no entry in the menus. */
-export type PublicPage = 'home' | 'guide' | 'appeals' | 'leaderboard' | 'other';
+export type PublicPage = 'home' | 'guide' | 'appeals' | 'leaderboard' | 'other' | (typeof MORE_PAGES)[number]['key'];
 
 const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
 const NO_SECTIONS: readonly string[] = [];
@@ -68,13 +74,14 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
     ...HOME_SECTIONS.map((section) => ({
       key: section.id,
       label: section.label,
-      // From the donor guide, these lead back to the home page and on to the part.
+      // From the other pages, these lead back to the home page and on to the part.
       href: page === 'home' ? `#${section.id}` : `/#${section.id}`,
       current: page === 'home' && active === section.id ? ('location' as const) : undefined,
       inTopBar: section.inTopBar,
     })),
     { key: 'appeals', label: APPEALS.label, href: APPEALS.path, current: page === 'appeals' ? ('page' as const) : undefined, inTopBar: true },
     { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
+    ...MORE_PAGES.map((more) => ({ key: more.key, label: more.label, href: more.path, current: page === more.key ? ('page' as const) : undefined, inTopBar: true })),
     // In the phone menu and the footer. The top bar on laptops is full.
     { key: 'leaderboard', label: LEADERBOARD.label, href: LEADERBOARD.path, current: page === 'leaderboard' ? ('page' as const) : undefined, inTopBar: false },
   ];

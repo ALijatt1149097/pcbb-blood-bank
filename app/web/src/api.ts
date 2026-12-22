@@ -113,6 +113,8 @@ export interface UnitSummary {
   status: UnitStatus;
   discardReason: string | null;
   request: { id: string; number: string; hospital: string | null } | null;
+  /** The PCBB centre whose fridge the bag is in. */
+  centre?: { id: string; name: string; city: string };
 }
 
 export const SCREENING_TESTS = ['HIV', 'HBV', 'HCV', 'SYPHILIS', 'MALARIA'] as const;

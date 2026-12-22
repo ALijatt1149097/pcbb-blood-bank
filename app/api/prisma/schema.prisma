@@ -160,6 +160,8 @@ model User {
   unitsDiscarded BloodUnit[]     @relation("UnitDiscardedBy")
   requests       BloodRequest[]
   requestEvents  RequestEvent[]
+  drivesProposed BloodDrive[]    @relation("DriveProposedBy")
+  drivesDecided  BloodDrive[]    @relation("DriveDecidedBy")
   appeals        Appeal[]        @relation("AppealPostedBy")
   appealsRemoved Appeal[]        @relation("AppealRemovedBy")
   appealOffers   AppealOffer[]
@@ -208,17 +210,18 @@ model Donor {
   gifts GiftVoucher[]
 
   // The person's own login, when they have one.
-  user        User?            @relation("DonorAccount", fields: [userId], references: [id])
-  userId      String?          @unique
+  user         User?            @relation("DonorAccount", fields: [userId], references: [id])
+  userId       String?          @unique
   // The staff member who added the record, when staff did.
-  createdBy   User?            @relation("DonorCreatedBy", fields: [createdById], references: [id])
-  createdById String?
-  donations   Donation[]
-  offers      AppealOffer[]
-  preference  DonorPreference?
-  alerts      AlertDelivery[]
-  carePanels  CarePlanDonor[]
-  createdAt   DateTime         @default(now())
+  createdBy    User?            @relation("DonorCreatedBy", fields: [createdById], references: [id])
+  createdById  String?
+  donations    Donation[]
+  offers       AppealOffer[]
+  preference   DonorPreference?
+  alerts       AlertDelivery[]
+  carePanels   CarePlanDonor[]
+  driveSignups DriveSignup[]
+  createdAt    DateTime         @default(now())
 
   // Booked visits and donor cards (see Appointment and DonorCard).
   appointments Appointment[]
@@ -275,6 +278,10 @@ model BloodUnit {
   // The last day the blood may be used. See SHELF_LIFE_DAYS in rules.ts.
   expiresOn   DateTime   @db.Date
   status      UnitStatus @default(QUARANTINE)
+  // Which PCBB centre's fridge the bag is in: an id from src/lib/centres.ts.
+  // Empty on bags from before centres were tracked; those count as held at
+  // the main bank (see MAIN_CENTRE_ID in src/lib/geo.ts).
+  centreId    String?
 
   // The lab's screening. `screeningEnc` holds the list of tests that
   // reacted (empty when all were clear), encrypted: it is health
@@ -896,6 +903,81 @@ model DonorCard {
   lastScannedAt DateTime?
 
   @@index([donorId])
+}
+
+// Where a blood drive stands. A drive is a day on which the blood bank's
+// team collects blood at a university, a company or another host.
+//   PROPOSED   someone offered to host one. The blood bank has not answered yet.
+//   APPROVED   the blood bank agreed. It is on the public list and donors can sign up.
+//   DECLINED   the blood bank said no, with a reason.
+//   CANCELLED  called off, by the host or by the blood bank.
+//   COMPLETED  it took place.
+enum DriveStatus {
+  PROPOSED
+  APPROVED
+  DECLINED
+  CANCELLED
+  COMPLETED
+}
+
+// One blood drive. The public list shows the organisation, the place and the
+// time. It never shows who proposed it: that person's name and phone number
+// are for the blood bank only.
+model BloodDrive {
+  id               String   @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the drive number, for example DRV-2026-0007.
+  serial           Int      @unique @default(autoincrement())
+  organisation     String
+  // UNIVERSITY, COMPANY, COMMUNITY or OTHER. See src/lib/drives.ts.
+  organisationType String
+  city             String
+  venue            String
+  day              DateTime @db.Date
+  // The hours of the drive on that day, as 09:00 and 15:00 (Pakistan time).
+  startTime        String
+  endTime          String
+  // How many donors the host expects. The blood bank sets the real number of places.
+  expectedDonors   Int
+  capacity         Int?
+  // The PCBB centre whose team runs the drive and takes the bags: an id from src/lib/centres.ts.
+  centreId         String
+  notes            String?
+  // A phone number for the blood bank to reach the host on, encrypted like other personal data.
+  contactPhoneEnc  String?
+
+  status        DriveStatus @default(PROPOSED)
+  // What the blood bank told the host: why not, or a note with the approval.
+  decisionNote  String?
+  // Filled in when the drive is completed.
+  bagsCollected Int?
+
+  proposedBy   User      @relation("DriveProposedBy", fields: [proposedById], references: [id])
+  proposedById String
+  decidedBy    User?     @relation("DriveDecidedBy", fields: [decidedById], references: [id])
+  decidedById  String?
+  decidedAt    DateTime?
+
+  signups   DriveSignup[]
+  createdAt DateTime      @default(now())
+
+  @@index([status, day])
+  @@index([proposedById])
+}
+
+// One donor's place at one drive. A donor can hold one place per drive.
+// `status` is SIGNED_UP, CANCELLED, ATTENDED or NO_SHOW.
+model DriveSignup {
+  id          String     @id @default(cuid())
+  drive       BloodDrive @relation(fields: [driveId], references: [id])
+  driveId     String
+  donor       Donor      @relation(fields: [donorId], references: [id])
+  donorId     String
+  status      String     @default("SIGNED_UP")
+  createdAt   DateTime   @default(now())
+  cancelledAt DateTime?
+
+  @@unique([driveId, donorId])
+  @@index([donorId, status])
 }
 
 // ---------------------------------------------------------------- Community

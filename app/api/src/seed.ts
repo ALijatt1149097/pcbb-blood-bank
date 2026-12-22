@@ -2,7 +2,8 @@
 // donors taken from the simulated ID service's citizens, a donation history
 // for them, (in seed-supply.ts) blood stock and hospital requests, and (in
 // seed-matching.ts) donor alerts, thalassaemia care plans and a family
-// circle. All of it is fake. Running it twice does no harm: whatever already exists is
+// circle, and (in seed-outreach.ts) blood drives and the history the forecast
+// learns from. All of it is fake. Running it twice does no harm: whatever already exists is
 // left alone.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,6 +18,7 @@ import { seedAppeals } from './seed-appeals.js';
 import { seedCare } from './seed-care.js';
 import { seedCommunity } from './seed-community.js';
 import { seedMatching } from './seed-matching.js';
+import { seedOutreach } from './seed-outreach.js';
 import { seedSupply } from './seed-supply.js';
 import { seedVisits } from './seed-visits.js';
 
@@ -166,6 +168,8 @@ async function main() {
   const care = await seedCare(prisma, { passwordHash });
   // Appointments, built on the donors and their donations.
   const diary = await seedVisits(prisma, chosen, demoCitizen);
+  // Blood drives, four weeks of blood sent to hospitals, and a centre for every bag.
+  const outreach = await seedOutreach(prisma, chosen);
   // Universities, invited friends and "reached a hospital" updates, built on both.
   const community = await seedCommunity(prisma, chosen, demoCitizen);
 
@@ -178,6 +182,8 @@ async function main() {
   console.log(
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
       `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ${diary.visits} new appointments, ` +
+      `${outreach.drives} new blood drives with ${outreach.signups} sign-ups, ` +
+      `${outreach.history} bags of earlier use, ${outreach.moved} bags shared out to other centres, ` +
       `${community.members} donors in a university, ${community.friends} invited friends, ${community.reached} donations that reached a hospital, ` +
       `${appeals.people} demo people with an account, ${appeals.appeals} new public appeals, ` +
       `${care.shops} new partner shops, ${care.gifts} new gifts, ${care.rides} new rides, ` +
