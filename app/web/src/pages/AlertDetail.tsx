@@ -1,6 +1,8 @@
 // One alert, for the blood bank: what was asked, the words donors got, who
 // was asked and what each of them answered. Staff can type in an answer
 // taken by phone, and close the alert when enough donors are on their way.
+import { t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
@@ -26,7 +28,7 @@ export function AlertDetail() {
   const { user } = useAuth();
   const location = useLocation();
   const { data: alert, error, put } = useLoad<AlertInfo>(`/alerts/${id}`);
-  const [message, setMessage] = useState((location.state as { justSent?: boolean } | null)?.justSent ? 'The alert was sent.' : '');
+  const [message, setMessage] = useState((location.state as { justSent?: boolean } | null)?.justSent ? t('The alert was sent.') : '');
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState('');
   const [closing, setClosing] = useState(false);
@@ -38,13 +40,13 @@ export function AlertDetail() {
         <Alert>{error}</Alert>
         <p className="mt-4">
           <Link to="/alerts" className="font-medium text-blue-800 underline">
-            Back to donor alerts
+            {t('Back to donor alerts')}
           </Link>
         </p>
       </>
     );
   }
-  if (!alert || !user) return <p className="text-slate-600">Loading…</p>;
+  if (!alert || !user) return <p className="text-slate-600">{t('Loading…')}</p>;
   const mayChange = canSendAlerts(user.role) && alert.open;
 
   async function act(key: string, path: string, body: object, done: string) {
@@ -65,22 +67,24 @@ export function AlertDetail() {
       delivery.id,
       `/alerts/${alert.id}/deliveries/${delivery.id}`,
       { response },
-      response === 'NONE' ? `The answer for ${delivery.fullName} was taken back.` : `Noted: ${delivery.fullName} ${response === 'COMING' ? 'is coming' : 'cannot come'}.`,
+      response === 'NONE' ? t('The answer for {name} was taken back.', { name: ltr(delivery.fullName) }) : response === 'COMING' ? t('Noted: {name} is coming.', { name: ltr(delivery.fullName) }) : t('Noted: {name} cannot come.', { name: ltr(delivery.fullName) }),
     );
 
   function close(event: FormEvent) {
     event.preventDefault();
-    void act('close', `/alerts/${alert!.id}/close`, { reason: reason.trim() || null }, 'The alert is closed. Donors are no longer asked.').then(() => setClosing(false));
+    void act('close', `/alerts/${alert!.id}/close`, { reason: reason.trim() || null }, t('The alert is closed. Donors are no longer asked.')).then(() => setClosing(false));
   }
 
   return (
     <>
       <p className="mb-2 text-sm">
         <Link to="/alerts" className="font-medium text-blue-800 underline">
-          ← Donor alerts
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('Donor alerts')}
         </Link>
       </p>
-      <PageTitle title={`Alert ${alert.number}`} tabTitle="Donor alert">
+      <PageTitle title={t('Alert {number}', { number: ltr(alert.number) })} tabTitle={t('Donor alert')}>
         <span className="flex flex-wrap gap-2">
           <UrgencyChip urgency={alert.urgency} />
           <AlertStateChip open={alert.open} endedBecause={alert.endedBecause} />
@@ -91,27 +95,27 @@ export function AlertDetail() {
         <div role="status">{message && <Alert kind="success">{message}</Alert>}</div>
         {actionError && <Alert>{actionError}</Alert>}
 
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Answers so far">
-          <Count value={alert.counts.alerted} label="Donors asked" />
-          <Count value={alert.counts.coming} label="Coming" strong />
-          <Count value={alert.counts.declined} label="Cannot come" />
-          <Count value={alert.counts.waiting} label="No answer yet" />
-          <Count value={alert.counts.donated} label="Gave blood since" strong />
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label={t('Answers so far')}>
+          <Count value={alert.counts.alerted} label={t('Donors asked')} />
+          <Count value={alert.counts.coming} label={t('Coming')} strong />
+          <Count value={alert.counts.declined} label={t('Cannot come')} />
+          <Count value={alert.counts.waiting} label={t('No answer yet')} />
+          <Count value={alert.counts.donated} label={t('Gave blood since')} strong />
         </ul>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <Card title="What was asked">
+          <Card title={t('What was asked')}>
             <Facts
               rows={[
-                ['Blood group', <BloodBadge group={alert.bloodGroup} />],
-                ['Bags needed', alert.unitsNeeded],
-                ['Where', `${alert.place}, ${alert.city}`],
-                ['Sent', formatDateTime(alert.sentAt)],
-                ['Sent by', alert.automatic ? 'The system, for an emergency the shelf could not cover' : alert.sentBy],
-                [alert.open ? 'Asks until' : 'Would have asked until', formatDateTime(alert.expiresAt)],
+                [t('Blood group'), <BloodBadge group={alert.bloodGroup} />],
+                [t('Bags needed'), alert.unitsNeeded],
+                [t('Where'), <bdi>{`${alert.place}, ${alert.city}`}</bdi>],
+                [t('Sent'), formatDateTime(alert.sentAt)],
+                [t('Sent by'), alert.automatic ? t('The system, for an emergency the shelf could not cover') : <bdi>{alert.sentBy}</bdi>],
+                [alert.open ? t('Asks until') : t('Would have asked until'), formatDateTime(alert.expiresAt)],
                 ...(alert.request
                   ? ([[
-                      'For request',
+                      t('For request'),
                       <Link to={`/requests/${alert.request.id}`} className="tabular-nums text-blue-800 underline">
                         {alert.request.number}
                       </Link>,
@@ -123,24 +127,24 @@ export function AlertDetail() {
               <div className="mt-5 border-t border-slate-200 pt-4">
                 {!closing ? (
                   <Button variant="secondary" onClick={() => setClosing(true)}>
-                    Close this alert
+                    {t('Close this alert')}
                   </Button>
                 ) : (
                   <form onSubmit={close} className="space-y-3" noValidate>
                     <Field
                       id="close-reason"
-                      label="Why is it closed? (optional)"
-                      hint="For example: enough donors are on their way."
+                      label={t('Why is it closed? (optional)')}
+                      hint={t('For example: enough donors are on their way.')}
                       maxLength={200}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
                     <div className="flex flex-wrap gap-3">
                       <Button type="submit" disabled={busy === 'close'}>
-                        {busy === 'close' ? 'Closing…' : 'Close the alert'}
+                        {busy === 'close' ? t('Closing…') : t('Close the alert')}
                       </Button>
                       <Button type="button" variant="secondary" onClick={() => setClosing(false)}>
-                        Keep it open
+                        {t('Keep it open')}
                       </Button>
                     </div>
                   </form>
@@ -149,25 +153,24 @@ export function AlertDetail() {
             )}
           </Card>
 
-          <Card title="The words each donor got">
-            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{alert.message}</p>
+          <Card title={t('The words each donor got')}>
+            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800"><bdi className="block">{alert.message}</bdi></p>
             <p className="mt-3 text-sm text-slate-600">
-              Donors with an account see this when they sign in. PCBB sends no text messages yet, so a donor without an account is reached by
-              phone: open their record for the number, then note the answer here.
+              {t('Donors with an account see this when they sign in. PCBB sends no text messages yet, so a donor without an account is reached by phone: open their record for the number, then note the answer here.')}
             </p>
           </Card>
         </div>
 
-        <Card title={`Donors asked (${alert.deliveries.length})`}>
+        <Card title={t('Donors asked ({n})', { n: alert.deliveries.length })}>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-slate-100 text-slate-700">
                 <tr>
-                  <th scope="col" className="px-4 py-2">Donor</th>
-                  <th scope="col" className="px-4 py-2">Group</th>
-                  <th scope="col" className="px-4 py-2">City</th>
-                  <th scope="col" className="px-4 py-2">Answer</th>
-                  {mayChange && <th scope="col" className="px-4 py-2">Note an answer</th>}
+                  <th scope="col" className="px-4 py-2">{t('Donor')}</th>
+                  <th scope="col" className="px-4 py-2">{t('Group')}</th>
+                  <th scope="col" className="px-4 py-2">{t('City')}</th>
+                  <th scope="col" className="px-4 py-2">{t('Answer')}</th>
+                  {mayChange && <th scope="col" className="px-4 py-2">{t('Note an answer')}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -175,18 +178,18 @@ export function AlertDetail() {
                   <tr key={delivery.id} className="border-t border-slate-200 align-top">
                     <td className="px-4 py-2">
                       <Link to={`/donors/${delivery.donorId}`} className="font-medium text-blue-800 underline">
-                        {delivery.fullName}
+                        <bdi>{delivery.fullName}</bdi>
                       </Link>
                       <span className="block text-xs text-slate-600">
-                        {delivery.hasAccount ? (delivery.seen ? 'Has seen the alert' : 'Has an account, not seen yet') : 'No account: reach by phone'}
+                        {delivery.hasAccount ? (delivery.seen ? t('Has seen the alert') : t('Has an account, not seen yet')) : t('No account: reach by phone')}
                       </span>
                     </td>
                     <td className="px-4 py-2">
                       <BloodBadge group={delivery.bloodGroup} />
                     </td>
-                    <td className="px-4 py-2">{delivery.city}</td>
+                    <td className="px-4 py-2"><bdi>{delivery.city}</bdi></td>
                     <td className="px-4 py-2">
-                      {delivery.donated ? <span className="font-semibold text-green-800">Gave blood</span> : <ResponseChip response={delivery.response} />}
+                      {delivery.donated ? <span className="font-semibold text-green-800">{t('Gave blood')}</span> : <ResponseChip response={delivery.response} />}
                       {delivery.respondedAt && <span className="block text-xs text-slate-600">{formatDateTime(delivery.respondedAt)}</span>}
                       {delivery.byStaff && <ByStaffNote />}
                     </td>
@@ -195,17 +198,17 @@ export function AlertDetail() {
                         <div className="flex flex-wrap gap-2">
                           {delivery.response === 'NONE' ? (
                             <>
-                              <Button variant="secondary" disabled={busy === delivery.id} onClick={() => record(delivery, 'COMING')} aria-label={`${delivery.fullName} is coming`}>
-                                Coming
+                              <Button variant="secondary" disabled={busy === delivery.id} onClick={() => record(delivery, 'COMING')} aria-label={t('{name} is coming', { name: delivery.fullName })}>
+                                {t('Coming')}
                               </Button>
-                              <Button variant="secondary" disabled={busy === delivery.id} onClick={() => record(delivery, 'DECLINED')} aria-label={`${delivery.fullName} cannot come`}>
-                                Cannot come
+                              <Button variant="secondary" disabled={busy === delivery.id} onClick={() => record(delivery, 'DECLINED')} aria-label={t('{name} cannot come', { name: delivery.fullName })}>
+                                {t('Cannot come')}
                               </Button>
                             </>
                           ) : (
                             delivery.byStaff && (
-                              <Button variant="secondary" disabled={busy === delivery.id} onClick={() => record(delivery, 'NONE')} aria-label={`Take back the answer for ${delivery.fullName}`}>
-                                Take back
+                              <Button variant="secondary" disabled={busy === delivery.id} onClick={() => record(delivery, 'NONE')} aria-label={t('Take back the answer for {name}', { name: delivery.fullName })}>
+                                {t('Take back')}
                               </Button>
                             )
                           )}
@@ -218,8 +221,7 @@ export function AlertDetail() {
             </table>
           </div>
           <p className="mt-3 text-sm text-slate-600">
-            {donors(alert.deliveries.length)}, best match first when the alert was sent. Phone numbers are on each donor's own record, and
-            opening a record is written to the audit log.
+            {t("{donors}, best match first when the alert was sent. Phone numbers are on each donor's own record, and opening a record is written to the audit log.", { donors: donors(alert.deliveries.length) })}
           </p>
         </Card>
       </div>

@@ -1,5 +1,6 @@
 // The form a hospital fills in once for a patient who needs blood every few
 // weeks. From then on the blood bank keeps regular donors ready for them.
+import { rich, t } from '../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError, BLOOD_GROUPS, errorMessage } from '../api';
@@ -58,7 +59,7 @@ export function CarePlanNew() {
           ← Thalassaemia care plans
         </Link>
       </p>
-      <PageTitle title="Register a patient" />
+      <PageTitle title={t('Register a patient')} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
           <form onSubmit={submit} className="space-y-5" noValidate>
@@ -68,26 +69,26 @@ export function CarePlanNew() {
                 {existing && '. '}
                 {existing && (
                   <Link to={`/thalassaemia/${existing}`} className="font-semibold underline">
-                    Open that plan
+                    {t('Open that plan')}
                   </Link>
                 )}
               </Alert>
             )}
             <p className="text-sm text-slate-700">
-              For <strong>{user?.hospital ?? 'your hospital'}</strong>. One plan is for one patient.
+              {rich('For {hospital}. One plan is for one patient.', { hospital: <strong><bdi>{user?.hospital ?? t('your hospital')}</bdi></strong> })}
             </p>
             <Field
               id="patientRef"
-              label="Patient's hospital number"
-              hint="Your hospital's own number for the patient, for example MR-2026-00123. Do not type the patient's name: the blood bank does not need it."
+              label={t('Patient\'s hospital number')}
+              hint={t('Your hospital\'s own number for the patient, for example MR-2026-00123. Do not type the patient\'s name: the blood bank does not need it.')}
               autoComplete="off"
               maxLength={30}
               value={patientRef}
               onChange={(e) => setPatientRef(e.target.value)}
               error={problems.patientRef}
             />
-            <Select id="bloodGroup" label="Patient's blood group" value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)} error={problems.bloodGroup}>
-              <option value="">Choose…</option>
+            <Select id="bloodGroup" label={t('Patient\'s blood group')} value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)} error={problems.bloodGroup}>
+              <option value="">{t('Choose…')}</option>
               {BLOOD_GROUPS.map((group) => (
                 <option key={group}>{group}</option>
               ))}
@@ -95,25 +96,25 @@ export function CarePlanNew() {
             <ScheduleFields form={schedule} problems={problems} onChange={setSchedule} />
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={busy}>
-                {busy ? 'Saving…' : 'Register patient'}
+                {busy ? t('Saving…') : t('Register patient')}
               </Button>
               <ButtonLink to="/thalassaemia" variant="secondary">
-                Cancel
+                {t('Cancel')}
               </ButtonLink>
             </div>
           </form>
         </Card>
 
-        <Card title="What happens next">
+        <Card title={t('What happens next')}>
           <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
-            <li>The blood bank invites regular donors whose blood is safe for this patient and who live nearby.</li>
-            <li>The donors take turns. Each gives a few days before a transfusion, so the blood is tested and ready.</li>
-            <li>You see here whether each coming transfusion has a donor ready. You record each transfusion when it is done.</li>
+            <li>{t('The blood bank invites regular donors whose blood is safe for this patient and who live nearby.')}</li>
+            <li>{t('The donors take turns. Each gives a few days before a transfusion, so the blood is tested and ready.')}</li>
+            <li>{t('You see here whether each coming transfusion has a donor ready. You record each transfusion when it is done.')}</li>
           </ol>
           <p className="mt-4 text-sm text-slate-700" role="status">
-            {needed === null ? '' : `This schedule needs a panel of ${needed} regular donors, because a donor rests 12 weeks between donations.`}
+            {needed === null ? '' : t('This schedule needs a panel of {n} regular donors, because a donor rests 12 weeks between donations.', { n: needed })}
           </p>
-          <p className="mt-3 text-sm text-slate-600">You do not learn who the donors are, and they do not learn who the patient is.</p>
+          <p className="mt-3 text-sm text-slate-600">{t('You do not learn who the donors are, and they do not learn who the patient is.')}</p>
         </Card>
       </div>
     </>

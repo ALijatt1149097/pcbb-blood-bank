@@ -28,9 +28,10 @@ PCBB can be read in English or in Urdu. This page explains how that works, what 
 | Staff dashboard and donors | The first screen of blood bank staff, hospital staff, the lab and admins, and for staff the donor list, one donor's record (with recording a donation and the one-time code) and registering a donor |
 | Stock and requests | Blood stock, one blood bag (lab results, removing a bag), the list of hospital requests, one request (decision, hand-over, delivery, history) and the form a hospital uses to ask for blood |
 | Desk, forecast and managing | The donation desk with the card scanner, the shortage forecast with its charts, managing blood drives, and managing public appeals |
+| Alerts, plans and the till | Sending an alert and the page of one alert, registering a thalassaemia patient and the page of one care plan, the partner shop's gift till, and what staff see of appointments, rides, gifts, alerts and care plans |
 | Messages | Mistakes in forms, and the server's sign-in, sign-up and account messages |
 
-Every other screen is **still in English**. Those are the other screens of staff, hospitals, the lab, partner shops and admins (for example the gift till, sending an alert, thalassaemia plans, and the control panel). Every screen a visitor or a donor uses is in Urdu.
+Only two things are **still in English**: the admin control panel and the activity log. Every other screen, for visitors, donors, staff, hospitals, the lab and partner shops, is in Urdu.
 
 A screen that is not translated yet is not shown half and half. It stays wholly in English and left to right, inside the Urdu menu, with one line in Urdu at the top that says so. Mixing the two would mirror English sentences and tables, which is harder to read than plain English.
 

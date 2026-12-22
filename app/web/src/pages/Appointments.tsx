@@ -2,6 +2,7 @@
 // ones behind. Blood bank staff see the day's list for a centre and check
 // people in. Auditors may read that list.
 import { rich, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { reasonText } from '../components/DonorRecord';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -202,7 +203,7 @@ type Step = 'arrive' | 'undo-arrive' | 'defer' | 'cancel';
 function VisitRow({ visit, onDone }: { visit: Visit; onDone: (message: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const name = visit.donor?.fullName ?? 'this donor';
+  const name = visit.donor ? ltr(visit.donor.fullName) : t('this donor');
 
   async function act(step: Step, message: string) {
     setBusy(true);
@@ -229,9 +230,9 @@ function VisitRow({ visit, onDone }: { visit: Visit; onDone: (message: string) =
         {visit.donor ? (
           <>
             <Link to={`/donors/${visit.donor.id}`} className="font-medium text-blue-800 underline">
-              {visit.donor.fullName}
+              <bdi>{visit.donor.fullName}</bdi>
             </Link>
-            <span className="block text-slate-600 tabular-nums">{visit.donor.cnic}</span>
+            <bdi dir="ltr" className="block text-slate-600 tabular-nums rtl:text-end">{visit.donor.cnic}</bdi>
           </>
         ) : (
           '–'
@@ -244,22 +245,22 @@ function VisitRow({ visit, onDone }: { visit: Visit; onDone: (message: string) =
         <VisitChip status={visit.status} />
         {visit.arrivedAt && visit.status === 'ARRIVED' && (
           <span className="mt-1 block text-slate-600">
-            at {clockText(visit.arrivedAt)}
-            {visit.checkedInWith === 'CARD' ? ', by card' : ''}
+            {t('at {time}', { time: clockText(visit.arrivedAt) })}
+            {visit.checkedInWith === 'CARD' ? t(', by card') : ''}
           </span>
         )}
       </td>
       <td className="px-4 py-3">
         <div className="flex flex-wrap gap-2">
-          {visit.can.arrive && action('arrive', 'Check in', `${name} is checked in.`, true)}
+          {visit.can.arrive && action('arrive', t('Check in'), t('{name} is checked in.', { name }), true)}
           {visit.can.undoArrive && visit.donor && (
             <Link to={`/donors/${visit.donor.id}`} className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
               {t('Record donation')}
             </Link>
           )}
-          {visit.can.defer && action('defer', 'Did not give', `Noted: ${name} came but did not give blood today.`)}
-          {visit.can.undoArrive && action('undo-arrive', 'Undo check-in', `The check-in of ${name} was taken back.`)}
-          {visit.can.cancel && action('cancel', 'Cancel', `The visit of ${name} was cancelled.`)}
+          {visit.can.defer && action('defer', t('Did not give'), t('Noted: {name} came but did not give blood today.', { name }))}
+          {visit.can.undoArrive && action('undo-arrive', t('Undo check-in'), t('The check-in of {name} was taken back.', { name }))}
+          {visit.can.cancel && action('cancel', t('Cancel'), t('The visit of {name} was cancelled.', { name }))}
         </div>
         {error && <p className="mt-2 text-sm font-medium text-red-700">{error}</p>}
       </td>
@@ -319,13 +320,17 @@ function DayAppointments() {
         {data && (
           <div role="group" aria-label={t('Move to another day')} className="flex flex-wrap gap-2">
             <Button type="button" variant="secondary" onClick={() => show({ day: shiftDay(data.day, -1) })}>
-              <span aria-hidden="true">←&nbsp;</span>Day before
+              <span aria-hidden="true" className="rtl:hidden">←&nbsp;</span>
+              <span aria-hidden="true" className="ltr:hidden">→&nbsp;</span>
+              {t('Day before')}
             </Button>
             <Button type="button" variant="secondary" onClick={() => show({ day: null })} disabled={data.day === data.today}>
-              Today
+              {t('Today')}
             </Button>
             <Button type="button" variant="secondary" onClick={() => show({ day: shiftDay(data.day, 1) })}>
-              Day after<span aria-hidden="true">&nbsp;→</span>
+              {t('Day after')}
+              <span aria-hidden="true" className="rtl:hidden">&nbsp;→</span>
+              <span aria-hidden="true" className="ltr:hidden">&nbsp;←</span>
             </Button>
           </div>
         )}
@@ -338,20 +343,21 @@ function DayAppointments() {
           <>
             <h2 className="text-lg font-semibold">
               {dayLong(data.day)}
-              {data.day === data.today && <span className="font-normal text-slate-600"> (today)</span>}
+              {data.day === data.today && <span className="font-normal text-slate-600"> {t('(today)')}</span>}
             </h2>
             {!data.open && <Alert kind="info">{t('The centres are closed on Sundays.')}</Alert>}
             <p className="text-sm text-slate-700">
-              {counts.booked} still to come, {counts.arrived} checked in, {counts.donated} gave blood, {counts.deferred} came and did not give, {counts.missed}{' '}
-              missed, {counts.cancelled} cancelled.
+              {t('{booked} still to come, {arrived} checked in, {donated} gave blood, {deferred} came and did not give, {missed} missed, {cancelled} cancelled.', {
+                booked: counts.booked, arrived: counts.arrived, donated: counts.donated, deferred: counts.deferred, missed: counts.missed, cancelled: counts.cancelled,
+              })}
             </p>
             {data.items.length === 0 ? (
               <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-700">
-                Nobody is booked at {data.centre.name} on {dayShort(data.day)}.
+                {t('Nobody is booked at {centre} on {day}.', { centre: ltr(data.centre.name), day: dayShort(data.day) })}
               </p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-left text-sm">
+                <table className="w-full text-start text-sm">
                   <thead className="bg-slate-100 text-slate-700">
                     <tr>
                       <th scope="col" className="px-4 py-2">{t('Time')}</th>
