@@ -1,4 +1,4 @@
-// Small pieces the parts of the home page share, so they line up and read alike.
+// Small pieces the public pages share, so they line up and read alike.
 import type { ReactNode } from 'react';
 
 /** The same side margins and widest width as the signed-in screens. */
@@ -7,8 +7,9 @@ export function Container({ children, className = '' }: { children: ReactNode; c
 }
 
 /**
- * The heading of one part of the page: a short label saying what kind of
- * part it is, the heading, and a sentence under it.
+ * The heading of one part of a page: a short label saying what kind of part
+ * it is, then the heading in large type. A sentence under it is optional,
+ * and most parts do without one: the heading should say enough.
  */
 export function SectionHeading({
   id,
@@ -27,14 +28,14 @@ export function SectionHeading({
 }) {
   return (
     <div className={`max-w-2xl ${center ? 'mx-auto text-center' : ''}`}>
-      <p className={`text-sm font-semibold uppercase tracking-widest ${onDark ? 'text-brand-300' : 'text-brand-700'}`}>{label}</p>
+      <p className={`text-sm font-semibold uppercase tracking-[0.2em] ${onDark ? 'text-brand-300' : 'text-brand-700'}`}>{label}</p>
       <h2
         id={id}
-        className={`mt-2 text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl ${onDark ? 'text-white' : 'text-slate-950'}`}
+        className={`mt-3 text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl ${onDark ? 'text-white' : 'text-slate-950'}`}
       >
         {title}
       </h2>
-      {children && <p className={`mt-4 text-lg leading-relaxed ${onDark ? 'text-slate-300' : 'text-slate-700'}`}>{children}</p>}
+      {children && <p className={`mt-5 text-lg leading-relaxed ${onDark ? 'text-slate-300' : 'text-slate-700'}`}>{children}</p>}
     </div>
   );
 }
@@ -50,3 +51,6 @@ export function BloodDrop({ group, className = '' }: { group: string; className?
     </span>
   );
 }
+
+/** A link inside a sentence. Blue and underlined, so it reads as a link without relying on colour alone. */
+export const textLink = 'font-semibold text-blue-800 underline underline-offset-2 hover:text-blue-950';

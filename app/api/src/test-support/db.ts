@@ -6,6 +6,7 @@ export async function emptyDatabase(): Promise<void> {
   await prisma.auditLog.deleteMany();
   await prisma.failedIdentityCheck.deleteMany();
   await emptySupply();
+  await emptyCommunity();
   await prisma.donor.deleteMany();
   await prisma.user.deleteMany();
   await prisma.hospital.deleteMany();
@@ -24,4 +25,10 @@ export async function emptySupply(): Promise<void> {
 export async function emptyVisits(): Promise<void> {
   await prisma.appointment.deleteMany();
   await prisma.donorCard.deleteMany();
+}
+
+/** Removes every invite and community row. Donors, and their donations, stay. */
+export async function emptyCommunity(): Promise<void> {
+  await prisma.referral.deleteMany();
+  await prisma.communityProfile.deleteMany();
 }

@@ -59,7 +59,9 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
     return <p className="text-sm text-slate-600">No donations on record yet.</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200">
+    // On a narrow screen the table scrolls sideways inside this frame. The frame can
+    // take the keyboard, so someone without a mouse can scroll it with the arrow keys.
+    <div className="overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="Donations">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-100 text-slate-700">
           <tr>

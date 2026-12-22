@@ -105,7 +105,7 @@ export function PageTitle({ title, tabTitle, children }: { title: string; tabTit
   useDocumentTitle(tabTitle ?? title);
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-950">{title}</h1>
       {children}
     </div>
   );

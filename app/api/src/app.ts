@@ -8,6 +8,7 @@ import { accountRouter } from './routes/account.js';
 import { appointmentsRouter } from './routes/appointments.js';
 import { authRouter } from './routes/auth.js';
 import { cardRouter } from './routes/card.js';
+import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
@@ -36,6 +37,10 @@ export function createApp() {
   app.use('/api/appointments', appointmentsRouter);
   app.use('/api/card', cardRouter);
   app.use('/api/rewards', rewardsRouter);
+  // Invites, the university leaderboard and "reached a hospital" updates.
+  app.use('/api/community', communityRouter);
+  app.use('/api/invites', invitesRouter);
+  app.use('/api/leaderboard', leaderboardRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 

@@ -69,17 +69,33 @@ html {
   }
 }
 
-/* The soft red glow and fine dots behind the top of the home page. */
+/* The soft red glow behind the top of the public pages. */
 .hero-backdrop {
   background:
-    radial-gradient(58rem 30rem at 88% -8%, rgb(254 202 202 / 0.55), transparent 62%),
-    radial-gradient(40rem 26rem at -12% 8%, rgb(254 226 226 / 0.7), transparent 60%),
+    radial-gradient(52rem 30rem at 92% 0%, rgb(254 202 202 / 0.5), transparent 62%),
+    radial-gradient(40rem 26rem at -12% 12%, rgb(254 226 226 / 0.65), transparent 60%),
     #fff;
 }
-.hero-dots {
-  background-image: radial-gradient(rgb(15 23 42 / 0.1) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(to bottom, #000, transparent 78%);
+
+/* The drops in the picture at the top of the home page rise and settle,
+   slowly, in three layers that each move at their own moment. A layer is
+   moved as one finished picture (the browser does not redraw it), so the
+   movement costs a phone almost nothing. People who have asked their device
+   to reduce motion get a still picture. */
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    animation: drift 7s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2%);
+    }
+  }
 }
 
 /* The dark band about data protection: blue-black with a hint of the brand red. */
