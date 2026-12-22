@@ -34,7 +34,7 @@ export function InviteLanding() {
   const isDonor = user?.role === 'DONOR';
 
   function start() {
-    if (code) keepInvite(code);
+    if (code && !broken) keepInvite(code);
     navigate('/register');
   }
 
