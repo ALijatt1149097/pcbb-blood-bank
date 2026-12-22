@@ -50,6 +50,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Blood stock: every donation becomes a numbered bag with an expiry date. The lab records five screening tests before a bag can be used. Stock is counted per blood group, with warnings for groups running low and bags to use first
 - Hospital requests: a ward asks for blood for a patient, the blood bank approves and reserves the oldest suitable bags, sends them, and the ward confirms delivery. A hospital sees only its own requests
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
+- Continue with Google: an optional second way to sign in (off until the two Google values are added). A new person still passes the NADRA check once. See [`docs/network-security/GOOGLE-SIGN-IN.md`](docs/network-security/GOOGLE-SIGN-IN.md)
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request
 - 126 automated API tests and 85 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
