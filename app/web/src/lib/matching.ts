@@ -3,6 +3,7 @@
 // The server enforces the permissions. The helpers here only decide what
 // to show.
 import type { Role, Urgency } from '../api';
+import { msg, t } from './i18n';
 
 export const isDonorAccount = (role: Role) => role === 'DONOR';
 /** May open the blood bank's list of alerts. */
@@ -142,13 +143,13 @@ export interface RequestAlert {
 // ------------------------------------------------------------- Family circle
 
 export const RELATION_LABELS: Record<string, string> = {
-  PARENT: 'Parent',
-  SPOUSE: 'Husband or wife',
-  CHILD: 'Child',
-  SIBLING: 'Brother or sister',
-  GRANDPARENT: 'Grandparent',
-  RELATIVE: 'Other relative',
-  FRIEND: 'Friend',
+  PARENT: msg('Parent'),
+  SPOUSE: msg('Husband or wife'),
+  CHILD: msg('Child'),
+  SIBLING: msg('Brother or sister'),
+  GRANDPARENT: msg('Grandparent'),
+  RELATIVE: msg('Other relative'),
+  FRIEND: msg('Friend'),
 };
 
 export interface FamilyMember {
@@ -185,18 +186,18 @@ export type CarePlanStatus = 'ACTIVE' | 'PAUSED' | 'ENDED';
 export type PanelStatus = 'INVITED' | 'ACTIVE' | 'DECLINED' | 'LEFT' | 'REMOVED';
 export type VisitState = 'COVERED' | 'SHORT' | 'FROM_STOCK';
 
-export const PLAN_STATUS_LABELS: Record<CarePlanStatus, string> = { ACTIVE: 'Running', PAUSED: 'Paused', ENDED: 'Ended' };
+export const PLAN_STATUS_LABELS: Record<CarePlanStatus, string> = { ACTIVE: msg('Running'), PAUSED: msg('Paused'), ENDED: msg('Ended') };
 export const PANEL_STATUS_LABELS: Record<PanelStatus, string> = {
-  INVITED: 'Invited, no answer yet',
-  ACTIVE: 'On the panel',
-  DECLINED: 'Said no',
-  LEFT: 'Stepped down',
-  REMOVED: 'Taken off',
+  INVITED: msg('Invited, no answer yet'),
+  ACTIVE: msg('On the panel'),
+  DECLINED: msg('Said no'),
+  LEFT: msg('Stepped down'),
+  REMOVED: msg('Taken off'),
 };
 export const VISIT_STATE_LABELS: Record<VisitState, string> = {
-  COVERED: 'Donor ready',
-  SHORT: 'No donor yet',
-  FROM_STOCK: 'From stock',
+  COVERED: msg('Donor ready'),
+  SHORT: msg('No donor yet'),
+  FROM_STOCK: msg('From stock'),
 };
 
 export interface PanelCounts {
@@ -306,9 +307,9 @@ export interface OwnProgramme {
 }
 
 /** 1 donor, 2 donors. */
-export const donors = (count: number): string => `${count} ${count === 1 ? 'donor' : 'donors'}`;
+export const donors = (count: number): string => (count === 1 ? t('1 donor') : t('{n} donors', { n: count }));
 
 /** "every 28 days" reads better as "every 4 weeks" when it divides evenly. */
 export function everyText(days: number): string {
-  return days % 7 === 0 ? `every ${days / 7} weeks` : `every ${days} days`;
+  return days % 7 === 0 ? t('every {n} weeks', { n: days / 7 }) : t('every {n} days', { n: days });
 }

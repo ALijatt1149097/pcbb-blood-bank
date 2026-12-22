@@ -3,7 +3,7 @@
 // entries, the note on a request's page, the numbers on the dashboard.
 //
 // As elsewhere, every label carries an icon and words as well as a colour.
-import { t, tc } from '../lib/i18n';
+import { msg, t, tc } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
@@ -26,26 +26,26 @@ import { Alert, ButtonLink, Card, Figure, Figures } from './ui';
 export function AlertStateChip({ open, endedBecause }: { open: boolean; endedBecause: string | null }) {
   return open ? (
     <Chip tone="red" icon={BellRing}>
-      Asking donors
+      {t('Asking donors')}
     </Chip>
   ) : (
     <Chip tone="grey" icon={Ban}>
-      {endedBecause ?? 'Closed'}
+      {t(endedBecause ?? 'Closed')}
     </Chip>
   );
 }
 
 const RESPONSE_LOOK: Record<AlertResponse, { label: string; tone: 'green' | 'grey' | 'amber'; icon: LucideIcon }> = {
-  COMING: { label: 'Coming', tone: 'green', icon: CircleCheck },
-  DECLINED: { label: 'Cannot come', tone: 'grey', icon: CircleX },
-  NONE: { label: 'No answer yet', tone: 'amber', icon: Hourglass },
+  COMING: { label: msg('Coming'), tone: 'green', icon: CircleCheck },
+  DECLINED: { label: msg('Cannot come'), tone: 'grey', icon: CircleX },
+  NONE: { label: msg('No answer yet'), tone: 'amber', icon: Hourglass },
 };
 
 export function ResponseChip({ response }: { response: AlertResponse }) {
   const look = RESPONSE_LOOK[response];
   return (
     <Chip tone={look.tone} icon={look.icon}>
-      {look.label}
+      {t(look.label)}
     </Chip>
   );
 }
@@ -59,7 +59,7 @@ const PLAN_LOOK: Record<CarePlanStatus, { tone: 'green' | 'amber' | 'grey'; icon
 export function PlanChip({ status }: { status: CarePlanStatus }) {
   return (
     <Chip tone={PLAN_LOOK[status].tone} icon={PLAN_LOOK[status].icon}>
-      {PLAN_STATUS_LABELS[status]}
+      {t(PLAN_STATUS_LABELS[status])}
     </Chip>
   );
 }
@@ -73,7 +73,7 @@ const VISIT_LOOK: Record<VisitState, { tone: 'green' | 'red' | 'blue'; icon: Luc
 export function VisitChip({ state }: { state: VisitState }) {
   return (
     <Chip tone={VISIT_LOOK[state].tone} icon={VISIT_LOOK[state].icon}>
-      {VISIT_STATE_LABELS[state]}
+      {t(VISIT_STATE_LABELS[state])}
     </Chip>
   );
 }
@@ -89,7 +89,7 @@ const PANEL_LOOK: Record<PanelStatus, { tone: 'green' | 'amber' | 'grey'; icon: 
 export function PanelChip({ status }: { status: PanelStatus }) {
   return (
     <Chip tone={PANEL_LOOK[status].tone} icon={PANEL_LOOK[status].icon}>
-      {PANEL_STATUS_LABELS[status]}
+      {t(PANEL_STATUS_LABELS[status])}
     </Chip>
   );
 }
@@ -99,14 +99,14 @@ export function ByStaffNote() {
   return (
     <span className="mt-1 flex items-center gap-1 text-xs text-slate-600">
       <PhoneCall className="h-3 w-3" aria-hidden="true" />
-      By phone, typed in by staff
+      {t('By phone, typed in by staff')}
     </span>
   );
 }
 
 /** "3 coming, 2 cannot, 9 no answer yet" in one line. */
 export function answersText(counts: AlertCounts): string {
-  return `${counts.coming} coming, ${counts.declined} cannot, ${counts.waiting} no answer yet`;
+  return t('{coming} coming, {declined} cannot, {waiting} no answer yet', { coming: counts.coming, declined: counts.declined, waiting: counts.waiting });
 }
 
 // ---------------------------------------------------------------------- Menu
