@@ -142,7 +142,7 @@ Wazuh is a free, open monitoring system. Agents on the other machines send it th
 2. Install Wazuh with the single-machine quickstart. Copy the current command from the official page, because the version number changes: <https://documentation.wazuh.com/current/quickstart.html>. Write down the admin password it prints at the end.
 3. Open `https://10.10.40.10` from a browser on MGMT.
 4. In the dashboard choose **Deploy new agent**, pick Linux, and enter 10.10.40.10 as the server. It gives you one command. Run it on PCBB and on each staff PC.
-5. Send the firewall's log to it as well. In pfSense: **Status > System Logs > Settings > Remote Logging**, server `10.10.40.10:514`, tick "Firewall Events". On MONITOR, add this inside `/var/ossec/etc/ossec.conf` and restart with `sudo systemctl restart wazuh-manager`:
+5. Send the firewall's log to it as well. In pfSense: **Status > System Logs > Settings > Remote Logging**, server `10.10.40.10:514`, tick "Everything". On MONITOR, add this inside `/var/ossec/etc/ossec.conf` and restart with `sudo systemctl restart wazuh-manager`:
 
 ```xml
 <remote>
@@ -201,7 +201,7 @@ The firewall rules only look at addresses and ports. Suricata is a free **intrus
 3. **Interfaces > Add:** choose OUTSIDE, tick "Send Alerts to System Log", save. On its **Categories** tab tick `emerging-scan` and `emerging-policy` to begin with. Start the interface (the green arrow). Do the same for STAFF.
 4. Leave "Block Offenders" off. In a lab you want to see the alert, not lose your own test machine.
 
-Because alerts go to the system log, and the system log already goes to MONITOR (tick "Everything" under Remote Logging), they appear in Wazuh too.
+Because alerts go to the system log, and the system log already goes to MONITOR, they appear in Wazuh too.
 
 One honest limit to write in the report: the traffic to PCBB is encrypted, so Suricata sees who connects, how often and in what pattern, but not the pages inside. What happens inside is covered by PCBB's own checks and its log, which is why the three rules above exist.
 
