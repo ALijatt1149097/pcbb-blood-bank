@@ -1,7 +1,7 @@
 // Small pieces of behaviour shared by several screens.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { api } from '../api';
+import { api, errorMessage } from '../api';
 import type { DonationRules } from './eligibility';
 
 const SITE_NAME = 'PCBB Blood Bank';
@@ -86,4 +86,35 @@ export function useActiveSection(ids: readonly string[]): string | null {
     return () => observer.disconnect();
   }, [key]);
   return active;
+}
+
+/**
+ * Loads something from the API when a screen opens, and again whenever the
+ * path changes (another page of a list, another filter). `reload` fetches
+ * it afresh, for example after a button changed it. `put` shows an answer
+ * the screen already has, such as the one a button press got back.
+ *
+ * A null path means "nothing to load", for a part of a screen that this
+ * person's role does not use.
+ */
+export function useLoad<T>(path: string | null) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState('');
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    if (path === null) return;
+    // If the path changes before the answer arrives, the late answer is dropped.
+    let current = true;
+    setError('');
+    api<T>(path)
+      .then((answer) => current && setData(answer))
+      .catch((e) => current && setError(errorMessage(e)));
+    return () => {
+      current = false;
+    };
+  }, [path, round]);
+
+  const reload = useCallback(() => setRound((n) => n + 1), []);
+  return { data, error, reload, put: setData };
 }

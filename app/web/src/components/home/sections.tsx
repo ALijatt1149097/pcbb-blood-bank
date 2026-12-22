@@ -82,7 +82,7 @@ const PARTIES: { icon: LucideIcon; title: string; text: string; can: { text: str
     can: [
       { text: 'Register donors and record each donation', ready: true },
       { text: 'Search the register by name, city or blood group', ready: true },
-      { text: 'Track stock by blood group and expiry date', ready: false },
+      { text: 'Track stock by blood group and expiry date', ready: true },
     ],
   },
   {
@@ -91,8 +91,8 @@ const PARTIES: { icon: LucideIcon; title: string; text: string; can: { text: str
     text: 'Wards that need blood for their patients, quickly and safely.',
     can: [
       { text: 'Staff accounts linked to their hospital', ready: true },
-      { text: 'Request blood for a patient', ready: false },
-      { text: 'Follow a request from approval to delivery', ready: false },
+      { text: 'Request blood for a patient', ready: true },
+      { text: 'Follow a request from approval to delivery', ready: true },
     ],
   },
 ];

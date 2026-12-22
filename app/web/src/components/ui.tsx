@@ -140,10 +140,12 @@ export function PasswordField(props: Omit<Parameters<typeof Field>[0], 'type'>) 
 export function Select({
   label,
   hint,
+  error,
   id,
   children,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; id: string }) {
+}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; error?: string; id: string }) {
+  const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-slate-800">
@@ -151,15 +153,21 @@ export function Select({
       </label>
       <select
         id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
         {...props}
-        className="mt-1 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 text-base"
+        className={`mt-1 block min-h-11 w-full rounded-lg border bg-white px-3 text-base ${error ? 'border-red-600' : 'border-slate-500'}`}
       >
         {children}
       </select>
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
           {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="mt-1 text-sm font-medium text-red-700">
+          {error}
         </p>
       )}
     </div>

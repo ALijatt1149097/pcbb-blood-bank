@@ -24,7 +24,7 @@ function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void 
     if (!donor.bloodGroup && !form.bloodGroup) return setError('Choose the tested blood group');
     setBusy(true);
     try {
-      const result = await api<{ bagNumber: string }>(`/donors/${donor.id}/donations`, {
+      const result = await api<{ bagNumber: string; inStock: boolean }>(`/donors/${donor.id}/donations`, {
         method: 'POST',
         body: {
           donatedAt: form.donatedAt,
@@ -35,7 +35,11 @@ function RecordDonation({ donor, onSaved }: { donor: Donor; onSaved: () => void 
           notes: form.notes || null,
         },
       });
-      setSaved(`Donation recorded. Bag number ${result.bagNumber}.`);
+      setSaved(
+        `Donation recorded. Bag number ${result.bagNumber}. ${
+          result.inStock ? 'The bag is now waiting for the lab to test it.' : 'It is past its shelf life, so no bag was added to stock.'
+        }`,
+      );
       setForm({ ...form, hemoglobin: '', notes: '' });
       onSaved();
     } catch (e) {

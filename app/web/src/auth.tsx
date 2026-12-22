@@ -51,3 +51,9 @@ export function useAuth(): AuthState {
 // The server enforces permissions. These helpers only decide what to show.
 export const canReadDonors = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'LAB_TECH', 'AUDITOR'].includes(role);
 export const canRegisterDonors = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
+/** May open the stock screens and look at bags one by one. */
+export const canSeeStock = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'LAB_TECH', 'AUDITOR'].includes(role);
+export const canTestBags = (role: Role) => ['SUPER_ADMIN', 'LAB_TECH'].includes(role);
+export const canRemoveBags = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
+export const canSeeRequests = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR', 'HOSPITAL_STAFF'].includes(role);
+export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
