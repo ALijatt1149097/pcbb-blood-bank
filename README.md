@@ -50,14 +50,16 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Blood stock: every donation becomes a numbered bag with an expiry date. The lab records five screening tests before a bag can be used. Stock is counted per blood group, with warnings for groups running low and bags to use first
 - Hospital requests: a ward asks for blood for a patient, the blood bank approves and reserves the oldest suitable bags, sends them, and the ward confirms delivery. A hospital sees only its own requests
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
+- Admin control panel (super admin): system health, staff accounts with one-time codes instead of passwords set by the admin, turning accounts off, hospitals, an announcement on every page, pausing sign-up
+- Activity log on screen for the auditor and the super admin: who did what, when and from which address, with filters
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request
-- 126 automated API tests and 85 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
+- 209 automated API tests and 124 web tests (including accessibility checks of the home page, the donor guide, the stock and request screens and the admin screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
-Next: simulated payment, screens to manage staff accounts. See `docs/PLAN.md`.
+Next: simulated payment. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md). The admin control panel and the activity log are in [`docs/software-engineering/ADMIN-PANEL.md`](docs/software-engineering/ADMIN-PANEL.md), and running the live site day to day is in [`docs/cloud/OPERATIONS.md`](docs/cloud/OPERATIONS.md).
 
 ## Run it with Docker (easiest)
 
