@@ -7,7 +7,9 @@ import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { appealsRouter } from './routes/appeals.js';
 import { alertsRouter } from './routes/alerts.js';
+import { appointmentsRouter } from './routes/appointments.js';
 import { authRouter } from './routes/auth.js';
+import { cardRouter } from './routes/card.js';
 import { carePlansRouter } from './routes/carePlans.js';
 import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
@@ -16,6 +18,7 @@ import { googleRouter } from './routes/google.js';
 import { familyRouter } from './routes/family.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
+import { rewardsRouter } from './routes/rewards.js';
 import { ridesRouter } from './routes/rides.js';
 import { stockRouter } from './routes/stock.js';
 
@@ -48,6 +51,9 @@ export function createApp() {
   app.use('/api/alerts', alertsRouter);
   app.use('/api/family', familyRouter);
   app.use('/api/care-plans', carePlansRouter);
+  app.use('/api/appointments', appointmentsRouter);
+  app.use('/api/card', cardRouter);
+  app.use('/api/rewards', rewardsRouter);
   // Invites, the university leaderboard and "reached a hospital" updates.
   app.use('/api/community', communityRouter);
   app.use('/api/invites', invitesRouter);

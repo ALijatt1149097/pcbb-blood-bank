@@ -162,7 +162,22 @@ The public sees which blood is needed, how much, where and by when. It never see
 A signed-in donor presses **I can donate** and agrees to share their name and number. Only then do the donor and the person who posted the appeal see each other's number, and only until the appeal ends. The person who posted it can also **ask a matching donor directly**. Those donors are listed by blood group and city only, and only if they switched this on.
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/PUBLIC-APPEALS.md`](software-engineering/PUBLIC-APPEALS.md).
-A donor can also book a free ride to the donation centre and home, and gets a thank-you gift after donating, which a partner fruit shop hands over against a one-time code. The ride companies and the shops are simulated inside the app. See [`docs/software-engineering/RIDES-AND-GIFTS.md`](software-engineering/RIDES-AND-GIFTS.md).
+
+## Rides and gifts
+
+A donor can book a free ride to the donation centre and home, and gets a thank-you gift after donating, which a partner fruit shop hands over against a one-time code. The ride companies and the shops are simulated inside the app. See [`docs/software-engineering/RIDES-AND-GIFTS.md`](software-engineering/RIDES-AND-GIFTS.md).
+
+## Appointments, the donor card and rewards
+
+A donor books a visit under **Appointments**: a centre, a day and a half-hour time (`app/web/src/pages/AppointmentNew.tsx`). The screen shows how many places are free before anything is chosen. Each time has four chairs, and the database itself refuses to give the same chair twice, so a time can never be overbooked, even when two people press "Book" in the same instant.
+
+Under **My card** the donor has a QR code. Inside it is a random card number and a signature that only the server can make. There is no name and no CNIC in it. At the **Desk** screen staff scan it with a camera or a handheld scanner, see the donor's record and check them in. The code is drawn and read inside the browser, with no other website involved.
+
+Under **Rewards** the donor sees points (100 for a donation, 20 more for a visit that was booked and kept), a level, badges and a certificate to print. None of that is stored: it is worked out from the donation records each time, so it can never disagree with them.
+
+A visit closes by itself. When staff record a donation, the visit of that day becomes "gave blood". When the day passes without one, it becomes "missed". There is no nightly job.
+
+The rules, the security decisions and the tests are in [`docs/software-engineering/APPOINTMENTS-CARD-REWARDS.md`](software-engineering/APPOINTMENTS-CARD-REWARDS.md).
 
 ## How personal data is protected
 

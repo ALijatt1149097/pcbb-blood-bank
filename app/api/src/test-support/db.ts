@@ -18,6 +18,7 @@ export async function emptySupply(): Promise<void> {
   await emptyAppeals();
   await emptyCare();
   await emptyMatching();
+  await emptyVisits();
   await prisma.requestEvent.deleteMany();
   await prisma.bloodUnit.deleteMany();
   await prisma.bloodRequest.deleteMany();
@@ -46,6 +47,12 @@ export async function emptyMatching(): Promise<void> {
   await prisma.carePlan.deleteMany();
   await prisma.familyMember.deleteMany();
   await prisma.donorPreference.deleteMany();
+}
+
+/** Removes every appointment and donor card. They point at donors and donations, so they go first. */
+export async function emptyVisits(): Promise<void> {
+  await prisma.appointment.deleteMany();
+  await prisma.donorCard.deleteMany();
 }
 
 /** Removes every invite and community row. Donors, and their donations, stay. */

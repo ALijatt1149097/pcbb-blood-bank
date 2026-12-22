@@ -31,7 +31,8 @@ set -euo pipefail
 #   5: public appeals for donors, accounts for 30 of the demo donors
 #   6: partner fruit shops, two shop accounts, thank-you gifts, donor rides,
 #      regular donors, thalassaemia care plans, donor alerts, a family circle
-#      for the demo donor, a third hospital account
+#      for the demo donor, a third hospital account, appointments (two weeks
+#      behind and two weeks ahead), and the demo donor's visits and donor card
 DEMO_DATA_VERSION=6
 
 # Adds a random secret to the env file when it is not there yet.

@@ -2,7 +2,18 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
-import { canOverseeAppeals, canReadDonors, canSeeRequests, canSeeStock, hasCommunity, hasOwnAppeals, useAuth } from '../auth';
+import {
+  canOverseeAppeals,
+  canReadDonors,
+  canSeeRequests,
+  canSeeStock,
+  canSeeVisits,
+  canWorkDesk,
+  hasCommunity,
+  hasOwnAppeals,
+  isDonor,
+  useAuth,
+} from '../auth';
 import { canSeeGifts, canSeeRides, isPartnerShop } from '../lib/care';
 import { InviteCarryOver, useUnseenUpdates } from './community';
 import { MatchingLinks } from './matching';
@@ -79,6 +90,26 @@ export function Layout() {
               </NavLink>
             )}
             <MatchingLinks role={user.role} className={link} />
+            {canSeeVisits(user.role) && (
+              <NavLink to="/appointments" className={link}>
+                Appointments
+              </NavLink>
+            )}
+            {canWorkDesk(user.role) && (
+              <NavLink to="/desk" className={link}>
+                Desk
+              </NavLink>
+            )}
+            {isDonor(user.role) && (
+              <NavLink to="/card" className={link}>
+                My card
+              </NavLink>
+            )}
+            {isDonor(user.role) && (
+              <NavLink to="/rewards" className={link}>
+                Rewards
+              </NavLink>
+            )}
             {hasCommunity(user.role) && (
               <NavLink to="/community" className={link}>
                 Community

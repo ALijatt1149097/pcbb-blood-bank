@@ -3,13 +3,17 @@ import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
 import {
+  canBookVisits,
   canOverseeAppeals,
   canReadDonors,
   canRegisterDonors,
   canRequestBlood,
   canSeeRequests,
   canSeeStock,
+  canSeeVisits,
+  canWorkDesk,
   hasCommunity,
+  isDonor,
   useAuth,
 } from './auth';
 import { Layout } from './components/Layout';
@@ -36,8 +40,12 @@ const Alerts = lazyPage(() => import('./pages/Alerts').then((m) => m.Alerts));
 const CarePlanDetail = lazyPage(() => import('./pages/CarePlanDetail').then((m) => m.CarePlanDetail));
 const CarePlanNew = lazyPage(() => import('./pages/CarePlanNew').then((m) => m.CarePlanNew));
 const CarePlans = lazyPage(() => import('./pages/CarePlans').then((m) => m.CarePlans));
+const AppointmentNew = lazyPage(() => import('./pages/AppointmentNew').then((m) => m.AppointmentNew));
+const Appointments = lazyPage(() => import('./pages/Appointments').then((m) => m.Appointments));
 const Community = lazyPage(() => import('./pages/Community').then((m) => m.Community));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
+const Desk = lazyPage(() => import('./pages/Desk').then((m) => m.Desk));
+const DonorCard = lazyPage(() => import('./pages/DonorCard').then((m) => m.DonorCard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
 const InviteLanding = lazyPage(() => import('./pages/InviteLanding').then((m) => m.InviteLanding));
@@ -53,6 +61,7 @@ const RegisterGoogle = lazyPage(() => import('./pages/RegisterGoogle').then((m) 
 const RequestDetail = lazyPage(() => import('./pages/RequestDetail').then((m) => m.RequestDetail));
 const RequestNew = lazyPage(() => import('./pages/RequestNew').then((m) => m.RequestNew));
 const Requests = lazyPage(() => import('./pages/Requests').then((m) => m.Requests));
+const Rewards = lazyPage(() => import('./pages/Rewards').then((m) => m.Rewards));
 const RideDetail = lazyPage(() => import('./pages/RideDetail').then((m) => m.RideDetail));
 const RideNew = lazyPage(() => import('./pages/RideNew').then((m) => m.RideNew));
 const Rides = lazyPage(() => import('./pages/Rides').then((m) => m.Rides));
@@ -161,6 +170,20 @@ export function App() {
             </Route>
             <Route element={<Protected allow={canSeeCarePlans} />}>
               <Route path="/thalassaemia/:id" element={<CarePlanDetail />} />
+            </Route>
+            {/* Appointments, the donor card and rewards. */}
+            <Route element={<Protected allow={canBookVisits} />}>
+              <Route path="/appointments/new" element={<AppointmentNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeVisits} />}>
+              <Route path="/appointments" element={<Appointments />} />
+            </Route>
+            <Route element={<Protected allow={canWorkDesk} />}>
+              <Route path="/desk" element={<Desk />} />
+            </Route>
+            <Route element={<Protected allow={isDonor} />}>
+              <Route path="/card" element={<DonorCard />} />
+              <Route path="/rewards" element={<Rewards />} />
             </Route>
           </Route>
         </Route>

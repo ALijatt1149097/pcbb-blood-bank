@@ -11,9 +11,11 @@
 # demo password) that signing in, reading donors, a donor's own record, the
 # blood stock, hospital requests and appeals work, that one hospital is
 # not shown another hospital's requests, that donor rides, thank-you
-# gifts and the partner shop till answer to the right people only, and that
+# gifts and the partner shop till answer to the right people only, that
 # donor alerts, the family circle and thalassaemia care plans reach only the
-# people they are for.
+# people they are for, that the desk gets the day's appointments and refuses
+# a forged donor card, and that a donor gets their own card and rewards but
+# cannot scan anyone else's.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -55,6 +57,12 @@ sign_in() {
 }
 # status <path>: the HTTP status code the signed-in person gets for a page of the API.
 status() { request --cookie "$jar" --output /dev/null --write-out '%{http_code}' "$base$1" || true; }
+
+# scan_card <code>: the HTTP status code the signed-in person gets for looking a donor card up.
+scan_card() {
+  request --cookie "$jar" --output /dev/null --write-out '%{http_code}' \
+    --header 'Content-Type: application/json' --data "{\"code\":\"$1\"}" "$base/api/card/scan" || true
+}
 
 echo "Checking $base"
 
@@ -141,6 +149,11 @@ check "The leaderboard lists universities only, never a person" lacks "$body" '"
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/invites/ZZZZZZZZ" || true)"
 check "An invite code that does not exist is refused (got $code, want 404)" contains "404 429" "$code"
 
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appointments/availability?centre=LHE" || true)"
+check "Appointments need a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/card" || true)"
+check "A donor card needs a login (got $code, want 401)" same "$code" 401
+
 # Nobody holds this CNIC. The API has to ask the ID service and then refuse.
 # (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
 code="$(request --output /dev/null --write-out '%{http_code}' \
@@ -191,6 +204,12 @@ if [[ -n "$password" ]]; then
   check "The blood bank sees the thalassaemia care plans" contains "$body" '"number":"PLAN-'
   code="$(status /api/family)"
   check "Blood bank staff cannot open anyone's family circle (got $code, want 403)" same "$code" 403
+  # Appointments and donor cards, as the desk of the blood bank sees them.
+  body="$(request --cookie "$jar" "$base/api/appointments?centre=LHE" || true)"
+  check "The desk gets the day's appointments of a centre" contains "$body" '"counts":{'
+  # A code in the right shape but with a made-up signature: it must not open anybody's record.
+  code="$(scan_card 'PCBB1.000000000000000000000000.000000000000000000000000')"
+  check "The desk refuses a forged donor card (got $code, want 422)" same "$code" 422
 
   # The demo donor signs in and sees their own donation history, and
   # nothing of the stock or the requests.
@@ -223,6 +242,19 @@ if [[ -n "$password" ]]; then
   check "A donor gets their invite code" contains "$body" '"invite":{"code":"'
   check "A donor is told when their blood reached a hospital" contains "$body" '"reachedOn":"'
   check "Invited friends are counted, never named" lacks "$body" '"fullName"'
+
+  # The donor's own appointments, card and rewards. The text inside the card's
+  # QR code is a card number and a signature, never the CNIC.
+  body="$(request --cookie "$jar" "$base/api/appointments/mine" || true)"
+  check "A donor sees their own appointments" contains "$body" '"booking":{'
+  body="$(request --cookie "$jar" "$base/api/card" || true)"
+  check "A donor gets their donor card" contains "$body" '"code":"PCBB1.'
+  body="$(request --cookie "$jar" "$base/api/rewards" || true)"
+  check "A donor sees their level and badges" contains "$body" '"badges":[{'
+  code="$(status '/api/appointments?centre=LHE')"
+  check "A donor is refused the appointment list of a centre (got $code, want 403)" same "$code" 403
+  code="$(scan_card 'PCBB1.000000000000000000000000.000000000000000000000000')"
+  check "A donor cannot scan donor cards (got $code, want 403)" same "$code" 403
 
   # A hospital sees its own requests and not those of another hospital. It
   # is told how much blood there is, but not about single bags.

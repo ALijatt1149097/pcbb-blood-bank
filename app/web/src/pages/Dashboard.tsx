@@ -12,6 +12,7 @@ import { DonorInboxNote, MatchingTiles } from '../components/matching';
 import { GroupBars, StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
 import { isPartnerShop } from '../lib/care';
+import { DonorShortcuts } from '../components/visits';
 import { useLoad } from '../lib/hooks';
 
 interface Stats {
@@ -41,6 +42,7 @@ function MyRecord() {
       <EligibilityNote donor={info.donor} />
       {/* A free ride to donate, and the thank-you gift after. */}
       <MyCare />
+      <DonorShortcuts />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card title="Your donor record">
           <DonorFacts donor={info.donor} />
