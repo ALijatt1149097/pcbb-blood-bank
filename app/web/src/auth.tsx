@@ -57,3 +57,9 @@ export const canTestBags = (role: Role) => ['SUPER_ADMIN', 'LAB_TECH'].includes(
 export const canRemoveBags = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
 export const canSeeRequests = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR', 'HOSPITAL_STAFF'].includes(role);
 export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
+/** Has a place on the appointment screens: donors for their own visits, staff for the day's list. */
+export const canSeeVisits = (role: Role) => ['DONOR', 'SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR'].includes(role);
+export const canBookVisits = (role: Role) => ['DONOR', 'SUPER_ADMIN', 'BANK_STAFF'].includes(role);
+/** Works at the donation desk: scans donor cards and checks people in. */
+export const canWorkDesk = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
+export const isDonor = (role: Role) => role === 'DONOR';

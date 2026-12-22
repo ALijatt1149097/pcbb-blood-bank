@@ -2,7 +2,9 @@
 import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
-import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, useAuth } from './auth';
+import {
+  canBookVisits, canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, canSeeVisits, canWorkDesk, isDonor, useAuth,
+} from './auth';
 import { Layout } from './components/Layout';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
@@ -14,7 +16,11 @@ import { NotFound } from './pages/NotFound';
 // of the first download. Every other screen is fetched when it is first
 // opened (see lib/lazyPage.ts).
 const Account = lazyPage(() => import('./pages/Account').then((m) => m.Account));
+const AppointmentNew = lazyPage(() => import('./pages/AppointmentNew').then((m) => m.AppointmentNew));
+const Appointments = lazyPage(() => import('./pages/Appointments').then((m) => m.Appointments));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
+const Desk = lazyPage(() => import('./pages/Desk').then((m) => m.Desk));
+const DonorCard = lazyPage(() => import('./pages/DonorCard').then((m) => m.DonorCard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
 const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNew));
@@ -24,6 +30,7 @@ const Register = lazyPage(() => import('./pages/Register').then((m) => m.Registe
 const RequestDetail = lazyPage(() => import('./pages/RequestDetail').then((m) => m.RequestDetail));
 const RequestNew = lazyPage(() => import('./pages/RequestNew').then((m) => m.RequestNew));
 const Requests = lazyPage(() => import('./pages/Requests').then((m) => m.Requests));
+const Rewards = lazyPage(() => import('./pages/Rewards').then((m) => m.Rewards));
 const Stock = lazyPage(() => import('./pages/Stock').then((m) => m.Stock));
 const UnitDetail = lazyPage(() => import('./pages/UnitDetail').then((m) => m.UnitDetail));
 
@@ -75,6 +82,20 @@ export function App() {
             <Route element={<Protected allow={canSeeRequests} />}>
               <Route path="/requests" element={<Requests />} />
               <Route path="/requests/:id" element={<RequestDetail />} />
+            </Route>
+            {/* Appointments, the donor card and rewards. */}
+            <Route element={<Protected allow={canBookVisits} />}>
+              <Route path="/appointments/new" element={<AppointmentNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeVisits} />}>
+              <Route path="/appointments" element={<Appointments />} />
+            </Route>
+            <Route element={<Protected allow={canWorkDesk} />}>
+              <Route path="/desk" element={<Desk />} />
+            </Route>
+            <Route element={<Protected allow={isDonor} />}>
+              <Route path="/card" element={<DonorCard />} />
+              <Route path="/rewards" element={<Rewards />} />
             </Route>
           </Route>
         </Route>

@@ -7,6 +7,7 @@ import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSe
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
 import { StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
+import { DonorShortcuts } from '../components/visits';
 import { useLoad } from '../lib/hooks';
 
 interface Stats {
@@ -34,6 +35,7 @@ function MyRecord() {
   return (
     <div className="space-y-6">
       <EligibilityNote donor={info.donor} />
+      <DonorShortcuts />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card title="Your donor record">
           <DonorFacts donor={info.donor} />

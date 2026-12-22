@@ -218,6 +218,156 @@ export interface RequestCounts {
   dispatched: number;
 }
 
+// ------------------------------- Appointments, the donor card and rewards
+
+/** A place where PCBB takes donations. See app/api/src/lib/centres.ts. */
+export interface Centre {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+}
+
+/** Where a booked visit stands. See AppointmentStatus in app/api/prisma/schema.prisma. */
+export type VisitStatus = 'BOOKED' | 'ARRIVED' | 'DONATED' | 'DEFERRED' | 'CANCELLED' | 'MISSED';
+
+export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
+  BOOKED: 'Booked',
+  ARRIVED: 'Checked in',
+  DONATED: 'Gave blood',
+  DEFERRED: 'Came, did not give',
+  CANCELLED: 'Cancelled',
+  MISSED: 'Missed',
+};
+
+export interface Visit {
+  id: string;
+  /** For example APT-2026-000012. */
+  number: string;
+  centre: Centre;
+  day: string;
+  /** When the slot starts and ends on the blood bank's clock, for example 10:30 and 11:00. */
+  slot: string;
+  slotEnds: string;
+  /** The exact moment the slot starts. */
+  startsAt: string;
+  status: VisitStatus;
+  bookedByStaff: boolean;
+  arrivedAt: string | null;
+  checkedInWith: 'CARD' | 'MANUAL' | null;
+  closedNote: string | null;
+  createdAt: string;
+  /** Sent to staff only. A donor's own visits come without it. */
+  donor: { id: string; fullName: string; bloodGroup: string | null; city: string; cnic: string } | null;
+  /** What the signed-in person may do with this visit right now. The server decides. */
+  can: { cancel: boolean; move: boolean; arrive: boolean; undoArrive: boolean; defer: boolean };
+}
+
+export interface VisitRules {
+  opens: string;
+  closes: string;
+  slotMinutes: number;
+  fridayBreak: { from: string; to: string };
+  placesPerSlot: number;
+  bookAheadDays: number;
+  noticeMinutes: number;
+  maxMissed: number;
+  missedWindowDays: number;
+}
+
+export interface SlotAvailability {
+  time: string;
+  ends: string;
+  /** Free places. 0 means the slot is full. */
+  left: number;
+  /** The slot is too close, or over, to be booked by the person asking. */
+  tooLate: boolean;
+}
+
+export interface DayAvailability {
+  day: string;
+  open: boolean;
+  free: number;
+  slots: SlotAvailability[];
+}
+
+export interface Availability {
+  centre: Centre;
+  today: string;
+  lastDay: string;
+  rules: VisitRules;
+  days: DayAvailability[];
+}
+
+/** Whether a donor may book, and from which day. */
+export interface BookingState {
+  allowed: boolean;
+  reason: string | null;
+  earliestDay: string | null;
+  suggestedCentre: string | null;
+}
+
+export interface MyVisits {
+  upcoming: Visit | null;
+  booking: BookingState;
+  past: Visit[];
+}
+
+/** The same, about a donor that staff are booking for. */
+export interface DonorVisits {
+  donor: { id: string; fullName: string; bloodGroup: string | null; city: string };
+  upcoming: Visit | null;
+  booking: BookingState;
+}
+
+export interface DayList {
+  centre: Centre;
+  day: string;
+  today: string;
+  open: boolean;
+  counts: { booked: number; arrived: number; donated: number; deferred: number; cancelled: number; missed: number };
+  items: Visit[];
+}
+
+/** A donor's digital card. `code` is the text inside the QR code. */
+export interface DonorCardInfo {
+  code: string;
+  reference: string;
+  issuedAt: string;
+  lastScannedAt: string | null;
+  holder: { fullName: string; bloodGroup: string | null; city: string; donorSince: number; donations: number; level: string | null };
+}
+
+/** What the desk gets back for a scanned card. */
+export interface ScanResult {
+  donor: DonorDetail;
+  donations: number;
+  level: string | null;
+  visit: Visit | null;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  how: string;
+  earned: boolean;
+  earnedOn: string | null;
+  have: number;
+  need: number;
+}
+
+export interface Rewards {
+  holder: { fullName: string; bloodGroup: string | null };
+  points: number;
+  donations: number;
+  level: { id: string; name: string; points: number; reachedOn: string | null };
+  next: { id: string; name: string; points: number; pointsToGo: number } | null;
+  badges: Badge[];
+  history: { on: string; points: number; why: string }[];
+  levels: { id: string; name: string; points: number }[];
+  pointRules: { donation: number; keptVisit: number };
+}
+
 /** One page of a longer list, as the API sends it. */
 export interface Page<T> {
   total: number;
