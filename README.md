@@ -49,15 +49,16 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Donation records kept against each person's CNIC, with rules for age, haemoglobin and time between donations
 - Blood stock: every donation becomes a numbered bag with an expiry date. The lab records five screening tests before a bag can be used. Stock is counted per blood group, with warnings for groups running low and bags to use first
 - Hospital requests: a ward asks for blood for a patient, the blood bank approves and reserves the oldest suitable bags, sends them, and the ward confirms delivery. A hospital sees only its own requests
+- Public appeals for donors: a board anyone can read without an account, posted by hospitals and by people whose identity was checked. A donor offers, and only then do the two see each other's phone number. The person who posted an appeal can ask a matching donor directly. No patient name, and no person, is ever shown in public
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
-- Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request
-- 126 automated API tests and 85 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
+- Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request and of an appeal
+- 190 automated API tests and 147 web tests (including accessibility checks of the home page, the donor guide, the stock and request screens and the appeal screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: simulated payment, screens to manage staff accounts. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
 
 ## Run it with Docker (easiest)
 
@@ -66,7 +67,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 cp .env.example .env          # then open .env and replace every value
 docker compose up --build     # starts database, ID service, API and web
-docker compose run --rm seed  # once: demo accounts, 300 fake donors, donations, blood stock, requests
+docker compose run --rm seed  # once: demo accounts, 300 fake donors, donations, blood stock, requests, appeals
 ```
 
 Two of the values in `.env` are keys that encrypt personal data. Each must be 64 hex characters. `openssl rand -hex 32` prints one (run it twice, the two keys must differ).
@@ -86,6 +87,7 @@ The simulated ID service knows 500 made-up people. They are in `services/fake-na
 | `hospital2@pcbb.test` | Hospital staff (Rehman Medical Centre) |
 | `donor@pcbb.test` | Donor |
 | `auditor@pcbb.test` | Auditor |
+| `person1@pcbb.test` to `person30@pcbb.test` | Thirty more donors with an account, so that there are people to offer for a public appeal |
 
 ## Put it on the cloud (AWS)
 

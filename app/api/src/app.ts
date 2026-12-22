@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
+import { appealsRouter } from './routes/appeals.js';
 import { authRouter } from './routes/auth.js';
 import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
@@ -31,6 +32,8 @@ export function createApp() {
   app.use('/api/donors', donorsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
+  // The public board of appeals for donors. Reading it needs no account; each route says who may do more.
+  app.use('/api/appeals', appealsRouter);
   // Invites, the university leaderboard and "reached a hospital" updates.
   app.use('/api/community', communityRouter);
   app.use('/api/invites', invitesRouter);

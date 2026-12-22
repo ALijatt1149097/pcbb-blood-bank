@@ -108,12 +108,12 @@ describe('home page for a visitor', () => {
     await screen.findByText('1,234');
     const menu = screen.getAllByRole('navigation', { name: 'Main' })[0]!;
     const links = within(menu).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Platform', 'How it works', 'Security', 'Donor guide']);
+    expect(links.map((l) => l.textContent)).toEqual(['Platform', 'How it works', 'Security', 'Blood appeals', 'Donor guide']);
     for (const link of links) {
       const href = link.getAttribute('href')!;
-      // A link that starts with # points at a part of this page. The donor guide is a page of its own.
+      // A link that starts with # points at a part of this page. The appeals board and the donor guide are pages of their own.
       if (href.startsWith('#')) expect(container.querySelector(href), `a part with id "${href}"`).not.toBeNull();
-      else expect(href).toBe('/donate');
+      else expect(['/appeals', '/donate']).toContain(href);
     }
     // The footer lists the same parts, and each of those exists too.
     for (const link of within(screen.getByRole('navigation', { name: 'Footer' })).getAllByRole('link')) {

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { Container } from './parts';
-import { DONOR_GUIDE, HOME_SECTIONS, LEADERBOARD, type PublicPage } from './SiteHeader';
+import { APPEALS, DONOR_GUIDE, HOME_SECTIONS, LEADERBOARD, type PublicPage } from './SiteHeader';
 
 const footerLink = 'inline-flex min-h-11 items-center text-slate-700 underline-offset-4 hover:text-brand-700 hover:underline';
 
@@ -34,6 +34,11 @@ export function SiteFooter({ page = 'home' }: { page?: PublicPage }) {
                 )}
               </li>
             ))}
+            <li>
+              <Link to={APPEALS.path} className={footerLink} aria-current={page === 'appeals' ? 'page' : undefined}>
+                {APPEALS.label}
+              </Link>
+            </li>
             <li>
               <Link to={DONOR_GUIDE.path} className={footerLink} aria-current={page === 'guide' ? 'page' : undefined}>
                 {DONOR_GUIDE.label}

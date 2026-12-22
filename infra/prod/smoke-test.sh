@@ -4,11 +4,12 @@
 #   infra/prod/smoke-test.sh https://your-site-address [demo password]
 #
 # It checks what a visitor would notice first: the site answers, HTTPS and
-# the security headers are on, the home page gets its totals, data is locked
-# without a login, a made-up person cannot create an account, and (when you
-# give the demo password) that signing in, reading donors, a donor's own
-# record, the blood stock and hospital requests work, and that one hospital
-# is not shown another hospital's requests.
+# the security headers are on, the home page gets its totals, the public
+# board of blood appeals can be read and names nobody, data is locked without
+# a login, a made-up person cannot create an account, and (when you give the
+# demo password) that signing in, reading donors, a donor's own record, the
+# blood stock, hospital requests and appeals work, and that one hospital is
+# not shown another hospital's requests.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -84,6 +85,18 @@ check "Home page totals are open to visitors" contains "$body" '"donors":'
 body="$(request "$base/api/auth/session" || true)"
 check "A visitor is told that nobody is signed in" same "$body" '{"user":null}'
 
+# The board of blood appeals is public too. It may say which blood is needed
+# and where, and must not carry who posted an appeal or a phone number.
+body="$(request "$base/api/appeals?pageSize=50" || true)"
+check "The board of blood appeals is open to visitors" contains "$body" '"items":['
+for private in contact phone postedById Enc; do
+  check "The public board carries no \"$private\" field" lacks "$body" "$private"
+done
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appeals/mine" || true)"
+check "A person's own appeals and offers need a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appeals/manage" || true)"
+check "The blood bank's overview of appeals needs a login (got $code, want 401)" same "$code" 401
+
 headers="$(request --head "$base/index.html" | tr '[:upper:]' '[:lower:]' || true)"
 check "Browsers check for a new version of the app on every visit" contains "$headers" "cache-control: no-cache"
 
@@ -133,6 +146,9 @@ if [[ -n "$password" ]]; then
   body="$(request --cookie "$jar" "$base/api/requests?view=all" || true)"
   check "The blood bank sees the requests of every hospital" contains "$body" '"hospital":"Rehman Medical Centre"'
 
+  body="$(request --cookie "$jar" "$base/api/appeals/manage?view=all" || true)"
+  check "The blood bank sees who posted each appeal" contains "$body" '"postedByName":'
+
   # The demo donor signs in and sees their own donation history, and
   # nothing of the stock or the requests.
   sign_in donor@pcbb.test
@@ -142,6 +158,10 @@ if [[ -n "$password" ]]; then
   check "A donor is refused the blood stock (got $code, want 403)" same "$code" 403
   code="$(status /api/requests)"
   check "A donor is refused the hospital requests (got $code, want 403)" same "$code" 403
+  body="$(request --cookie "$jar" "$base/api/appeals/mine" || true)"
+  check "A donor sees their own appeals, offers and requests sent to them" contains "$body" '"openToRequests":'
+  code="$(status /api/appeals/manage)"
+  check "A donor is refused the blood bank's overview of appeals (got $code, want 403)" same "$code" 403
   body="$(request --cookie "$jar" "$base/api/community" || true)"
   check "A donor gets their invite code" contains "$body" '"invite":{"code":"'
   check "A donor is told when their blood reached a hospital" contains "$body" '"reachedOn":"'
