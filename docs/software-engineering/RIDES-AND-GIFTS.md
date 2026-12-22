@@ -152,7 +152,7 @@ These are the points for the Network Security report.
 | `app/web/src/pages/Care.test.tsx` | 51 | Every screen as a donor, staff, auditor and shop see it, what each form sends, and machine accessibility checks |
 | `infra/prod/smoke-test.sh` | 13 more checks | On a running system: rides and gifts need a login, each role gets only its part, staff are never sent a code |
 
-In total the project now has 176 API tests and 135 web tests. They run on every pull request.
+In total the project now has 203 API tests and 154 web tests. They run on every pull request.
 
 Each screen was also opened in a real browser at desktop and phone widths. That found one real fault, since fixed and covered by a test: a ride that finished while nobody was watching still counted as "under way" and blocked the ride home.
 
