@@ -59,6 +59,10 @@ async function main() {
   await prisma.$executeRawUnsafe(`alter table "User" add column if not exists "googleSub" text`);
   await prisma.$executeRawUnsafe(`create unique index if not exists "User_googleSub_key" on "User" ("googleSub")`);
 
+  // A donation given for a public appeal points at the offer it came from: one donation per offer.
+  await prisma.$executeRawUnsafe(`alter table "Donation" add column if not exists "appealOfferId" text`);
+  await prisma.$executeRawUnsafe(`create unique index if not exists "Donation_appealOfferId_key" on "Donation" ("appealOfferId")`);
+
   if (!(await hasColumn('Donor', 'cnic'))) {
     console.log('prepare-db: donor records are already stored encrypted. Nothing to do.');
     return;

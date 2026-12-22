@@ -263,6 +263,12 @@ model Donation {
   // The booked visit this donation was given at, when there was one.
   appointment Appointment?
 
+  // Set when the blood was given at a hospital for a public appeal, and not
+  // at a PCBB centre. Such a donation has no bag in PCBB's fridge: the blood
+  // went straight to the patient. See src/lib/appealDonations.ts.
+  appealOffer   AppealOffer? @relation(fields: [appealOfferId], references: [id], onDelete: SetNull)
+  appealOfferId String?      @unique
+
   @@index([donorId, donatedAt])
 }
 
@@ -437,6 +443,19 @@ model AppealOffer {
   direct    Boolean     @default(false)
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
+
+  // "The donor gave blood" is said twice before it goes on the donor's
+  // record: by the person who posted the appeal, and by the donor.
+  //   donatedOn      the day the blood was given, as the first of them said
+  //   ownerSaidAt    when the person who posted the appeal said so
+  //   donorSaidAt    when the donor said so
+  //   donorDeniedAt  when the donor answered "I did not give blood"
+  //   donation       the record that was made once both had said so
+  donatedOn     DateTime? @db.Date
+  ownerSaidAt   DateTime?
+  donorSaidAt   DateTime?
+  donorDeniedAt DateTime?
+  donation      Donation?
 
   @@unique([appealId, donorId])
   @@index([userId, status])

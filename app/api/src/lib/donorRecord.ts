@@ -77,8 +77,10 @@ type DonationRow = Donation & { recordedBy?: { fullName: string } | null; unit?:
 export function donationView(row: DonationRow) {
   return {
     id: row.id,
-    // The number on the blood bag, for example PCBB-2026-000042.
-    bagNumber: bagNumberOf(row),
+    // The number on the blood bag, for example PCBB-2026-000042. A donation
+    // given at a hospital for a public appeal has no PCBB bag, so no number.
+    bagNumber: row.appealOfferId ? null : bagNumberOf(row),
+    forAppeal: Boolean(row.appealOfferId),
     donatedAt: day(row.donatedAt),
     volumeMl: row.volumeMl,
     hemoglobin: row.hemoglobin,

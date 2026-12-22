@@ -84,7 +84,7 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
                     {d.bagNumber}
                   </Link>
                 ) : (
-                  d.bagNumber
+                  d.bagNumber ?? <span className="text-slate-600">For an appeal</span>
                 )}
               </td>
               <td className="px-4 py-2 tabular-nums">{d.volumeMl} ml</td>
@@ -97,7 +97,7 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
               {showStaff && (
                 <td className="px-4 py-2">
                   {/* Whether it is in date is shown on the bag's own page. Here the stage is enough. */}
-                  {d.unit ? <UnitChip unit={{ status: d.unit.status, expired: false }} /> : <span className="text-slate-600">No bag on record</span>}
+                  {d.unit ? <UnitChip unit={{ status: d.unit.status, expired: false }} /> : <span className="text-slate-600">{d.forAppeal ? 'Went to the patient' : 'No bag on record'}</span>}
                 </td>
               )}
             </tr>

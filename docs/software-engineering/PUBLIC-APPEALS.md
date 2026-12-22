@@ -75,10 +75,49 @@ The only text a person types that reaches the public is a hospital name, when th
 
 1. A signed-in donor opens an appeal and presses **I can donate**, after ticking "share my name and phone number with the person who posted this appeal".
 2. From that moment the donor sees who to ask for, the number and the note. The owner sees the donor's name and number on the appeal's page. Nobody else sees either. Blood bank staff see the owner's number masked (`0347-*****63`).
-3. The owner marks the offer **Gave blood** or **Not needed**. When the last bag is given, the appeal closes itself as "Blood found".
+3. The owner marks the offer **Gave blood** (with the day) or **Not needed**. When the last bag is given, the appeal closes itself as "Blood found".
+4. The donor confirms: **Yes, I gave blood**. Only then does the donation go on the donor's record (see "Recording the donation" below). The donor may also say it first, and the owner confirms.
 4. The numbers stop being sent as soon as the offer is taken back, marked, or the appeal ends. The API does not send them, so there is nothing for the page to hide.
 
 The server decides whether a donor may offer and says why not, in words: wrong blood group for this patient, under 18 or over 65, gave blood less than 84 days ago, the appeal already has enough donors, or the donor already has three offers standing.
+
+## Recording the donation
+
+A donor who answers an appeal gives blood at the patient's hospital. Nobody from the blood bank is there, so the system needs another way to know that it happened.
+
+**Rule: both people say so.** The person who posted the appeal says "this donor gave blood", and the donor says "yes, I gave blood". Either may go first and names the day. When both have said it, the server makes an ordinary donation record in the same database transaction as the second "yes".
+
+| What follows from the record | How |
+|---|---|
+| The 84-day wait | The donor's last donation date moves, so every eligibility check counts it |
+| Thank-you gift | Issued with the record, by the same rule as at the counter (only for a donation in the last 7 days) |
+| Points, badges, university leaderboard | They read donation records, so nothing else changed |
+| "Two rides without a donation" | The rule reads the last donation date, so the donor is no longer refused |
+| Stock | No bag is made. The blood went to the patient and never entered PCBB's fridge. The record shows "For an appeal" in place of a bag number |
+
+Rules, all enforced on the server (`app/api/src/lib/appealDonations.ts`):
+
+- The day must be between the day the donor offered and today, and at most 14 days back.
+- The counter's rules hold: no donation less than 84 days after the last one, none dated before a later one. If they forbid it, nothing is recorded and **only the donor** is told why. The owner sees "confirmed by the donor" and learns nothing about the donor's history.
+- If the blood bank's staff already recorded a donation for that donor on that day, that record is linked. No second record, no second gift.
+- The donor can answer "No, I did not". Nothing is recorded, and the blood bank sees the disagreement on the appeal.
+- The owner can undo "Gave blood" until the donor confirms. After that the record is the donor's, and only the blood bank can change it.
+- Nothing is confirmed on an appeal the blood bank took down.
+- An owner can still confirm a donor's "I gave blood" after the appeal has ended.
+
+Why two confirmations (for the security report):
+
+| If this were enough | What could go wrong |
+|---|---|
+| The owner's word alone | A stranger could write on a donor's medical record and lock them out of donating for 12 weeks |
+| The donor's word alone | A donor could award themselves points and a Rs 500 gift |
+| Both (chosen) | Two identity-checked accounts must agree. Two people who cheat together gain one gift per donor every 84 days, and that donor cannot donate anywhere in between |
+
+Every step is written to the activity log: `OFFER_DONATED`, `DONATION_CLAIMED`, `DONATION_CONFIRMED`, `DONATION_DENIED`, `CREATE Donation`, `GIFT_ISSUED`.
+
+New API calls: `POST /api/appeals/:id/offers/gave` (donor: yes), `POST /api/appeals/:id/offers/not-given` (donor: no, or take it back). `POST /api/appeals/:id/offers/:offerId/mark` now takes an optional `donatedOn`.
+
+Not built: the blood bank cannot yet settle a disputed claim from a screen, and the volume is not measured (a standard 450 ml bag is assumed and the record says so).
 
 ## Direct requests
 
@@ -182,7 +221,8 @@ For the HCI report.
 | Where | Tests | What they cover |
 | --- | --- | --- |
 | `app/api/src/appeals.test.ts` | 37 | The public answer holds nothing private. Who may post, with every refusal. Offers: compatibility, age, 84 days, both caps, own appeal. Numbers appear with a standing offer and disappear after. Owner actions and the automatic "Blood found". Direct requests: opt-in, anonymity, accept, decline, limits. Reports. Take down and put back, and 404 for everyone else |
-| `app/web/src/pages/Appeals.test.tsx` | 44 | Each screen as each kind of person: what is shown, what is sent, what is refused before sending. Accessibility checks |
+| `app/api/src/appealDonations.test.ts` | 18 | A donation is recorded only when both sides say so, in either order. The 84 days, the gift, the points and the ride rule follow. Neither side alone, nobody for someone else, one record however often the button is pressed, nothing on a taken-down appeal. The day limits. The donor alone learns why a donation could not be recorded |
+| `app/web/src/pages/Appeals.test.tsx` | 51 | Each screen as each kind of person: what is shown, what is sent, what is refused before sending. Accessibility checks |
 | `infra/prod/smoke-test.sh` | 9 more checks | On a running system: the board answers a visitor and carries no private field, private routes need a login, a donor is refused the blood bank's overview |
 
 Totals with the invite and leaderboard features merged in: 190 API tests and 147 web tests.
@@ -203,7 +243,6 @@ Servers that are already running get the demo appeals on the next deploy (`DEMO_
 
 ## What is not built
 
-- **A donation for an appeal is not a donation record.** "Gave blood" is the owner's word. It does not create a bag or move the donor's 84 days, because the blood was given at a hospital, outside the blood bank. Linking the two needs the hospital to confirm.
 - **No notifications.** There is no email or SMS in PCBB yet, so a donor finds a direct request on their dashboard, not on their phone.
 - **No map or distance.** Matching is by city name.
 - **No automatic hiding after several reports.** Only staff take an appeal down, so a group of accounts cannot silence a real one.

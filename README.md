@@ -61,7 +61,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request and of an appeal
 - Donor rides and thank-you gifts: a donor books a free ride to the donation centre and home and follows it on screen, and gets a fruit basket voucher after donating, which a partner shop checks and marks as collected. The ride companies and shops are simulated
 - Emergency alerts to matching donors nearby, a private family circle, and thalassaemia care plans with a panel of regular donors for each patient
-- 579 automated API tests and 357 web tests (including accessibility checks of the home page, the donor guide and the stock, request, appeal, ride, gift, alert, appointment, admin, blood drive and map screens), run on every pull request by GitHub Actions
+- 597 automated API tests and 364 web tests (including accessibility checks of the home page, the donor guide and the stock, request, appeal, ride, gift, alert, appointment, admin, blood drive and map screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 

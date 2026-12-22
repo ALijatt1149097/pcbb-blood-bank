@@ -164,7 +164,12 @@ export function AppealsNote() {
 
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   let line: { text: string; to: string; button: string; alert?: boolean } | null = null;
-  if (counts.forYou && counts.forYou.requests > 0) {
+  if (counts.forYou?.toConfirm) {
+    // First, because the donor's own record waits on it.
+    line = { text: `${plural(counts.forYou.toConfirm, 'person says', 'people say')} you gave blood for their appeal.`, to: '/appeals/mine', button: 'Confirm', alert: true };
+  } else if (counts.mine?.toConfirm) {
+    line = { text: `${plural(counts.mine.toConfirm, 'donor says they', 'donors say they')} gave blood for your appeal.`, to: '/appeals/mine', button: 'Confirm', alert: true };
+  } else if (counts.forYou && counts.forYou.requests > 0) {
     line = { text: `${plural(counts.forYou.requests, 'person has', 'people have')} asked you directly to donate blood.`, to: '/appeals/mine', button: 'Answer', alert: true };
   } else if (counts.mine && counts.mine.offersWaiting > 0) {
     line = { text: `${plural(counts.mine.offersWaiting, 'donor has', 'donors have')} offered for your appeals and can be phoned.`, to: '/appeals/mine', button: 'See them', alert: true };

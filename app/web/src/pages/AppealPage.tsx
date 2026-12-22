@@ -62,6 +62,115 @@ function Panel({ title, children, id }: { title: string; children: ReactNode; id
   );
 }
 
+// ------------------------------------------------------- "Gave blood"
+//
+// A donation given for an appeal goes on the donor's record when both the
+// person who posted the appeal and the donor have said it happened. Either
+// may say it first, and whoever does names the day.
+
+/** Asks for the day the blood was given, then sends it. Today is filled in. */
+function GaveDay({ id, from, busy, button, onSave, onCancel }: { id: string; from: string; busy: boolean; button: string; onSave: (day: string) => void; onCancel: () => void }) {
+  const last = today();
+  // Not before the donor offered, and not more than two weeks back.
+  const first = [from.slice(0, 10), addDays(last, -14)].sort().pop()!;
+  const [day, setDay] = useState(last);
+  return (
+    <form
+      className="flex w-full flex-wrap items-end gap-2"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(day);
+      }}
+    >
+      <Field id={id} label="Day the blood was given" type="date" min={first > last ? last : first} max={last} value={day} onChange={(e) => setDay(e.target.value)} />
+      <Button type="submit" disabled={busy || !day}>
+        {busy ? 'Saving…' : button}
+      </Button>
+      <Button type="button" variant="secondary" onClick={onCancel}>
+        Cancel
+      </Button>
+    </form>
+  );
+}
+
+/** True once "gave blood" has been said by either of the two, so the donor sees that instead of the offer. */
+const hasGaveAnswer = (viewer: AppealViewer): boolean =>
+  Boolean(viewer.can.confirmGave) || ['RECORDED', 'NOT_RECORDED', 'WAITING_FOR_OWNER'].includes(viewer.offer?.gave?.state ?? 'NONE');
+
+/** The donor's side of it. */
+function GavePanel({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: AppealViewer; onDone: Done }) {
+  const step = useStep(appeal, onDone);
+  const gave = viewer.offer?.gave;
+  const on = gave?.on ? ` on ${formatDate(gave.on)}` : '';
+  const error = step.error && <div className="mb-3"><Alert>{step.error}</Alert></div>;
+  const yes = () => void step.run('/offers/gave', { confirm: true }, 'Thank you. Your answer was saved.');
+
+  if (gave?.state === 'RECORDED') {
+    return (
+      <Panel title="You gave blood for this appeal" id="offer-title">
+        <p className="text-slate-800">Thank you. Your donation{on} is on your record, and counts towards your next donation date and your points.</p>
+        {gave.gift && (
+          <ButtonLink to="/gifts" variant="secondary" className="mt-4">
+            Your thank-you gift
+          </ButtonLink>
+        )}
+      </Panel>
+    );
+  }
+  if (gave?.state === 'NOT_RECORDED') {
+    return (
+      <Panel title="You gave blood for this appeal" id="offer-title">
+        {error}
+        <p className="text-slate-800">Thank you. Both of you confirmed it{on}, but it could not go on your record:</p>
+        <p className="mt-2 font-medium text-slate-950">{gave.problem ?? 'Please speak to the blood bank.'}</p>
+        {viewer.can.denyGave && (
+          <Button variant="secondary" className="mt-4" disabled={step.busy} onClick={() => void step.run('/offers/not-given', {}, 'Saved: you did not give blood for this appeal.')}>
+            I did not give blood
+          </Button>
+        )}
+      </Panel>
+    );
+  }
+  if (gave?.state === 'WAITING_FOR_OWNER') {
+    return (
+      <Panel title="You said you gave blood" id="offer-title">
+        {error}
+        <p className="text-slate-800">Thank you. It goes on your record{on} when the person who posted this appeal confirms it.</p>
+        {viewer.can.takeBackGave && (
+          <Button variant="secondary" className="mt-4" disabled={step.busy} onClick={() => void step.run('/offers/not-given', {}, 'Taken back.')}>
+            Take it back
+          </Button>
+        )}
+      </Panel>
+    );
+  }
+  if (viewer.can.confirmGave) {
+    const saidNo = gave?.state === 'DONOR_SAYS_NO';
+    return (
+      <Panel title="Did you give blood?" id="offer-title">
+        {error}
+        <p className="text-slate-800">
+          {saidNo
+            ? 'You answered that you did not give blood for this appeal. Nothing was put on your record.'
+            : `The person who posted this appeal says you gave blood${on}. Say yes and it goes on your record.`}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button disabled={step.busy} onClick={yes}>
+            {step.busy ? 'Saving…' : saidNo ? 'I did give blood' : 'Yes, I gave blood'}
+          </Button>
+          {viewer.can.denyGave && (
+            <Button variant="secondary" disabled={step.busy} onClick={() => void step.run('/offers/not-given', {}, 'Saved: you did not give blood. Nothing was put on your record.')}>
+              No, I did not
+            </Button>
+          )}
+        </div>
+      </Panel>
+    );
+  }
+  return null;
+}
+
 // --------------------------------------------------- A donor: "I can donate"
 
 /** Who to phone, shown to a donor whose offer stands. */
@@ -82,7 +191,9 @@ function Contact({ contact }: { contact: NonNullable<AppealViewer['contact']> })
 function OfferPanel({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: AppealViewer; onDone: Done }) {
   const step = useStep(appeal, onDone);
   const [agree, setAgree] = useState(false);
+  const [saying, setSaying] = useState(false);
   const asked = viewer.offer?.status === 'INVITED';
+  if (hasGaveAnswer(viewer)) return <GavePanel appeal={appeal} viewer={viewer} onDone={onDone} />;
 
   function offer(event: FormEvent) {
     event.preventDefault();
@@ -99,11 +210,27 @@ function OfferPanel({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: 
         <p className="mt-3 text-sm text-slate-700">
           They can see your name and number too, and may phone you first. The hospital checks your health and your blood before you give.
         </p>
-        {viewer.can.withdraw && (
-          <Button variant="secondary" className="mt-4" disabled={step.busy} onClick={() => void step.run('/offers/withdraw', {}, 'Your offer was taken back. Your number is no longer shown.')}>
-            {step.busy ? 'Saving…' : 'I cannot donate after all'}
-          </Button>
-        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {saying ? (
+            <GaveDay
+              id="gave-day"
+              from={viewer.offer.at}
+              busy={step.busy}
+              button="Confirm"
+              onCancel={() => setSaying(false)}
+              onSave={(day) => void step.run('/offers/gave', { confirm: true, donatedOn: day }, 'Thank you. The person who posted this appeal was asked to confirm it.')}
+            />
+          ) : (
+            <>
+              {viewer.can.sayGave && <Button onClick={() => setSaying(true)}>I gave blood</Button>}
+              {viewer.can.withdraw && (
+                <Button variant="secondary" disabled={step.busy} onClick={() => void step.run('/offers/withdraw', {}, 'Your offer was taken back. Your number is no longer shown.')}>
+                  {step.busy ? 'Saving…' : 'I cannot donate after all'}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
       </Panel>
     );
   }
@@ -202,8 +329,24 @@ const OFFER_WORDS: Record<AppealOffer['status'], string> = {
 function Donors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: AppealViewer; onDone: Done }) {
   const step = useStep(appeal, onDone);
   const offers = viewer.offers ?? [];
-  const mark = (offer: AppealOffer, status: string, message: string) => void step.run(`/offers/${offer.id}/mark`, { status }, message);
+  const mark = (offer: AppealOffer, status: string, message: string, donatedOn?: string) =>
+    void step.run(`/offers/${offer.id}/mark`, donatedOn ? { status, donatedOn } : { status }, message);
   const open = appeal.state === 'OPEN' || appeal.state === 'EXPIRED';
+  // The donor whose "gave blood" day is being asked for.
+  const [dayFor, setDayFor] = useState('');
+  // Without the server's word on it (an older answer), the buttons follow the offer's status while the appeal is open.
+  const canOf = (offer: AppealOffer) => {
+    const mine = open && Boolean(appeal.viewer?.can.close);
+    return offer.can ?? { gave: mine && offer.status === 'OFFERED', notNeeded: mine && offer.status === 'OFFERED', undo: mine && (offer.status === 'DONATED' || offer.status === 'NOT_NEEDED') };
+  };
+  const on = (offer: AppealOffer) => (offer.donatedOn ? ` on ${formatDate(offer.donatedOn)}` : '');
+  const words = (offer: AppealOffer): string => {
+    if (offer.gave === 'WAITING_FOR_OWNER') return `Says they gave blood${on(offer)}`;
+    if (offer.gave === 'WAITING_FOR_DONOR') return `Gave blood${on(offer)}, waiting for the donor to confirm`;
+    if (offer.gave === 'DONOR_SAYS_NO') return 'You said they gave blood. The donor says they did not';
+    if (offer.gave === 'RECORDED' || offer.gave === 'NOT_RECORDED') return `Gave blood${on(offer)}, confirmed by the donor`;
+    return OFFER_WORDS[offer.status];
+  };
 
   return (
     <Panel title={`Donors (${offers.length})`} id="donors-title">
@@ -219,7 +362,7 @@ function Donors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: Appe
               <div className="min-w-48 flex-1">
                 <p className="font-semibold text-slate-950">{offer.name ?? `A donor in ${offer.city}`}</p>
                 <p className="text-sm text-slate-700">
-                  {OFFER_WORDS[offer.status]}
+                  {words(offer)}
                   {offer.name ? ` · ${offer.city}` : ''} · {timeAgo(offer.at)}
                 </p>
                 {offer.phone && (
@@ -229,19 +372,36 @@ function Donors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: Appe
                   </a>
                 )}
               </div>
-              {open && appeal.viewer?.can.close && (
+              {dayFor === offer.id ? (
+                <GaveDay
+                  id={`gave-day-${offer.id}`}
+                  from={offer.at}
+                  busy={step.busy}
+                  button="Confirm"
+                  onCancel={() => setDayFor('')}
+                  onSave={(day) => {
+                    setDayFor('');
+                    mark(offer, 'DONATED', `Saved. It goes on ${offer.name}'s record when they confirm it.`, day);
+                  }}
+                />
+              ) : (
                 <div className="flex flex-wrap gap-2">
-                  {offer.status === 'OFFERED' && (
-                    <>
-                      <Button disabled={step.busy} onClick={() => mark(offer, 'DONATED', `Recorded: ${offer.name} gave blood.`)}>
+                  {canOf(offer).gave &&
+                    (offer.gave === 'WAITING_FOR_OWNER' ? (
+                      <Button disabled={step.busy} onClick={() => mark(offer, 'DONATED', `Confirmed: ${offer.name} gave blood. It is on their record.`)}>
+                        Yes, they gave blood
+                      </Button>
+                    ) : (
+                      <Button disabled={step.busy} onClick={() => setDayFor(offer.id)}>
                         Gave blood
                       </Button>
-                      <Button variant="secondary" disabled={step.busy} onClick={() => mark(offer, 'NOT_NEEDED', `${offer.name} was told they are not needed. Their number is no longer shown.`)}>
-                        Not needed
-                      </Button>
-                    </>
+                    ))}
+                  {canOf(offer).notNeeded && (
+                    <Button variant="secondary" disabled={step.busy} onClick={() => mark(offer, 'NOT_NEEDED', `${offer.name} was told they are not needed. Their number is no longer shown.`)}>
+                      Not needed
+                    </Button>
                   )}
-                  {(offer.status === 'DONATED' || offer.status === 'NOT_NEEDED') && (
+                  {canOf(offer).undo && (
                     <Button variant="secondary" disabled={step.busy} onClick={() => mark(offer, 'OFFERED', 'Undone.')}>
                       Undo
                     </Button>
@@ -460,6 +620,9 @@ function Moderation({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: 
           ...(info.closedAt ? ([['Ended', formatDateTime(info.closedAt)]] as [string, ReactNode][]) : []),
           ...(info.removedBy ? ([['Taken down by', info.removedBy]] as [string, ReactNode][]) : []),
           ...(viewer.removeNote ? ([['Reason given', viewer.removeNote]] as [string, ReactNode][]) : []),
+          ...(info.gave && info.gave.recorded + info.gave.waiting + info.gave.disputed > 0
+            ? ([['Donations', `${info.gave.recorded} on record, ${info.gave.waiting} waiting for the other side, ${info.gave.disputed} the donor denies`]] as [string, ReactNode][])
+            : []),
         ]}
       />
       <h3 className="mt-5 font-semibold text-slate-950">Reports ({info.reports.length})</h3>
