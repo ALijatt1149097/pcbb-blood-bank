@@ -141,3 +141,50 @@ html {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* ------------------------------------------------------------------ Urdu
+   Urdu is drawn in Noto Nastaliq Urdu, the sloping hand that Urdu readers
+   are used to from newspapers and schoolbooks. The typeface is served from
+   this site, and the browser only fetches it when a page shows Urdu.
+
+   The Latin typefaces stay first in the list, so digits, emails and "PCBB"
+   look the same in both languages. Urdu letters are not in those typefaces,
+   so they fall through to the Urdu one. */
+:root:lang(ur) {
+  --font-sans: "Figtree Variable", "Noto Nastaliq Urdu Variable", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", "Noto Nastaliq Urdu Variable", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Nastaliq words hang well below the line and climb above it, so lines need
+   about twice the room that Latin text does, or they run into each other.
+   Spacing between letters is switched off: Urdu letters join up, and pushing
+   them apart breaks the words. (Rules here win over the utility classes
+   because they sit outside the layers Tailwind puts those in.) */
+:lang(ur) {
+  line-height: 2;
+  letter-spacing: 0;
+}
+:lang(ur):is(h1, h2, h3, .font-display) {
+  line-height: 1.75;
+}
+
+/* The word "اردو" on the switch is shown while the page is still English.
+   It keeps the device's own typeface, so the Urdu typeface is not downloaded
+   for one word. */
+.language-switch:lang(ur) {
+  line-height: 1.5;
+}
+
+/* Arrows that mean "onward" or "back" point the other way when the page
+   reads right to left. */
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) {
+  transform: scaleX(-1);
+}
+[dir="rtl"] [dir="ltr"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) {
+  transform: none;
+}
+
+/* A single short line of Urdu in a tight spot, such as the name under the logo. */
+.ur-tight:lang(ur) {
+  line-height: 1.5;
+}

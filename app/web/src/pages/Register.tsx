@@ -1,6 +1,7 @@
 // Create your own account in two steps: prove who you are with your CNIC
 // card, then choose a login. The server checks the card details with the ID
 // service (NADRA) and allows one account per CNIC.
+import { rich, t } from '../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, ApiError, BLOOD_GROUPS, errorMessage, type User } from '../api';
@@ -36,12 +37,14 @@ export function Register() {
   // form. (The server refuses too: this only saves people the typing.)
   if (site && !site.registrationOpen && !created) {
     return (
-      <AuthShell title="Create your account" subtitle="Sign-up is paused">
-        <Alert kind="info">{site.registrationMessage}</Alert>
+      <AuthShell title={t('Create your account')} subtitle={t('Sign-up is paused')}>
+        <Alert kind="info">
+          <span dir="auto">{site.registrationMessage}</span>
+        </Alert>
         <p className="mt-6 border-t border-slate-200 pt-4 text-center text-sm">
-          Already have an account?{' '}
+          {t('Already have an account?')}{' '}
           <Link to="/login" className="font-medium text-blue-800 underline">
-            Sign in
+            {t('Sign in')}
           </Link>
         </p>
       </AuthShell>
@@ -51,21 +54,21 @@ export function Register() {
   function toStepTwo(event: FormEvent) {
     event.preventDefault();
     setError('');
-    if (!isCnic(form.cnic)) return setError('Enter all 13 digits of your CNIC');
-    if (!form.dateOfBirth) return setError('Enter your date of birth');
-    if (!form.cnicIssueDate) return setError('Enter the date of issue printed on your card');
-    if (form.cnicIssueDate <= form.dateOfBirth) return setError('The card issue date must be after your date of birth');
+    if (!isCnic(form.cnic)) return setError(t('Enter all 13 digits of your CNIC'));
+    if (!form.dateOfBirth) return setError(t('Enter your date of birth'));
+    if (!form.cnicIssueDate) return setError(t('Enter the date of issue printed on your card'));
+    if (form.cnicIssueDate <= form.dateOfBirth) return setError(t('The card issue date must be after your date of birth'));
     setStep(2);
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError('');
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError('Enter a valid email address, for example name@example.com');
-    if (checks.some((c) => !c.ok)) return setError('The password does not meet the rules shown under it yet');
-    if (form.password !== form.confirm) return setError('The two passwords are not the same');
-    if (!/^03\d{2}-?\d{7}$/.test(form.phone.trim())) return setError('Enter your mobile number like 0300-1234567');
-    if (!agreed) return setError('Tick the box to confirm these are your own details');
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(t('Enter a valid email address, for example name@example.com'));
+    if (checks.some((c) => !c.ok)) return setError(t('The password does not meet the rules shown under it yet'));
+    if (form.password !== form.confirm) return setError(t('The two passwords are not the same'));
+    if (!/^03\d{2}-?\d{7}$/.test(form.phone.trim())) return setError(t('Enter your mobile number like 0300-1234567'));
+    if (!agreed) return setError(t('Tick the box to confirm these are your own details'));
 
     setBusy(true);
     try {
@@ -92,18 +95,18 @@ export function Register() {
 
   if (created) {
     return (
-      <AuthShell title="Account created" subtitle={`Welcome, ${created.user.fullName}`} wide>
+      <AuthShell title={t('Account created')} subtitle={t('Welcome, {name}', { name: created.user.fullName })} wide>
         <div className="space-y-4">
           <Alert kind="success">
-            Your identity was verified and your account is ready. Your login ID is <strong>{created.user.email}</strong>.
+            {rich('Your identity was verified and your account is ready. Your login ID is {email}.', { email: <strong dir="ltr">{created.user.email}</strong> })}
           </Alert>
           <RecoveryCodeBox code={created.recoveryCode} account={created.user.email} />
           <label className="flex min-h-11 items-start gap-3 text-sm">
             <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="mt-1 h-5 w-5" />
-            <span>I have saved my recovery code somewhere safe.</span>
+            <span>{t('I have saved my recovery code somewhere safe.')}</span>
           </label>
           <Button type="button" className="w-full" disabled={!saved} onClick={finish}>
-            Continue to my account
+            {t('Continue to my account')}
           </Button>
         </div>
       </AuthShell>
@@ -112,8 +115,8 @@ export function Register() {
 
   return (
     <AuthShell
-      title="Create an account"
-      subtitle={step === 1 ? 'Step 1 of 2: Prove who you are' : 'Step 2 of 2: Choose your login'}
+      title={t('Create an account')}
+      subtitle={step === 1 ? t('Step 1 of 2: Prove who you are') : t('Step 2 of 2: Choose your login')}
       wide
     >
       {error && (
@@ -125,12 +128,12 @@ export function Register() {
       {step === 1 ? (
         <form onSubmit={toStepTwo} className="space-y-4" noValidate>
           <p className="text-sm text-slate-700">
-            Have your CNIC card with you. We check these three details with NADRA. Each person can have one account.
+            {t('Have your CNIC card with you. We check these three details with NADRA. Each person can have one account.')}
           </p>
           <Field
             id="cnic"
-            label="CNIC number"
-            hint="13 digits. Dashes are added for you."
+            label={t('CNIC number')}
+            hint={t('13 digits. Dashes are added for you.')}
             inputMode="numeric"
             autoComplete="off"
             placeholder="35202-1234567-1"
@@ -139,8 +142,8 @@ export function Register() {
           />
           <Field
             id="dateOfBirth"
-            label="Date of birth"
-            hint="As printed on your card."
+            label={t('Date of birth')}
+            hint={t('As printed on your card.')}
             type="date"
             max={today()}
             autoComplete="bday"
@@ -149,8 +152,8 @@ export function Register() {
           />
           <Field
             id="cnicIssueDate"
-            label="Card date of issue"
-            hint="Printed on the front of your card as “Date of Issue”."
+            label={t('Card date of issue')}
+            hint={t('Printed on the front of your card as “Date of Issue”.')}
             type="date"
             max={today()}
             autoComplete="off"
@@ -158,7 +161,7 @@ export function Register() {
             onChange={set('cnicIssueDate')}
           />
           <Button type="submit" className="w-full">
-            Continue
+            {t('Continue')}
           </Button>
           {/* No password to choose: Google signs you in. The CNIC check still follows. */}
           <GoogleSignIn status={google} />
@@ -167,56 +170,57 @@ export function Register() {
         <form onSubmit={submit} className="space-y-4" noValidate>
           <Field
             id="email"
-            label="Email"
-            hint="This becomes your login ID."
+            label={t('Email')}
+            hint={t('This becomes your login ID.')}
             type="email"
             autoComplete="email"
             value={form.email}
             onChange={set('email')}
           />
           <div>
-            <PasswordField id="password" label="Password" autoComplete="new-password" value={form.password} onChange={set('password')} />
+            <PasswordField id="password" label={t('Password')} autoComplete="new-password" value={form.password} onChange={set('password')} />
             <PasswordRules checks={checks} />
-            <p className="mt-1 text-sm text-slate-600">Do not use your name, email or CNIC in it.</p>
+            <p className="mt-1 text-sm text-slate-600">{t('Do not use your name, email or CNIC in it.')}</p>
           </div>
-          <PasswordField id="confirm" label="Password again" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+          <PasswordField id="confirm" label={t('Password again')} autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
           <Field
             id="phone"
-            label="Mobile number"
-            hint="For example 0300-1234567. The blood bank uses it to reach you."
+            label={t('Mobile number')}
+            hint={t('For example 0300-1234567. The blood bank uses it to reach you.')}
             type="tel"
             autoComplete="tel"
             value={form.phone}
             onChange={set('phone')}
           />
-          <Select id="bloodGroup" label="Blood group (optional)" hint="Leave it if you are not sure. It is confirmed when you donate." value={form.bloodGroup} onChange={set('bloodGroup')}>
-            <option value="">I don't know yet</option>
+          <Select id="bloodGroup" label={t('Blood group (optional)')} hint={t('Leave it if you are not sure. It is confirmed when you donate.')} value={form.bloodGroup} onChange={set('bloodGroup')}>
+            <option value="">{t('I don\'t know yet')}</option>
             {BLOOD_GROUPS.map((g) => (
-              <option key={g}>{g}</option>
+              <option key={g} dir="ltr">
+                {g}
+              </option>
             ))}
           </Select>
           <label className="flex min-h-11 items-start gap-3 text-sm">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5" />
             <span>
-              These are my own details. I agree that PCBB keeps them to manage my blood donations. My CNIC, phone and
-              address are stored encrypted.
+              {t('These are my own details. I agree that PCBB keeps them to manage my blood donations. My CNIC, phone and address are stored encrypted.')}
             </span>
           </label>
           <div className="flex gap-3">
             <Button type="button" variant="secondary" onClick={() => { setError(''); setStep(1); }}>
-              Back
+              {t('Back')}
             </Button>
             <Button type="submit" disabled={busy} className="flex-1">
-              {busy ? 'Checking with NADRA…' : 'Create account'}
+              {busy ? t('Checking with NADRA…') : t('Create account')}
             </Button>
           </div>
         </form>
       )}
 
       <p className="mt-6 border-t border-slate-200 pt-4 text-center text-sm">
-        Already have an account?{' '}
+        {t('Already have an account?')}{' '}
         <Link to="/login" className="font-medium text-blue-800 underline">
-          Sign in
+          {t('Sign in')}
         </Link>
       </p>
     </AuthShell>

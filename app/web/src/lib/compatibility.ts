@@ -6,6 +6,7 @@
 // that the recipient lacks. Everything below follows from that rule, which
 // is why there is no table of 64 answers to keep correct by hand.
 import { BLOOD_GROUPS } from '../api';
+import { screenLang, t } from './i18n';
 
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
@@ -28,13 +29,20 @@ export const recipientsOf = (group: BloodGroup): BloodGroup[] => BLOOD_GROUPS.fi
 export const donorsFor = (group: BloodGroup): BloodGroup[] => BLOOD_GROUPS.filter((g) => canGiveTo(g, group));
 
 /** "O-" becomes "O negative", for screen readers, which would otherwise skip the sign. */
-export const groupName = (group: BloodGroup): string => `${group.slice(0, -1)} ${group.endsWith('+') ? 'positive' : 'negative'}`;
+export const groupName = (group: BloodGroup): string => `${group.slice(0, -1)} ${group.endsWith('+') ? t('positive') : t('negative')}`;
+
+/**
+ * Keeps a group's sign on its right side inside an Urdu sentence. Without
+ * the invisible marks a right-to-left line would draw "O+" as "+O". In
+ * English it changes nothing.
+ */
+export const ltr = (group: string): string => (screenLang() === 'ur' ? `\u2066${group}\u2069` : group);
 
 /** One sentence that sums a group up. */
 export function groupFact(group: BloodGroup): string {
   const gives = recipientsOf(group).length;
   const receives = donorsFor(group).length;
-  if (gives === BLOOD_GROUPS.length) return `${group} is the universal donor: its red cells can be given to anyone.`;
-  if (receives === BLOOD_GROUPS.length) return `${group} is the universal recipient: it can receive red cells from every group.`;
-  return `${group} can give to ${gives} of the ${BLOOD_GROUPS.length} groups and receive from ${receives}.`;
+  if (gives === BLOOD_GROUPS.length) return t('{group} is the universal donor: its red cells can be given to anyone.', { group: ltr(group) });
+  if (receives === BLOOD_GROUPS.length) return t('{group} is the universal recipient: it can receive red cells from every group.', { group: ltr(group) });
+  return t('{group} can give to {gives} of the {all} groups and receive from {receives}.', { group: ltr(group), gives, all: BLOOD_GROUPS.length, receives });
 }

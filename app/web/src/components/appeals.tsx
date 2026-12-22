@@ -8,6 +8,8 @@ import { canOverseeAppeals, hasOwnAppeals, useAuth } from '../auth';
 import { APPEAL_STATE_LABELS, neededByText, shareLink, shareText, timeAgo, type Appeal, type AppealCounts, type AppealState } from '../lib/appeals';
 import { bags, today } from '../lib/format';
 import { useLoad } from '../lib/hooks';
+import { ltr } from '../lib/compatibility';
+import { t } from '../lib/i18n';
 import { Chip, UrgencyChip } from './supply';
 import { CheckedBadge, SharePicture } from './trust';
 import { buttonClass, ButtonLink } from './ui';
@@ -166,13 +168,13 @@ export function AppealsNote({ row = false }: { row?: boolean } = {}) {
   let line: { text: string; to: string; button: string; alert?: boolean } | null = null;
   if (counts.forYou?.toConfirm) {
     // First, because the donor's own record waits on it.
-    line = { text: `${plural(counts.forYou.toConfirm, 'person says', 'people say')} you gave blood for their appeal.`, to: '/appeals/mine', button: 'Confirm', alert: true };
+    line = { text: counts.forYou.toConfirm === 1 ? t('1 person says you gave blood for their appeal.') : t('{n} people say you gave blood for their appeal.', { n: counts.forYou.toConfirm }), to: '/appeals/mine', button: t('Confirm'), alert: true };
   } else if (counts.mine?.toConfirm) {
-    line = { text: `${plural(counts.mine.toConfirm, 'donor says they', 'donors say they')} gave blood for your appeal.`, to: '/appeals/mine', button: 'Confirm', alert: true };
+    line = { text: counts.mine.toConfirm === 1 ? t('1 donor says they gave blood for your appeal.') : t('{n} donors say they gave blood for your appeal.', { n: counts.mine.toConfirm }), to: '/appeals/mine', button: t('Confirm'), alert: true };
   } else if (counts.forYou && counts.forYou.requests > 0) {
-    line = { text: `${plural(counts.forYou.requests, 'person has', 'people have')} asked you directly to donate blood.`, to: '/appeals/mine', button: 'Answer', alert: true };
+    line = { text: counts.forYou.requests === 1 ? t('1 person has asked you directly to donate blood.') : t('{n} people have asked you directly to donate blood.', { n: counts.forYou.requests }), to: '/appeals/mine', button: t('Answer'), alert: true };
   } else if (counts.mine && counts.mine.offersWaiting > 0) {
-    line = { text: `${plural(counts.mine.offersWaiting, 'donor has', 'donors have')} offered for your appeals and can be phoned.`, to: '/appeals/mine', button: 'See them', alert: true };
+    line = { text: counts.mine.offersWaiting === 1 ? t('1 donor has offered for your appeals and can be phoned.') : t('{n} donors have offered for your appeals and can be phoned.', { n: counts.mine.offersWaiting }), to: '/appeals/mine', button: t('See them'), alert: true };
   } else if (counts.reported !== undefined) {
     line = {
       text: `${plural(counts.open, 'public appeal is', 'public appeals are')} open${counts.reported > 0 ? `, and ${plural(counts.reported, 'has', 'have')} been reported` : ''}.`,
@@ -182,23 +184,23 @@ export function AppealsNote({ row = false }: { row?: boolean } = {}) {
     };
   } else if (counts.forYou?.canHelp) {
     line = {
-      text: `${plural(counts.forYou.canHelp, 'person needs', 'people need')} blood that you (${counts.forYou.bloodGroup}) can give.`,
+      text: t(counts.forYou.canHelp === 1 ? '1 person needs blood that you ({group}) can give.' : '{n} people need blood that you ({group}) can give.', { n: counts.forYou.canHelp, group: ltr(counts.forYou.bloodGroup ?? '') }),
       to: `/appeals?give=${encodeURIComponent(counts.forYou.bloodGroup ?? '')}`,
-      button: 'See the appeals',
+      button: t('See the appeals'),
     };
   } else if (counts.mine && counts.mine.open > 0) {
-    line = { text: `${plural(counts.mine.open, 'appeal of yours is', 'appeals of yours are')} on the public board.`, to: '/appeals/mine', button: 'My appeals' };
+    line = { text: counts.mine.open === 1 ? t('1 appeal of yours is on the public board.') : t('{n} appeals of yours are on the public board.', { n: counts.mine.open }), to: '/appeals/mine', button: t('My appeals') };
   }
   if (!line) return null;
 
   return (
     <aside
-      aria-label="Public appeals"
+      aria-label={t('Public appeals')}
       // As a `row` it is one line of the panel the dashboard draws around it, so it brings no frame of its own.
       className={
         row
           ? 'flex flex-wrap items-center justify-between gap-3 px-5 py-4'
-          : `mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 ${line.alert ? 'border-l-4 border-brand-300 border-l-brand-700' : 'border-slate-200'}`
+          : `mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 ${line.alert ? 'border-s-4 border-brand-300 border-s-brand-700' : 'border-slate-200'}`
       }
     >
       <p className={`font-medium ${line.alert ? 'text-brand-900' : 'text-slate-800'}`}>{line.text}</p>

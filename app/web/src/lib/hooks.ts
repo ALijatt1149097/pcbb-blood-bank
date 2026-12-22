@@ -3,20 +3,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { FULL_NAME, SHORT_NAME } from './brand';
+import { t, useLang } from './i18n';
 import type { DonationRules } from './eligibility';
 
 // The home page's tab reads "PCBB · Pakistan Central Blood Bank". Every other
 // screen puts its own name first: "Sign in · PCBB".
-const HOME_TITLE = `${SHORT_NAME} · ${FULL_NAME}`;
+const homeTitle = () => `${SHORT_NAME} · ${t(FULL_NAME)}`;
 
 /** Sets the browser tab title, so tabs, history and screen readers name the screen. */
 export function useDocumentTitle(title?: string) {
+  // The home page's title holds the name, which has an Urdu form, so it follows the language.
+  const lang = useLang();
   useEffect(() => {
-    document.title = title ? `${title} · ${SHORT_NAME}` : HOME_TITLE;
+    document.title = title ? `${title} · ${SHORT_NAME}` : homeTitle();
     return () => {
-      document.title = HOME_TITLE;
+      document.title = homeTitle();
     };
-  }, [title]);
+  }, [title, lang]);
 }
 
 /**

@@ -4,7 +4,8 @@ PCBB has two looks: a light one for daytime and a dark one for the evening or a 
 
 ## What a person sees
 
-- A button with a moon (or a sun) sits in the top bar of every page, next to **Sign in** or **Sign out**. One press switches the whole site.
+- A button with a moon (or a sun) sits in the top bar of every page, next to **Sign in** or **Sign out**. One press switches the whole site. On a small phone the public bar is full, so there the button is the last row of the menu, with its name written out.
+- It works the same in English and in Urdu.
 - On a first visit nobody has to press anything. The site opens in the look the phone or laptop is already set to.
 - The choice is remembered on that browser. The next visit opens the same way.
 - The Android app does the same, and colours the area around the page (the status bar at the top, the start-up screen) to match.

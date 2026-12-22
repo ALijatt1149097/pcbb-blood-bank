@@ -9,6 +9,7 @@ import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { useActiveSection } from '../../lib/hooks';
 import { ThemeSwitch } from '../ThemeSwitch';
+import { LanguageSwitch, msg, tc } from '../../lib/i18n';
 import { ButtonLink } from '../ui';
 
 /**
@@ -17,24 +18,24 @@ import { ButtonLink } from '../ui';
  * part out of the top bar on laptops, where room is short.
  */
 export const HOME_SECTIONS = [
-  { id: 'platform', label: 'Platform', inTopBar: true },
-  { id: 'how', label: 'How it works', inTopBar: true },
-  { id: 'security', label: 'Security', inTopBar: true },
-  { id: 'faq', label: 'Questions', inTopBar: false },
+  { id: 'platform', label: msg('Platform'), inTopBar: true },
+  { id: 'how', label: msg('How it works'), inTopBar: true },
+  { id: 'security', label: msg('Security'), inTopBar: true },
+  { id: 'faq', label: msg('Questions'), inTopBar: false },
 ] as const;
 
 /** The public board of blood appeals. */
-export const APPEALS = { path: '/appeals', label: 'Blood appeals' } as const;
+export const APPEALS = { path: '/appeals', label: msg('Blood appeals') } as const;
 
 /** The public page with the two donor tools. */
-export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
+export const DONOR_GUIDE = { path: '/donate', label: msg('Donor guide') } as const;
 /** The public ranking of universities by the blood their donors gave. */
-export const LEADERBOARD = { path: '/leaderboard', label: 'Leaderboard' } as const;
+export const LEADERBOARD = { path: '/leaderboard', label: msg('Leaderboard') } as const;
 
 /** The public pages that have a place in the menus, after the donor guide. */
 export const MORE_PAGES = [
-  { key: 'drives', path: '/drives', label: 'Blood drives' },
-  { key: 'map', path: '/map', label: 'Map' },
+  { key: 'drives', path: '/drives', label: msg('Blood drives') },
+  { key: 'map', path: '/map', label: msg('Map') },
 ] as const;
 
 /** Which public page a bar or footer is on. 'other' is a page that has no entry in the menus. */
@@ -100,12 +101,12 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
           <span className="flex flex-col leading-none">
             <span className="font-display text-xl font-extrabold tracking-tight text-slate-950">{SHORT_NAME}</span>{' '}
             {/* On a small laptop the menu needs the room, so the full name steps aside there. */}
-            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block lg:hidden xl:block">{FULL_NAME}</span>
-            <span className="sr-only">, home</span>
+            <span className="ur-tight mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block lg:hidden xl:block">{tc(FULL_NAME)}</span>
+            <span className="sr-only">{tc(', home')}</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="ml-2 hidden lg:block">
+        <nav aria-label={tc('Main')} className="ms-2 hidden lg:block">
           <ul className="flex items-center">
             {items
               .filter((item) => item.inTopBar)
@@ -122,21 +123,23 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeSwitch />
+        <div className="ms-auto flex items-center gap-2">
+          <LanguageSwitch />
+          {/* On a small phone the bar is full, so the switch moves into the menu. */}
+          <ThemeSwitch className="max-[26rem]:hidden" />
           {user ? (
             <ButtonLink to="/dashboard">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-              Open dashboard
+              {tc('Open dashboard')}
             </ButtonLink>
           ) : (
             <>
               <ButtonLink to="/login" variant="secondary">
-                Sign in
+                {tc('Sign in')}
               </ButtonLink>
               {/* On a phone there is room for one button here. The other is in the menu. */}
               <span className="hidden sm:inline-flex">
-                <ButtonLink to="/register">Create account</ButtonLink>
+                <ButtonLink to="/register">{tc('Create account')}</ButtonLink>
               </span>
             </>
           )}
@@ -149,14 +152,14 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-            <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+            <span className="sr-only">{menuOpen ? tc('Close menu') : tc('Open menu')}</span>
           </button>
         </div>
       </div>
 
       {/* The phone and tablet menu. On wide screens the links above are used instead. */}
       <div id="site-menu" hidden={!menuOpen} className="border-t border-slate-200 bg-white lg:hidden">
-        <nav aria-label="Main" className="mx-auto max-w-6xl px-4 py-3">
+        <nav aria-label={tc('Main')} className="mx-auto max-w-6xl px-4 py-3">
           <ul>
             {items.map((item) => (
               <li key={item.key}>
@@ -170,10 +173,13 @@ export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
               </li>
             ))}
           </ul>
+          <div className="mt-3 border-t border-slate-200 pt-3 min-[26rem]:hidden">
+            <ThemeSwitch withWords />
+          </div>
           {!user && (
             <div className="mt-3 border-t border-slate-200 pt-3 sm:hidden">
               <ButtonLink to="/register" size="lg" className="w-full">
-                Create account
+                {tc('Create account')}
               </ButtonLink>
             </div>
           )}
@@ -188,13 +194,13 @@ function MenuLink({ item, className, onClick }: { item: MenuItem; className: str
   if (item.href.startsWith('#')) {
     return (
       <a href={item.href} aria-current={item.current} className={className} onClick={onClick}>
-        {item.label}
+        {tc(item.label)}
       </a>
     );
   }
   return (
     <Link to={item.href} aria-current={item.current} className={className} onClick={onClick}>
-      {item.label}
+      {tc(item.label)}
     </Link>
   );
 }

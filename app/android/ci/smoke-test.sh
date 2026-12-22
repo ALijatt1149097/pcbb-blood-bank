@@ -183,13 +183,19 @@ no_crash
 
 say "7. Set the phone to dark. The page should switch to its dark look by itself, and back."
 # The sun and moon button names what it would do next, so "Switch to light
-# mode" on the screen means the dark look is showing.
+# mode" on the screen means the dark look is showing. The sign-in page is
+# used because the button is always in view there (on the home page of a
+# small phone it is inside the menu).
+tap "Sign in"
+wait_for "Password" 30
 wait_for "Switch to dark mode" 30
 adb shell cmd uimode night yes
 wait_for "Switch to light mode" 30
 shot 06-dark
 adb shell cmd uimode night no
 wait_for "Switch to dark mode" 30
+adb shell input keyevent KEYCODE_BACK
+wait_for "Become a donor" 30
 running "$DEBUG_ID" || fail "the app stopped when the phone switched between light and dark"
 no_crash
 

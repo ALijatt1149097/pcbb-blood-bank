@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Donation, DonorDetail } from '../api';
 import { formatDate } from '../lib/format';
+import { t } from '../lib/i18n';
 import { UnitChip } from './supply';
 import { BloodBadge } from './ui';
 
@@ -20,28 +21,43 @@ export function EligibilityNote({ donor, plain = false }: { donor: DonorDetail; 
           : `rounded-lg border px-4 py-3 text-sm ${eligible ? 'border-green-300 bg-green-50 text-green-900' : 'border-amber-300 bg-amber-50 text-amber-950'}`
       }
     >
-      <strong>{eligible ? '✓ Can donate today.' : 'Cannot donate today.'}</strong>{' '}
+      <strong>{eligible ? t('✓ Can donate today.') : t('Cannot donate today.')}</strong>{' '}
       {eligible
         ? donor.lastDonationAt
-          ? `Last donation was on ${formatDate(donor.lastDonationAt)}.`
-          : 'No donations on record yet.'
-        : reason.replace(/\d{4}-\d{2}-\d{2}/, (d) => formatDate(d))}
+          ? t('Last donation was on {date}.', { date: formatDate(donor.lastDonationAt) })
+          : t('No donations on record yet.')
+        : reasonText(reason)}
     </div>
   );
 }
 
+/**
+ * The server gives the reason as an English sentence (app/api/src/lib/rules.ts).
+ * Its three sentences are recognised here, so they can be shown in Urdu too.
+ * Anything else is shown as it came.
+ */
+function reasonText(reason: string): string {
+  const soon = /^Too soon after the last donation\. Eligible again on (\d{4}-\d{2}-\d{2})$/.exec(reason);
+  if (soon) return t('Too soon after the last donation. Eligible again on {date}', { date: formatDate(soon[1]) });
+  const young = /^Donors must be at least (\d+) years old$/.exec(reason);
+  if (young) return t('Donors must be at least {age} years old', { age: young[1] });
+  const old = /^Donors must be (\d+) or younger$/.exec(reason);
+  if (old) return t('Donors must be {age} or younger', { age: old[1] });
+  return reason.replace(/\d{4}-\d{2}-\d{2}/, (d) => formatDate(d));
+}
+
 export function DonorFacts({ donor }: { donor: DonorDetail }) {
   const rows: [string, ReactNode][] = [
-    ['Blood group', <BloodBadge group={donor.bloodGroup} />],
-    ['CNIC', <span className="tabular-nums">{donor.cnic}</span>],
-    ['Identity', donor.nadraVerified ? '✓ Verified with NADRA' : 'Not verified'],
-    ['Gender', donor.gender === 'M' ? 'Male' : 'Female'],
-    ...(donor.dateOfBirth ? ([['Date of birth', formatDate(donor.dateOfBirth)]] as [string, ReactNode][]) : []),
-    ...(donor.fatherName ? ([["Father's name", donor.fatherName]] as [string, ReactNode][]) : []),
-    ['Mobile', <span className="tabular-nums">{donor.phone}</span>],
-    ['City', donor.city],
-    ...(donor.address ? ([['Address', donor.address]] as [string, ReactNode][]) : []),
-    ['Last donation', formatDate(donor.lastDonationAt)],
+    [t('Blood group'), <BloodBadge group={donor.bloodGroup} />],
+    [t('CNIC'), <bdi className="tabular-nums">{donor.cnic}</bdi>],
+    [t('Identity'), donor.nadraVerified ? t('✓ Verified with NADRA') : t('Not verified')],
+    [t('Gender'), donor.gender === 'M' ? t('Male') : t('Female')],
+    ...(donor.dateOfBirth ? ([[t('Date of birth'), formatDate(donor.dateOfBirth)]] as [string, ReactNode][]) : []),
+    ...(donor.fatherName ? ([[t('Father\'s name'), donor.fatherName]] as [string, ReactNode][]) : []),
+    [t('Mobile'), <bdi className="tabular-nums">{donor.phone}</bdi>],
+    [t('City'), donor.city],
+    ...(donor.address ? ([[t('Address'), donor.address]] as [string, ReactNode][]) : []),
+    [t('Last donation'), formatDate(donor.lastDonationAt)],
   ];
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
@@ -61,22 +77,22 @@ export function DonorFacts({ donor }: { donor: DonorDetail }) {
  */
 export function DonationTable({ donations, showStaff }: { donations: Donation[]; showStaff?: boolean }) {
   if (donations.length === 0) {
-    return <p className="text-sm text-slate-600">No donations on record yet.</p>;
+    return <p className="text-sm text-slate-600">{t('No donations on record yet.')}</p>;
   }
   return (
     // On a narrow screen the table scrolls sideways inside this frame. The frame can
     // take the keyboard, so someone without a mouse can scroll it with the arrow keys.
-    <div className="overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="Donations">
-      <table className="w-full text-left text-sm">
+    <div className="overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label={t('Donations')}>
+      <table className="w-full text-start text-sm">
         <thead className="bg-slate-100 text-slate-700">
           <tr>
-            <th scope="col" className="px-4 py-2">Date</th>
-            <th scope="col" className="px-4 py-2">Bag number</th>
-            <th scope="col" className="px-4 py-2">Volume</th>
-            <th scope="col" className="px-4 py-2">Haemoglobin</th>
-            <th scope="col" className="px-4 py-2">Where</th>
-            {showStaff && <th scope="col" className="px-4 py-2">Recorded by</th>}
-            {showStaff && <th scope="col" className="px-4 py-2">The bag now</th>}
+            <th scope="col" className="px-4 py-2">{t('Date')}</th>
+            <th scope="col" className="px-4 py-2">{t('Bag number')}</th>
+            <th scope="col" className="px-4 py-2">{t('Volume')}</th>
+            <th scope="col" className="px-4 py-2">{t('Haemoglobin')}</th>
+            <th scope="col" className="px-4 py-2">{t('Where')}</th>
+            {showStaff && <th scope="col" className="px-4 py-2">{t('Recorded by')}</th>}
+            {showStaff && <th scope="col" className="px-4 py-2">{t('The bag now')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -89,11 +105,15 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
                     {d.bagNumber}
                   </Link>
                 ) : (
-                  d.bagNumber ?? <span className="text-slate-600">For an appeal</span>
+                  d.bagNumber ?? <span className="text-slate-600">{t('For an appeal')}</span>
                 )}
               </td>
-              <td className="px-4 py-2 tabular-nums">{d.volumeMl} ml</td>
-              <td className="px-4 py-2 tabular-nums">{d.hemoglobin != null ? `${d.hemoglobin.toFixed(1)} g/dL` : '–'}</td>
+              <td className="px-4 py-2 tabular-nums">
+                <bdi>{d.volumeMl} ml</bdi>
+              </td>
+              <td className="px-4 py-2 tabular-nums">
+                <bdi>{d.hemoglobin != null ? `${d.hemoglobin.toFixed(1)} g/dL` : '–'}</bdi>
+              </td>
               <td className="px-4 py-2">
                 {d.location}
                 {d.notes && <span className="block text-slate-600">{d.notes}</span>}
@@ -102,7 +122,7 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
               {showStaff && (
                 <td className="px-4 py-2">
                   {/* Whether it is in date is shown on the bag's own page. Here the stage is enough. */}
-                  {d.unit ? <UnitChip unit={{ status: d.unit.status, expired: false }} /> : <span className="text-slate-600">{d.forAppeal ? 'Went to the patient' : 'No bag on record'}</span>}
+                  {d.unit ? <UnitChip unit={{ status: d.unit.status, expired: false }} /> : <span className="text-slate-600">{d.forAppeal ? t('Went to the patient') : t('No bag on record')}</span>}
                 </td>
               )}
             </tr>

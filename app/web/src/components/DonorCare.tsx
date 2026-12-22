@@ -6,6 +6,7 @@ import type { Page } from '../api';
 import { canBookRides, DIRECTION_LABELS, RIDE_STATUS_LABELS, type GiftList, type IssuedGift, type RideSummary } from '../lib/care';
 import { formatDate, formatDateTime } from '../lib/format';
 import { useLoad } from '../lib/hooks';
+import { t } from '../lib/i18n';
 import { GiftChip, RideChip } from './care';
 import { ButtonLink, Card } from './ui';
 import type { Role } from '../api';
@@ -38,26 +39,26 @@ export function MyCare() {
   return (
     <section aria-labelledby="care-title">
       <h2 id="care-title" className="sr-only">
-        Rides and gifts
+        {t('Rides and gifts')}
       </h2>
       <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
         {ride ? (
           <Row
             to={`/rides/${ride.id}`}
             icon={Bike}
-            title={`Your ride: ${RIDE_STATUS_LABELS[ride.status].toLowerCase()}`}
-            note={`${DIRECTION_LABELS[ride.direction]}, pickup ${formatDateTime(ride.pickupAt)}`}
-            action="Follow it"
+            title={t('Your ride: {status}', { status: t(RIDE_STATUS_LABELS[ride.status]).toLowerCase() })}
+            note={t('{direction}, pickup {time}', { direction: t(DIRECTION_LABELS[ride.direction]), time: formatDateTime(ride.pickupAt) })}
+            action={t('Follow it')}
           />
         ) : (
-          <Row to="/rides" icon={Bike} title="A free ride to donate" note="To the donation centre and back home. PCBB pays." action="Rides" />
+          <Row to="/rides" icon={Bike} title={t('A free ride to donate')} note={t('To the donation centre and back home. PCBB pays.')} action={t('Rides')} />
         )}
         <Row
           to="/gifts"
           icon={GiftIcon}
-          title={waiting > 0 ? `${waiting} thank-you ${waiting === 1 ? 'gift is' : 'gifts are'} waiting for you` : 'Thank-you gifts'}
-          note={waiting > 0 ? 'Collect it at a partner fruit shop with your code.' : 'A fruit basket after every donation.'}
-          action="Gifts"
+          title={waiting === 0 ? t('Thank-you gifts') : waiting === 1 ? t('1 thank-you gift is waiting for you') : t('{n} thank-you gifts are waiting for you', { n: waiting })}
+          note={waiting > 0 ? t('Collect it at a partner fruit shop with your code.') : t('A fruit basket after every donation.')}
+          action={t('Gifts')}
         />
       </ul>
     </section>

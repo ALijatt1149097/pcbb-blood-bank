@@ -1,9 +1,11 @@
 // Small reusable building blocks, so every screen looks and behaves the same.
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleAlert } from 'lucide-react';
+import { ArrowLeft, CircleAlert } from 'lucide-react';
+import { contentLanguage, EnglishOnlyNote, LanguageSwitch, t } from '../lib/i18n';
 import { FULL_NAME, SHORT_NAME } from '../lib/brand';
 import { useDocumentTitle } from '../lib/hooks';
+import { ThemeSwitch } from './ThemeSwitch';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'onDark' | 'onDarkOutline';
 export type ButtonSize = 'md' | 'lg';
@@ -43,6 +45,8 @@ export function Field({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; id: string }) {
   const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
+  // Emails, passwords, numbers and dates are typed left to right in every language.
+  const latin = ['email', 'password', 'tel', 'number', 'date', 'time', 'url'].includes(props.type ?? '') || props.inputMode === 'numeric';
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-slate-800">
@@ -52,6 +56,7 @@ export function Field({
         id={id}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
+        dir={latin ? 'ltr' : undefined}
         {...props}
         className={`mt-1 block min-h-11 w-full rounded-lg border bg-white px-3 text-base ${error ? 'border-red-600' : 'border-slate-500'}`}
       />
@@ -85,13 +90,13 @@ export function Alert({ kind = 'error', children }: { kind?: 'error' | 'success'
 export function BloodBadge({ group }: { group: string | null }) {
   if (!group) {
     return (
-      <span className="inline-flex min-w-11 justify-center rounded-md bg-slate-100 px-2 py-0.5 text-sm text-slate-700" title="Blood group not recorded yet">
-        Not set
+      <span className="inline-flex min-w-11 justify-center rounded-md bg-slate-100 px-2 py-0.5 text-sm text-slate-700" title={t('Blood group not recorded yet')}>
+        {t('Not set')}
       </span>
     );
   }
   return (
-    <span className="inline-flex min-w-11 justify-center rounded-md bg-brand-100 px-2 py-0.5 text-sm font-bold text-brand-700">
+    <span dir="ltr" className="inline-flex min-w-11 justify-center rounded-md bg-brand-100 px-2 py-0.5 text-sm font-bold text-brand-700">
       {group}
     </span>
   );
@@ -126,14 +131,15 @@ export function PasswordField(props: Omit<Parameters<typeof Field>[0], 'type'>) 
   const [shown, setShown] = useState(false);
   return (
     <div>
-      <Field {...props} type={shown ? 'text' : 'password'} />
+      {/* Still typed left to right while it is shown as plain text. */}
+      <Field {...props} dir="ltr" type={shown ? 'text' : 'password'} />
       <button
         type="button"
         onClick={() => setShown(!shown)}
         aria-pressed={shown}
         className="mt-1 min-h-8 text-sm font-medium text-blue-800 underline"
       >
-        {shown ? 'Hide' : 'Show'} {props.label.toLowerCase()}
+        {t(shown ? 'Hide {what}' : 'Show {what}', { what: props.label.toLowerCase() })}
       </button>
     </div>
   );
@@ -198,26 +204,44 @@ export function ButtonLink({
 }
 
 /** The frame around the screens people see before signing in. */
-export function AuthShell({ title, subtitle, wide, children }: { title: string; subtitle?: string; wide?: boolean; children: ReactNode }) {
+export function AuthShell({
+  title,
+  subtitle,
+  wide,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   useDocumentTitle(title);
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-8">
+    <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8" {...contentLanguage()}>
+      <div className="mb-4 flex w-full max-w-sm justify-end gap-2 sm:absolute sm:end-4 sm:top-4 sm:mb-0 sm:w-auto">
+        <LanguageSwitch />
+        <ThemeSwitch />
+      </div>
+      <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'}`}>
+        <EnglishOnlyNote />
+      </div>
       <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} rounded-2xl border border-slate-200 bg-white p-8 shadow-sm`}>
         <div className="mb-6 text-center">
           {/* The logo leads back to the home page, as people expect of a logo. */}
-          <Link to="/" className="inline-flex flex-col items-center rounded-lg px-2" aria-label={`${FULL_NAME}, back to the home page`}>
+          <Link to="/" className="inline-flex flex-col items-center rounded-lg px-2" aria-label={t('{name}, back to the home page', { name: t(FULL_NAME) })}>
             <img src="/drop.svg" alt="" className="h-12 w-12" />
-            <span className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">{FULL_NAME}</span>
+            <span className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">{t(FULL_NAME)}</span>
           </Link>
           <h1 className="mt-1 font-display text-2xl font-bold">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
         </div>
         {children}
-        <p className="mt-6 text-center text-xs text-slate-600">Demo system. All records are fake.</p>
+        <p className="mt-6 text-center text-xs text-slate-600">{t('Demo system. All records are fake.')}</p>
       </div>
       <p className="mt-4 text-sm">
         <Link to="/" className="inline-flex min-h-11 items-center font-medium text-blue-800 underline">
-          <span aria-hidden="true">←&nbsp;</span>Back to the home page
+          <ArrowLeft className="me-1 h-4 w-4" aria-hidden="true" />
+          {t('Back to the home page')}
         </Link>
       </p>
     </main>
@@ -244,13 +268,12 @@ export function RecoveryCodeBox({ code, account }: { code: string; account?: str
 
   function download() {
     const text = [
-      `${FULL_NAME} (${SHORT_NAME}) recovery code`,
-      ...(account ? [`Account: ${account}`] : []),
-      `Code: ${code}`,
+      t('{name} ({short}) recovery code', { name: t(FULL_NAME), short: SHORT_NAME }),
+      ...(account ? [t('Account: {account}', { account })] : []),
+      t('Code: {code}', { code }),
       '',
-      'Keep this somewhere safe and private. You need it, together with your',
-      'CNIC card details, to set a new password if you forget yours.',
-      'It works once. You get a new code each time you use it.',
+      t('Keep this somewhere safe and private. You need it, together with your CNIC card details, to set a new password if you forget yours.'),
+      t('It works once. You get a new code each time you use it.'),
     ];
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text.join('\n') + '\n'], { type: 'text/plain' }));
@@ -261,24 +284,23 @@ export function RecoveryCodeBox({ code, account }: { code: string; account?: str
 
   return (
     <div className="rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 p-4">
-      <p className="text-sm font-semibold text-amber-950">Your recovery code</p>
-      <p className="my-2 select-all break-all font-mono text-xl font-bold tracking-wider text-slate-900" data-testid="recovery-code">
+      <p className="text-sm font-semibold text-amber-950">{t('Your recovery code')}</p>
+      <p dir="ltr" className="my-2 select-all break-all font-mono text-xl font-bold tracking-wider text-slate-900" data-testid="recovery-code">
         {code}
       </p>
       <p className="text-sm text-amber-950">
-        Write it down or save it now. It is shown only this once. You will need it, with your CNIC card, if you ever
-        forget your password.
+        {t('Write it down or save it now. It is shown only this once. You will need it, with your CNIC card, if you ever forget your password.')}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={copy}>
-          {copied ? 'Copied ✓' : 'Copy code'}
+          {copied ? t('Copied ✓') : t('Copy code')}
         </Button>
         <Button type="button" variant="secondary" onClick={download}>
-          Download as a file
+          {t('Download as a file')}
         </Button>
       </div>
       <p className="sr-only" role="status">
-        {copied ? 'Recovery code copied' : ''}
+        {copied ? t('Recovery code copied') : ''}
       </p>
     </div>
   );
@@ -287,11 +309,11 @@ export function RecoveryCodeBox({ code, account }: { code: string; account?: str
 /** A tick list of password rules that updates while the person types. */
 export function PasswordRules({ checks }: { checks: { label: string; ok: boolean }[] }) {
   return (
-    <ul className="mt-2 space-y-0.5 text-sm" aria-label="Password rules">
+    <ul className="mt-2 space-y-0.5 text-sm" aria-label={t('Password rules')}>
       {checks.map((c) => (
         <li key={c.label} className={c.ok ? 'text-green-800' : 'text-slate-600'}>
-          <span aria-hidden="true">{c.ok ? '✓' : '○'}</span> {c.label}
-          <span className="sr-only">{c.ok ? ' (done)' : ' (not yet)'}</span>
+          <span aria-hidden="true">{c.ok ? '✓' : '○'}</span> {t(c.label)}
+          <span className="sr-only"> {c.ok ? t('(done)') : t('(not yet)')}</span>
         </li>
       ))}
     </ul>
