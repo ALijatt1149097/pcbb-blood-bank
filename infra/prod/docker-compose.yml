@@ -90,6 +90,11 @@ services:
       APP_VERSION: ${IMAGE_TAG}
       NADRA_URL: http://fake-nadra:4100
       NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY}
+      # How a new person proves who they are. `open`: nobody is checked with
+      # the ID service, the account is made from what the person types.
+      # `nadra`: only people the ID service confirms. Put SIGNUP_ID_CHECK=nadra
+      # in the server's .env to go back to the strict way.
+      SIGNUP_ID_CHECK: ${SIGNUP_ID_CHECK:-open}
       # The simulated payment gateway: where it is, our key for it, and the
       # secret that proves a message about a payment really comes from it.
       PAY_URL: http://fake-pay:4200

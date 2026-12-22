@@ -190,12 +190,14 @@ check "Only the map pictures may come from another website" contains "$headers" 
 check "Only this site may ask for the device's location" contains "$headers" "geolocation=(self)"
 
 # Nobody holds this CNIC. The API has to ask the ID service and then refuse.
-# (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
+# (429 means the guess limit for this CNIC is already reached, which is also a refusal.
+# 400 is the refusal of a site with open sign-up: there the name is missing.
+# Either way this request must never create an account.)
 code="$(request --output /dev/null --write-out '%{http_code}' \
   --header 'Content-Type: application/json' \
   --data '{"cnic":"00000-0000000-0","dateOfBirth":"1990-01-01","cnicIssueDate":"2020-01-01","email":"smoke-test@pcbb.test","password":"river-Stone-2026","phone":"0300-0000000"}' \
   "$base/api/auth/register" || true)"
-check "A person unknown to the ID service cannot create an account (got $code, want 422)" contains "422 429" "$code"
+check "A made-up person with no name cannot create an account (got $code, want 400 or 422)" contains "400 422 429" "$code"
 
 if [[ -n "$password" ]]; then
   cookie="$(request --dump-header - --output /dev/null --cookie-jar "$jar" \

@@ -13,6 +13,11 @@ export interface PublicSite {
   registrationOpen: boolean;
   /** What to tell a visitor while sign-up is paused. */
   registrationMessage: string | null;
+  /**
+   * 'nadra': every new person is checked with the ID service.
+   * 'open': nobody is; the sign-up forms ask for name, gender and city too.
+   */
+  idCheck?: 'nadra' | 'open';
 }
 
 const NORMAL: PublicSite = { announcement: null, registrationOpen: true, registrationMessage: null };

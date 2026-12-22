@@ -10,7 +10,7 @@ import {
   STAFF_CODE_MAX_TRIES,
 } from '../lib/credentials.js';
 import { firstProblem, handle, limiter } from '../lib/http.js';
-import { failIdentity, proveIdentity } from '../lib/identity.js';
+import { failIdentity, identityForSignUp, proveIdentity, typedPersonFields } from '../lib/identity.js';
 import { encrypt } from '../lib/pii.js';
 import { DEFAULT_PAUSED_MESSAGE, siteSettings } from '../lib/settings.js';
 import { clearFailedChecks } from '../lib/throttle.js';
@@ -103,6 +103,7 @@ authRouter.get('/me', requireAuth, handle(async (req, res) => {
 // Anyone may call this, so it is written to give nothing away:
 //   - It only succeeds when the ID service confirms the CNIC, date of birth
 //     and card issue date together. A made-up person is refused.
+//     (Unless the site runs with open sign-up: see identityForSignUp.)
 //   - A failed check gets one general message, whatever was wrong.
 //   - Name and address are taken from the ID service and are never sent
 //     back to the browser by this route.
@@ -114,6 +115,8 @@ const NOT_VERIFIED =
 
 const registerSchema = z.object({
   ...identityFields,
+  // Only used where the site runs with open sign-up (see lib/identity.ts).
+  ...typedPersonFields,
   email: emailField,
   password: passwordField,
   phone: phoneField,
@@ -126,7 +129,7 @@ authRouter.post('/register', registerLimiter, handle(async (req, res) => {
     res.status(400).json({ error: firstProblem(parsed.error, 'Check the details and try again') });
     return;
   }
-  const { cnic, dateOfBirth, cnicIssueDate, email, password, phone, bloodGroup } = parsed.data;
+  const { cnic, dateOfBirth, cnicIssueDate, fullName, gender, city, email, password, phone, bloodGroup } = parsed.data;
 
   // An administrator can pause sign-up from the admin control panel, for
   // example while a flood of fake registrations is being dealt with.
@@ -143,12 +146,12 @@ authRouter.post('/register', registerLimiter, handle(async (req, res) => {
     return;
   }
 
-  const proof = await proveIdentity(req, { cnic, dateOfBirth, cnicIssueDate }, 'REGISTER', NOT_VERIFIED);
+  const proof = await identityForSignUp(req, { cnic, dateOfBirth, cnicIssueDate }, { fullName, gender, city }, NOT_VERIFIED);
   if (!proof.ok) {
     res.status(proof.status).json({ error: proof.error });
     return;
   }
-  const { citizen, cnicHash } = proof;
+  const { citizen, cnicHash, verified } = proof;
 
   const tooPersonal = passwordProblem(password, personalParts(email, citizen.fullName, cnic));
   if (tooPersonal) {
@@ -172,13 +175,13 @@ authRouter.post('/register', registerLimiter, handle(async (req, res) => {
 
   // The same steps as an account made with "Continue with Google": see lib/accounts.ts.
   const { user, recoveryCode } = await createDonorAccount({
-    citizen, cnic, cnicHash, email, passwordHash: await hashPassword(password), phone, bloodGroup: bloodGroup ?? null,
+    citizen, verified, cnic, cnicHash, email, passwordHash: await hashPassword(password), phone, bloodGroup: bloodGroup ?? null,
   });
 
   await clearFailedChecks(cnicHash);
   setSessionCookie(res, user);
   req.user = { id: user.id, role: user.role, hospitalId: user.hospitalId };
-  await audit(req, 'REGISTER', 'User', user.id, 'Identity verified with the ID service');
+  await audit(req, 'REGISTER', 'User', user.id, verified ? 'Identity verified with the ID service' : 'Open sign-up: details as typed, not checked with the ID service');
   // The recovery code is shown once, now. Only its fingerprint is stored.
   res.status(201).json({ user: publicUser(user), recoveryCode });
 }));

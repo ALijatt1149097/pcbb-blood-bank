@@ -57,6 +57,18 @@ function googleSettings() {
   };
 }
 
+// How a person proves who they are when they create their own account.
+//   nadra  the CNIC, date of birth and card issue date must match a record
+//          at the ID service. A person the service does not know is refused.
+//   open   no question is put to the ID service. The person types their
+//          name, gender and city as well, and the account is created from
+//          what they typed. One CNIC still holds one account. The account
+//          is marked "not verified".
+// The owner chose `open` for the live demo site, so that anyone can try it
+// with their own card. The stricter way stays in the code and is one
+// setting away (SIGNUP_ID_CHECK=nadra).
+const idCheck: 'nadra' | 'open' = process.env.SIGNUP_ID_CHECK === 'open' ? 'open' : 'nadra';
+
 export const config = {
   port: Number(process.env.PORT ?? 4000),
   isProduction: process.env.NODE_ENV === 'production',
@@ -73,6 +85,7 @@ export const config = {
     webhookSecret: required('PAY_WEBHOOK_SECRET'),
   },
   webOrigin,
+  idCheck,
   google: googleSettings(),
   // Which version of the code is running: the id of the commit the image was
   // built from. The deploy sets it. The admin control panel shows it.

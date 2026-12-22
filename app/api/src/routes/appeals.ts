@@ -22,6 +22,7 @@
 //
 // What a stranger may read is decided in one place: publicAppeal() in
 // lib/appeals.ts.
+import { config } from '../config.js';
 import { Router, type Request } from 'express';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
@@ -188,7 +189,9 @@ async function posterOf(user: SessionUser): Promise<Poster> {
       : { allowed: false, reason: 'Your account is not linked to a hospital. Ask the administrator' };
   }
   if (user.role === 'DONOR') {
-    return account.nadraVerifiedAt
+    // With open sign-up nobody is checked with the ID service, so the rule
+    // would shut every new person out.
+    return account.nadraVerifiedAt || config.idCheck === 'open'
       ? { allowed: true, kind: 'PERSON', name: account.fullName }
       : { allowed: false, reason: 'Only accounts whose identity was checked with the ID service can post an appeal' };
   }

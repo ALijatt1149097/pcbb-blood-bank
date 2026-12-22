@@ -11,6 +11,7 @@ import { Alert, AuthShell, Button, Field, PasswordField, PasswordRules, Recovery
 import { formatCnic, isCnic, passwordChecks, today } from '../lib/format';
 import { useGoogleStatus } from '../lib/google';
 import { useSite } from '../lib/site';
+import { NO_PERSON, TypedPersonFields, typedPersonProblem } from '../components/TypedPerson';
 
 export function Register() {
   const { user, refresh } = useAuth();
@@ -19,6 +20,7 @@ export function Register() {
   const [form, setForm] = useState({
     cnic: '', dateOfBirth: '', cnicIssueDate: '', email: '', password: '', confirm: '', phone: '', bloodGroup: '',
   });
+  const [person, setPerson] = useState(NO_PERSON);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,6 +31,8 @@ export function Register() {
   const set = (name: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value });
   const checks = passwordChecks(form.password);
   const site = useSite();
+  // Open sign-up: the ID service is not asked, so the person types their name, gender and city.
+  const open = site?.idCheck === 'open';
 
   // Already signed in (and not in the middle of finishing registration): nothing to do here.
   if (user && !created) return <Navigate to="/dashboard" replace />;
@@ -58,6 +62,7 @@ export function Register() {
     if (!form.dateOfBirth) return setError(t('Enter your date of birth'));
     if (!form.cnicIssueDate) return setError(t('Enter the date of issue printed on your card'));
     if (form.cnicIssueDate <= form.dateOfBirth) return setError(t('The card issue date must be after your date of birth'));
+    if (open && typedPersonProblem(person)) return setError(typedPersonProblem(person));
     setStep(2);
   }
 
@@ -76,7 +81,7 @@ export function Register() {
       setCreated(
         await api<{ user: User; recoveryCode: string }>('/auth/register', {
           method: 'POST',
-          body: { ...rest, bloodGroup: bloodGroup || null },
+          body: { ...rest, bloodGroup: bloodGroup || null, ...(open ? { ...person, fullName: person.fullName.trim() } : {}) },
         }),
       );
     } catch (e) {
@@ -98,7 +103,9 @@ export function Register() {
       <AuthShell title={t('Account created')} subtitle={t('Welcome, {name}', { name: created.user.fullName })} wide>
         <div className="space-y-4">
           <Alert kind="success">
-            {rich('Your identity was verified and your account is ready. Your login ID is {email}.', { email: <strong dir="ltr">{created.user.email}</strong> })}
+            {created.user.nadraVerified
+              ? rich('Your identity was verified and your account is ready. Your login ID is {email}.', { email: <strong dir="ltr">{created.user.email}</strong> })
+              : rich('Your account is ready. Your login ID is {email}.', { email: <strong dir="ltr">{created.user.email}</strong> })}
           </Alert>
           <RecoveryCodeBox code={created.recoveryCode} account={created.user.email} />
           <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -116,7 +123,7 @@ export function Register() {
   return (
     <AuthShell
       title={t('Create an account')}
-      subtitle={step === 1 ? t('Step 1 of 2: Prove who you are') : t('Step 2 of 2: Choose your login')}
+      subtitle={step === 1 ? (open ? t('Step 1 of 2: Your details') : t('Step 1 of 2: Prove who you are')) : t('Step 2 of 2: Choose your login')}
       wide
     >
       {error && (
@@ -128,8 +135,11 @@ export function Register() {
       {step === 1 ? (
         <form onSubmit={toStepTwo} className="space-y-4" noValidate>
           <p className="text-sm text-slate-700">
-            {t('Have your CNIC card with you. We check these three details with NADRA. Each person can have one account.')}
+            {open
+              ? t('Have your CNIC card with you and enter your details as printed on it. Each person can have one account.')
+              : t('Have your CNIC card with you. We check these three details with NADRA. Each person can have one account.')}
           </p>
+          {open && <TypedPersonFields value={person} onChange={setPerson} />}
           <Field
             id="cnic"
             label={t('CNIC number')}
@@ -211,7 +221,7 @@ export function Register() {
               {t('Back')}
             </Button>
             <Button type="submit" disabled={busy} className="flex-1">
-              {busy ? t('Checking with NADRA…') : t('Create account')}
+              {busy ? (open ? t('Creating your account…') : t('Checking with NADRA…')) : t('Create account')}
             </Button>
           </div>
         </form>

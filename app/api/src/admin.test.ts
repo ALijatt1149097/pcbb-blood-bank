@@ -626,7 +626,7 @@ describe('site settings', () => {
   it('starts with no announcement and sign-up open', async () => {
     const res = await site();
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ announcement: null, registrationOpen: true, registrationMessage: null });
+    expect(res.body).toEqual({ announcement: null, registrationOpen: true, registrationMessage: null, idCheck: 'nadra' });
     expect(res.headers['cache-control']).toBe('no-cache');
   });
 
@@ -670,7 +670,7 @@ describe('site settings', () => {
     await signIn('bank@test.local');
 
     await call(admin, 'put', '/api/admin/settings/registration', { open: true, message: '' });
-    expect((await site()).body).toMatchObject({ registrationOpen: true, registrationMessage: null });
+    expect((await site()).body).toMatchObject({ registrationOpen: true, registrationMessage: null, idCheck: 'nadra' });
     expect((await call(request(app), 'post', '/api/auth/register', details)).status).toBe(201);
   });
 
@@ -678,7 +678,7 @@ describe('site settings', () => {
     await prisma.setting.upsert({ where: { key: 'registration' }, update: { value: '{not json' }, create: { key: 'registration', value: '{not json' } });
     await prisma.setting.upsert({ where: { key: 'announcement' }, update: { value: '{"enabled":"yes"}' }, create: { key: 'announcement', value: '{"enabled":"yes"}' } });
     siteSettings.forget();
-    expect((await site()).body).toEqual({ announcement: null, registrationOpen: true, registrationMessage: null });
+    expect((await site()).body).toEqual({ announcement: null, registrationOpen: true, registrationMessage: null, idCheck: 'nadra' });
     await prisma.setting.deleteMany();
     siteSettings.forget();
   });

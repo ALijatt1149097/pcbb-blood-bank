@@ -282,6 +282,19 @@ export const UR: Words = {
   'These are my own details. I agree that PCBB keeps them to manage my blood donations. My CNIC, phone and address are stored encrypted.':
     'یہ میری اپنی معلومات ہیں۔ میں راضی ہوں کہ PCBB انہیں میرے خون کے عطیات کے انتظام کے لیے رکھے۔ میرا شناختی کارڈ نمبر، فون اور پتہ خفیہ کاری کے ساتھ محفوظ ہوتے ہیں۔',
   'Checking with NADRA…': 'نادرا سے تصدیق ہو رہی ہے…',
+  // Open sign-up: the person types their own name, gender and city.
+  'Creating your account…': 'آپ کا اکاؤنٹ بن رہا ہے…',
+  'Step 1 of 2: Your details': 'مرحلہ 1 از 2: آپ کی تفصیلات',
+  'Have your CNIC card with you and enter your details as printed on it. Each person can have one account.':
+    'اپنا شناختی کارڈ ساتھ رکھیں اور تفصیلات ویسے ہی لکھیں جیسے کارڈ پر چھپی ہیں۔ ہر شخص کا ایک ہی اکاؤنٹ ہو سکتا ہے۔',
+  'Enter your full name, as printed on your card': 'اپنا پورا نام لکھیں، جیسا کارڈ پر چھپا ہے',
+  'Choose male or female': 'مرد یا عورت چنیں',
+  'Enter your full name': 'اپنا پورا نام لکھیں',
+  'Enter your name using letters only': 'نام صرف حروف میں لکھیں',
+  'Where you live now. It is used to find requests near you.': 'جہاں آپ اب رہتے ہیں۔ اس سے آپ کے قریب کی درخواستیں ڈھونڈی جاتی ہیں۔',
+  'Your account is ready. Your login ID is {email}.': 'آپ کا اکاؤنٹ تیار ہے۔ آپ کی لاگ اِن آئی ڈی {email} ہے۔',
+  'Your account is ready. You sign in with Google ({email}). There is no password to remember.':
+    'آپ کا اکاؤنٹ تیار ہے۔ آپ گوگل ({email}) سے سائن اِن کرتے ہیں۔ کوئی پاس ورڈ یاد رکھنے کی ضرورت نہیں۔',
   'Enter all 13 digits of your CNIC': 'اپنے شناختی کارڈ کے پورے 13 ہندسے لکھیں',
   'Enter your date of birth': 'اپنی تاریخِ پیدائش لکھیں',
   'Enter the date of issue printed on your card': 'کارڈ پر لکھی جاری ہونے کی تاریخ لکھیں',

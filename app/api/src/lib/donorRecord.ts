@@ -25,14 +25,19 @@ export function sealDonorIdentity(citizen: Citizen, phone: string) {
 }
 
 /** Everything needed to create a donor row from an ID service record. */
-export function newDonorData(citizen: Citizen, phone: string, bloodGroup: string | null) {
+export function newDonorData(citizen: Citizen, phone: string, bloodGroup: string | null, verified = true) {
   return {
     ...sealDonorIdentity(citizen, phone),
     fullName: citizen.fullName,
     gender: citizen.gender,
     city: citizen.city,
     bloodGroup,
-    nadraVerified: true,
+    nadraVerified: verified,
+    // A person the ID service did not confirm: keep the issue date they
+    // typed, because it is asked again to get back into the account.
+    ...(verified || !citizen.cnicIssueDate
+      ? {}
+      : { cnicIssueDateEnc: encrypt(citizen.cnicIssueDate, 'donor.cnicIssueDate') }),
   };
 }
 

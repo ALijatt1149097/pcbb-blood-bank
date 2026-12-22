@@ -34,7 +34,7 @@ import {
   verifyIdToken, type GoogleIdentity,
 } from '../lib/google.js';
 import { firstProblem, handle, limiter } from '../lib/http.js';
-import { proveIdentity } from '../lib/identity.js';
+import { identityForSignUp, typedPersonFields } from '../lib/identity.js';
 import { maskEmail } from '../lib/pii.js';
 import { prisma } from '../lib/prisma.js';
 import { clearFailedChecks } from '../lib/throttle.js';
@@ -251,6 +251,8 @@ const NOT_VERIFIED =
 
 const registerSchema = z.object({
   ...identityFields,
+  // Only used where the site runs with open sign-up (see lib/identity.ts).
+  ...typedPersonFields,
   phone: phoneField,
   bloodGroup: bloodGroupField.nullish(),
 });
@@ -268,7 +270,7 @@ googleRouter.post('/register', registerLimiter, handle(async (req, res) => {
     res.status(400).json({ error: firstProblem(parsed.error, 'Check the details and try again') });
     return;
   }
-  const { cnic, dateOfBirth, cnicIssueDate, phone, bloodGroup } = parsed.data;
+  const { cnic, dateOfBirth, cnicIssueDate, fullName, gender, city, phone, bloodGroup } = parsed.data;
 
   // Sign-up paused in the admin control panel is paused for Google too.
   const { registration } = await siteSettings();
@@ -277,12 +279,12 @@ googleRouter.post('/register', registerLimiter, handle(async (req, res) => {
     return;
   }
 
-  const proof = await proveIdentity(req, { cnic, dateOfBirth, cnicIssueDate }, 'REGISTER', NOT_VERIFIED);
+  const proof = await identityForSignUp(req, { cnic, dateOfBirth, cnicIssueDate }, { fullName, gender, city }, NOT_VERIFIED);
   if (!proof.ok) {
     res.status(proof.status).json({ error: proof.error });
     return;
   }
-  const { citizen, cnicHash } = proof;
+  const { citizen, cnicHash, verified } = proof;
 
   // One person, one account. Knowing the card details is not enough to get
   // into the account that already exists: its password is needed for that.
@@ -303,14 +305,14 @@ googleRouter.post('/register', registerLimiter, handle(async (req, res) => {
   }
 
   const { user, recoveryCode } = await createDonorAccount({
-    citizen, cnic, cnicHash, email: pending.email, passwordHash: null, phone, bloodGroup: bloodGroup ?? null, google: pending,
+    citizen, verified, cnic, cnicHash, email: pending.email, passwordHash: null, phone, bloodGroup: bloodGroup ?? null, google: pending,
   });
 
   await clearFailedChecks(cnicHash);
   clearShortCookie(res, PENDING_COOKIE);
   setSessionCookie(res, user);
   req.user = { id: user.id, role: user.role, hospitalId: user.hospitalId };
-  await audit(req, 'REGISTER', 'User', user.id, 'Identity verified with the ID service. Signs in with Google');
+  await audit(req, 'REGISTER', 'User', user.id, `${verified ? 'Identity verified with the ID service' : 'Open sign-up: details as typed, not checked with the ID service'}. Signs in with Google`);
   // The recovery code is the way back in if the Google account is ever lost.
   res.status(201).json({ user: publicUser(user), recoveryCode });
 }));

@@ -164,3 +164,38 @@ Honest limits of this coursework version, useful for a "future work" section:
 - A key management service (AWS KMS) holding the keys, with key rotation.
 - A second factor at sign-in for staff accounts.
 - A written retention rule: how long records of people who stop donating are kept.
+
+## Open sign-up (the live demo runs this way since 23 December 2026)
+
+The owner asked that a new person is no longer checked with NADRA: anyone
+who creates an account is simply added. The site has a setting for this,
+`SIGNUP_ID_CHECK`, read by the API when it starts.
+
+| Setting | What happens when someone creates an account |
+|---|---|
+| `nadra` (the default in the code and in the tests) | Everything above: the CNIC, date of birth and card issue date must match a record at the ID service. |
+| `open` (the default of the live deployment, `infra/prod/docker-compose.yml`) | The ID service is not asked. The form also asks for full name, gender and city, and the account is made from what the person typed. |
+
+What stays the same with `open`:
+
+- One CNIC holds one account. The database enforces it.
+- CNIC, date of birth, phone and the typed card issue date are stored encrypted.
+- "Forgot password" asks for the same three card details. For these people they are compared with what they typed at sign-up, because NADRA has no record of them.
+- A CNIC that already has a blood record at PCBB (made by staff, perhaps with donations on it) cannot be claimed by typing its number. For that CNIC the full check with the ID service still applies.
+- Sign-up limits per internet address, the password rules and the audit log. The log line says `Open sign-up: details as typed, not checked with the ID service`.
+- "Continue with Google" follows the same setting.
+
+What is given up, and should be said in a report: PCBB can no longer say
+that a person is who they claim to be. Such an account shows "Not verified"
+in My account and in the staff's donor list. Anyone can sign up under any
+name with any well-formed CNIC that is not in use yet, so a real person's
+number could be taken before they arrive. With `open`, people who are not
+verified may post appeals too, which the strict setting does not allow.
+
+To go back to the strict way on the live server: add the line
+`SIGNUP_ID_CHECK=nadra` to `/opt/pcbb/.env` on the server and run the deploy
+again. Accounts made in the meantime keep working and stay "Not verified".
+
+Code: `identityForSignUp` in `app/api/src/lib/identity.ts`, tests in
+`app/api/src/openSignUp.test.ts`, form fields in
+`app/web/src/components/TypedPerson.tsx`.

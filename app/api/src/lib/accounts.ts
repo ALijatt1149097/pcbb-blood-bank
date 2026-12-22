@@ -1,5 +1,5 @@
 // Creating a person's own account, after the ID service confirmed who they
-// are. Both ways in end here: the form with a password, and "Continue with
+// are (or, where the site runs with open sign-up, from what they typed). Both ways in end here: the form with a password, and "Continue with
 // Google". Keeping it in one place means the two can never drift apart on
 // the rules that matter: one account per CNIC, the blood record found by
 // the same CNIC, and a recovery code shown once.
@@ -16,6 +16,8 @@ export type UserWithHospital = Prisma.UserGetPayload<{ include: { hospital: true
 export interface NewDonorAccount {
   /** The person's record at the ID service. Their name is taken from it. */
   citizen: Citizen;
+  /** False when the person typed their own details and the ID service was not asked. */
+  verified: boolean;
   cnic: string;
   cnicHash: string;
   /** Becomes the login ID. */
@@ -39,7 +41,7 @@ export interface NewDonorAccount {
  * moment; that case is answered here with a 409.
  */
 export async function createDonorAccount(input: NewDonorAccount): Promise<{ user: UserWithHospital; recoveryCode: string }> {
-  const { citizen, cnic, cnicHash, email, passwordHash, phone, bloodGroup, google } = input;
+  const { citizen, verified, cnic, cnicHash, email, passwordHash, phone, bloodGroup, google } = input;
   const recoveryCode = newRecoveryCode();
   const now = new Date();
   try {
@@ -52,7 +54,7 @@ export async function createDonorAccount(input: NewDonorAccount): Promise<{ user
           role: 'DONOR',
           cnicHash,
           cnicEnc: encrypt(cnic, 'user.cnic'),
-          nadraVerifiedAt: now,
+          nadraVerifiedAt: verified ? now : null,
           passwordChangedAt: passwordHash ? now : null,
           recoveryCodeHash: codeFingerprint(recoveryCode, cnicHash),
           ...(google ? { googleSub: google.sub, googleEmail: google.email, googleLinkedAt: now } : {}),
@@ -72,7 +74,7 @@ export async function createDonorAccount(input: NewDonorAccount): Promise<{ user
           },
         });
       } else {
-        await tx.donor.create({ data: { ...newDonorData(citizen, phone, bloodGroup), userId: created.id } });
+        await tx.donor.create({ data: { ...newDonorData(citizen, phone, bloodGroup, verified), userId: created.id } });
       }
       return created;
     });
