@@ -138,7 +138,9 @@ services:
     # internet or even from the server's own network card, only from the API.
     networks: [data]
 
-  # Fills the database with demo data. Run once, on demand:
+  # Fills the database with demo data. deploy.sh runs it on the first deploy
+  # and again when its DEMO_DATA_VERSION is raised. It only adds what is
+  # missing, so it is also safe to run by hand:
   #   docker compose ... --profile seed run --rm seed
   seed:
     image: ${IMAGE_PREFIX}/pcbb-api:${IMAGE_TAG}

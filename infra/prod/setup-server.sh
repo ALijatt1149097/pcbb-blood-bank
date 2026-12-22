@@ -201,7 +201,7 @@ UNIT
   fi
 
   step "7/7 First deploy"
-  # Also loads the demo accounts and 300 fake donors, the first time only.
+  # Also loads the demo data (accounts, 300 fake donors, sample donations).
   "$app/infra/prod/deploy.sh" latest
 
   echo
