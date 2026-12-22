@@ -5,6 +5,9 @@
     "fatherName": "Hamza Baig",
     "gender": "F",
     "dateOfBirth": "2005-02-15",
+    "cnicIssueDate": "2025-04-02",
+    "cnicExpiryDate": "2035-04-02",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 165, Street 25, Saddar, Multan"
   },
@@ -14,6 +17,9 @@
     "fatherName": "Usman Gill",
     "gender": "M",
     "dateOfBirth": "1968-04-17",
+    "cnicIssueDate": "2026-01-10",
+    "cnicExpiryDate": "2036-01-10",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 167, Street 21, Cantt, Rawalpindi"
   },
@@ -23,6 +29,9 @@
     "fatherName": "Adnan Qureshi",
     "gender": "M",
     "dateOfBirth": "1990-07-23",
+    "cnicIssueDate": "2023-12-22",
+    "cnicExpiryDate": "2033-12-22",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 191, Street 4, Cantt, Quetta"
   },
@@ -32,6 +41,9 @@
     "fatherName": "Faisal Abbasi",
     "gender": "M",
     "dateOfBirth": "1982-02-26",
+    "cnicIssueDate": "2021-10-07",
+    "cnicExpiryDate": "2031-10-07",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 339, Street 37, Cantt, Multan"
   },
@@ -41,6 +53,9 @@
     "fatherName": "Faisal Farooq",
     "gender": "F",
     "dateOfBirth": "1984-01-28",
+    "cnicIssueDate": "2017-03-31",
+    "cnicExpiryDate": "2027-03-31",
+    "status": "DECEASED",
     "city": "Islamabad",
     "address": "House 235, Street 16, Saddar, Islamabad"
   },
@@ -50,6 +65,9 @@
     "fatherName": "Imran Raza",
     "gender": "M",
     "dateOfBirth": "1972-12-08",
+    "cnicIssueDate": "2022-07-27",
+    "cnicExpiryDate": "2032-07-27",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 328, Street 21, Cantt, Multan"
   },
@@ -59,6 +77,9 @@
     "fatherName": "Haris Sheikh",
     "gender": "M",
     "dateOfBirth": "1985-11-27",
+    "cnicIssueDate": "2023-02-27",
+    "cnicExpiryDate": "2033-02-27",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 125, Street 2, Satellite Town, Peshawar"
   },
@@ -68,6 +89,9 @@
     "fatherName": "Farhan Siddiqui",
     "gender": "M",
     "dateOfBirth": "1989-10-26",
+    "cnicIssueDate": "2019-09-05",
+    "cnicExpiryDate": "2029-09-05",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 159, Street 37, Model Town, Peshawar"
   },
@@ -77,6 +101,9 @@
     "fatherName": "Tariq Siddiqui",
     "gender": "F",
     "dateOfBirth": "1979-08-17",
+    "cnicIssueDate": "2024-03-23",
+    "cnicExpiryDate": "2034-03-23",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 356, Street 26, Saddar, Karachi"
   },
@@ -86,6 +113,9 @@
     "fatherName": "Faisal Khan",
     "gender": "M",
     "dateOfBirth": "1993-05-19",
+    "cnicIssueDate": "2022-11-29",
+    "cnicExpiryDate": "2032-11-29",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 376, Street 21, Johar Town, Karachi"
   },
@@ -95,6 +125,9 @@
     "fatherName": "Usman Siddiqui",
     "gender": "M",
     "dateOfBirth": "1992-09-10",
+    "cnicIssueDate": "2018-04-05",
+    "cnicExpiryDate": "2028-04-05",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 274, Street 13, Satellite Town, Islamabad"
   },
@@ -104,6 +137,9 @@
     "fatherName": "Faisal Chaudhry",
     "gender": "M",
     "dateOfBirth": "1964-08-16",
+    "cnicIssueDate": "2020-05-03",
+    "cnicExpiryDate": "2030-05-03",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 387, Street 38, Johar Town, Quetta"
   },
@@ -113,6 +149,9 @@
     "fatherName": "Kamran Javed",
     "gender": "F",
     "dateOfBirth": "1981-03-07",
+    "cnicIssueDate": "2019-05-13",
+    "cnicExpiryDate": "2029-05-13",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 286, Street 3, Cantt, Karachi"
   },
@@ -122,6 +161,9 @@
     "fatherName": "Adnan Raza",
     "gender": "F",
     "dateOfBirth": "1970-06-02",
+    "cnicIssueDate": "2017-07-10",
+    "cnicExpiryDate": "2027-07-10",
+    "status": "BLOCKED",
     "city": "Quetta",
     "address": "House 364, Street 28, Cantt, Quetta"
   },
@@ -131,6 +173,9 @@
     "fatherName": "Usman Sheikh",
     "gender": "F",
     "dateOfBirth": "1970-12-03",
+    "cnicIssueDate": "2025-09-16",
+    "cnicExpiryDate": "2035-09-16",
+    "status": "BLOCKED",
     "city": "Karachi",
     "address": "House 262, Street 14, Cantt, Karachi"
   },
@@ -140,6 +185,9 @@
     "fatherName": "Shahid Sheikh",
     "gender": "F",
     "dateOfBirth": "1967-09-17",
+    "cnicIssueDate": "2025-07-29",
+    "cnicExpiryDate": "2035-07-29",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 95, Street 8, Satellite Town, Peshawar"
   },
@@ -149,6 +197,9 @@
     "fatherName": "Danish Aslam",
     "gender": "F",
     "dateOfBirth": "1967-12-24",
+    "cnicIssueDate": "2022-12-28",
+    "cnicExpiryDate": "2032-12-28",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 276, Street 31, Saddar, Multan"
   },
@@ -158,6 +209,9 @@
     "fatherName": "Danish Nawaz",
     "gender": "F",
     "dateOfBirth": "2002-07-01",
+    "cnicIssueDate": "2023-03-13",
+    "cnicExpiryDate": "2033-03-13",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 148, Street 31, Satellite Town, Rawalpindi"
   },
@@ -167,6 +221,9 @@
     "fatherName": "Zubair Raza",
     "gender": "F",
     "dateOfBirth": "1988-01-01",
+    "cnicIssueDate": "2019-05-07",
+    "cnicExpiryDate": "2029-05-07",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 400, Street 24, Model Town, Peshawar"
   },
@@ -176,6 +233,9 @@
     "fatherName": "Noman Raza",
     "gender": "M",
     "dateOfBirth": "1969-02-16",
+    "cnicIssueDate": "2022-01-25",
+    "cnicExpiryDate": "2032-01-25",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 193, Street 22, Satellite Town, Peshawar"
   },
@@ -185,6 +245,9 @@
     "fatherName": "Waqas Hussain",
     "gender": "F",
     "dateOfBirth": "1966-04-11",
+    "cnicIssueDate": "2018-12-18",
+    "cnicExpiryDate": "2028-12-18",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 25, Street 40, Satellite Town, Islamabad"
   },
@@ -194,6 +257,9 @@
     "fatherName": "Noman Iqbal",
     "gender": "M",
     "dateOfBirth": "1989-02-22",
+    "cnicIssueDate": "2022-09-25",
+    "cnicExpiryDate": "2032-09-25",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 259, Street 39, Shah Faisal Colony, Karachi"
   },
@@ -203,6 +269,9 @@
     "fatherName": "Haris Iqbal",
     "gender": "F",
     "dateOfBirth": "1971-02-01",
+    "cnicIssueDate": "2024-06-15",
+    "cnicExpiryDate": "2034-06-15",
+    "status": "BLOCKED",
     "city": "Islamabad",
     "address": "House 119, Street 36, Model Town, Islamabad"
   },
@@ -212,6 +281,9 @@
     "fatherName": "Waqas Hussain",
     "gender": "F",
     "dateOfBirth": "2001-04-15",
+    "cnicIssueDate": "2019-09-07",
+    "cnicExpiryDate": "2029-09-07",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 344, Street 13, Johar Town, Quetta"
   },
@@ -221,6 +293,9 @@
     "fatherName": "Asad Raza",
     "gender": "F",
     "dateOfBirth": "2004-02-12",
+    "cnicIssueDate": "2025-11-20",
+    "cnicExpiryDate": "2035-11-20",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 228, Street 18, Cantt, Peshawar"
   },
@@ -230,6 +305,9 @@
     "fatherName": "Rizwan Aslam",
     "gender": "M",
     "dateOfBirth": "2005-11-22",
+    "cnicIssueDate": "2025-09-25",
+    "cnicExpiryDate": "2035-09-25",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 313, Street 37, Johar Town, Quetta"
   },
@@ -239,6 +317,9 @@
     "fatherName": "Waqas Raza",
     "gender": "M",
     "dateOfBirth": "1981-09-19",
+    "cnicIssueDate": "2022-04-22",
+    "cnicExpiryDate": "2032-04-22",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 344, Street 27, Gulberg, Multan"
   },
@@ -248,6 +329,9 @@
     "fatherName": "Zubair Qureshi",
     "gender": "M",
     "dateOfBirth": "1977-03-01",
+    "cnicIssueDate": "2020-06-11",
+    "cnicExpiryDate": "2030-06-11",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 286, Street 23, Civil Lines, Karachi"
   },
@@ -257,6 +341,9 @@
     "fatherName": "Usman Aslam",
     "gender": "M",
     "dateOfBirth": "1984-07-05",
+    "cnicIssueDate": "2017-08-19",
+    "cnicExpiryDate": "2027-08-19",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 204, Street 8, Cantt, Quetta"
   },
@@ -266,6 +353,9 @@
     "fatherName": "Waqas Malik",
     "gender": "F",
     "dateOfBirth": "1980-12-19",
+    "cnicIssueDate": "2018-03-05",
+    "cnicExpiryDate": "2028-03-05",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 204, Street 35, Cantt, Faisalabad"
   },
@@ -275,6 +365,9 @@
     "fatherName": "Usman Nawaz",
     "gender": "M",
     "dateOfBirth": "2000-10-25",
+    "cnicIssueDate": "2021-06-11",
+    "cnicExpiryDate": "2031-06-11",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 89, Street 7, Johar Town, Lahore"
   },
@@ -284,6 +377,9 @@
     "fatherName": "Tariq Nawaz",
     "gender": "F",
     "dateOfBirth": "1996-04-09",
+    "cnicIssueDate": "2017-05-30",
+    "cnicExpiryDate": "2027-05-30",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 231, Street 7, Model Town, Faisalabad"
   },
@@ -293,6 +389,9 @@
     "fatherName": "Waqas Khan",
     "gender": "M",
     "dateOfBirth": "1962-10-10",
+    "cnicIssueDate": "2018-07-17",
+    "cnicExpiryDate": "2028-07-17",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 317, Street 38, Saddar, Quetta"
   },
@@ -302,6 +401,9 @@
     "fatherName": "Farhan Nawaz",
     "gender": "M",
     "dateOfBirth": "1977-12-06",
+    "cnicIssueDate": "2020-05-12",
+    "cnicExpiryDate": "2030-05-12",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 207, Street 25, Satellite Town, Peshawar"
   },
@@ -311,6 +413,9 @@
     "fatherName": "Imran Mirza",
     "gender": "F",
     "dateOfBirth": "1998-08-17",
+    "cnicIssueDate": "2020-10-20",
+    "cnicExpiryDate": "2030-10-20",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 152, Street 1, Gulberg, Quetta"
   },
@@ -320,6 +425,9 @@
     "fatherName": "Kamran Farooq",
     "gender": "F",
     "dateOfBirth": "1990-09-04",
+    "cnicIssueDate": "2020-11-19",
+    "cnicExpiryDate": "2030-11-19",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 36, Street 30, Johar Town, Quetta"
   },
@@ -329,6 +437,9 @@
     "fatherName": "Usman Awan",
     "gender": "F",
     "dateOfBirth": "1979-03-12",
+    "cnicIssueDate": "2017-09-25",
+    "cnicExpiryDate": "2027-09-25",
+    "status": "DECEASED",
     "city": "Rawalpindi",
     "address": "House 95, Street 6, Cantt, Rawalpindi"
   },
@@ -338,6 +449,9 @@
     "fatherName": "Zubair Farooq",
     "gender": "F",
     "dateOfBirth": "2000-10-15",
+    "cnicIssueDate": "2022-12-05",
+    "cnicExpiryDate": "2032-12-05",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 304, Street 26, Gulberg, Rawalpindi"
   },
@@ -347,6 +461,9 @@
     "fatherName": "Haris Baig",
     "gender": "F",
     "dateOfBirth": "2004-12-15",
+    "cnicIssueDate": "2025-01-19",
+    "cnicExpiryDate": "2035-01-19",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 132, Street 28, Civil Lines, Islamabad"
   },
@@ -356,6 +473,9 @@
     "fatherName": "Adnan Farooq",
     "gender": "M",
     "dateOfBirth": "1970-07-08",
+    "cnicIssueDate": "2017-11-23",
+    "cnicExpiryDate": "2027-11-23",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 219, Street 38, Shah Faisal Colony, Faisalabad"
   },
@@ -365,6 +485,9 @@
     "fatherName": "Junaid Siddiqui",
     "gender": "M",
     "dateOfBirth": "1973-10-01",
+    "cnicIssueDate": "2023-12-04",
+    "cnicExpiryDate": "2033-12-04",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 4, Street 16, Gulberg, Faisalabad"
   },
@@ -374,6 +497,9 @@
     "fatherName": "Haris Butt",
     "gender": "M",
     "dateOfBirth": "2000-11-27",
+    "cnicIssueDate": "2025-10-23",
+    "cnicExpiryDate": "2035-10-23",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 390, Street 36, Gulberg, Peshawar"
   },
@@ -383,6 +509,9 @@
     "fatherName": "Hamza Abbasi",
     "gender": "F",
     "dateOfBirth": "1998-04-06",
+    "cnicIssueDate": "2019-07-12",
+    "cnicExpiryDate": "2029-07-12",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 79, Street 37, Gulberg, Islamabad"
   },
@@ -392,6 +521,9 @@
     "fatherName": "Tariq Sheikh",
     "gender": "F",
     "dateOfBirth": "1991-12-19",
+    "cnicIssueDate": "2026-07-21",
+    "cnicExpiryDate": "2036-07-21",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 351, Street 36, Gulberg, Multan"
   },
@@ -401,6 +533,9 @@
     "fatherName": "Waqas Aslam",
     "gender": "M",
     "dateOfBirth": "1966-02-18",
+    "cnicIssueDate": "2023-06-29",
+    "cnicExpiryDate": "2033-06-29",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 305, Street 38, Saddar, Karachi"
   },
@@ -410,6 +545,9 @@
     "fatherName": "Zubair Iqbal",
     "gender": "F",
     "dateOfBirth": "2003-12-18",
+    "cnicIssueDate": "2022-06-01",
+    "cnicExpiryDate": "2032-06-01",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 349, Street 31, Satellite Town, Multan"
   },
@@ -419,6 +557,9 @@
     "fatherName": "Usman Chaudhry",
     "gender": "M",
     "dateOfBirth": "1979-04-04",
+    "cnicIssueDate": "2022-05-23",
+    "cnicExpiryDate": "2032-05-23",
+    "status": "BLOCKED",
     "city": "Rawalpindi",
     "address": "House 247, Street 18, Johar Town, Rawalpindi"
   },
@@ -428,6 +569,9 @@
     "fatherName": "Asad Nawaz",
     "gender": "F",
     "dateOfBirth": "2004-04-16",
+    "cnicIssueDate": "2022-12-28",
+    "cnicExpiryDate": "2032-12-28",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 179, Street 18, Johar Town, Multan"
   },
@@ -437,6 +581,9 @@
     "fatherName": "Hamza Iqbal",
     "gender": "M",
     "dateOfBirth": "1963-03-04",
+    "cnicIssueDate": "2024-10-20",
+    "cnicExpiryDate": "2034-10-20",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 226, Street 4, Saddar, Islamabad"
   },
@@ -446,6 +593,9 @@
     "fatherName": "Imran Raza",
     "gender": "M",
     "dateOfBirth": "1985-02-16",
+    "cnicIssueDate": "2017-06-12",
+    "cnicExpiryDate": "2027-06-12",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 107, Street 2, Satellite Town, Peshawar"
   },
@@ -455,6 +605,9 @@
     "fatherName": "Asad Iqbal",
     "gender": "M",
     "dateOfBirth": "1962-04-27",
+    "cnicIssueDate": "2025-01-23",
+    "cnicExpiryDate": "2035-01-23",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 231, Street 25, Shah Faisal Colony, Faisalabad"
   },
@@ -464,6 +617,9 @@
     "fatherName": "Waqas Javed",
     "gender": "M",
     "dateOfBirth": "1987-05-22",
+    "cnicIssueDate": "2025-06-28",
+    "cnicExpiryDate": "2035-06-28",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 282, Street 19, Gulberg, Lahore"
   },
@@ -473,6 +629,9 @@
     "fatherName": "Farhan Rana",
     "gender": "F",
     "dateOfBirth": "1982-08-28",
+    "cnicIssueDate": "2022-10-12",
+    "cnicExpiryDate": "2032-10-12",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 115, Street 2, Saddar, Lahore"
   },
@@ -482,6 +641,9 @@
     "fatherName": "Shahid Baig",
     "gender": "M",
     "dateOfBirth": "2002-11-23",
+    "cnicIssueDate": "2022-02-03",
+    "cnicExpiryDate": "2032-02-03",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 285, Street 15, Cantt, Quetta"
   },
@@ -491,6 +653,9 @@
     "fatherName": "Hamza Butt",
     "gender": "F",
     "dateOfBirth": "1990-12-20",
+    "cnicIssueDate": "2020-10-12",
+    "cnicExpiryDate": "2030-10-12",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 144, Street 26, Shah Faisal Colony, Peshawar"
   },
@@ -500,6 +665,9 @@
     "fatherName": "Farhan Mirza",
     "gender": "M",
     "dateOfBirth": "1975-07-08",
+    "cnicIssueDate": "2023-07-27",
+    "cnicExpiryDate": "2033-07-27",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 183, Street 32, Johar Town, Karachi"
   },
@@ -509,6 +677,9 @@
     "fatherName": "Danish Qureshi",
     "gender": "M",
     "dateOfBirth": "2001-10-16",
+    "cnicIssueDate": "2023-04-07",
+    "cnicExpiryDate": "2033-04-07",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 97, Street 19, Johar Town, Karachi"
   },
@@ -518,6 +689,9 @@
     "fatherName": "Noman Awan",
     "gender": "M",
     "dateOfBirth": "2005-12-19",
+    "cnicIssueDate": "2026-03-26",
+    "cnicExpiryDate": "2036-03-26",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 312, Street 30, Cantt, Peshawar"
   },
@@ -527,6 +701,9 @@
     "fatherName": "Bilal Chaudhry",
     "gender": "F",
     "dateOfBirth": "1981-04-08",
+    "cnicIssueDate": "2022-09-26",
+    "cnicExpiryDate": "2032-09-26",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 173, Street 13, Gulberg, Peshawar"
   },
@@ -536,6 +713,9 @@
     "fatherName": "Zubair Hussain",
     "gender": "F",
     "dateOfBirth": "1983-01-12",
+    "cnicIssueDate": "2018-07-01",
+    "cnicExpiryDate": "2028-07-01",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 52, Street 34, Civil Lines, Karachi"
   },
@@ -545,6 +725,9 @@
     "fatherName": "Faisal Rana",
     "gender": "M",
     "dateOfBirth": "1997-09-03",
+    "cnicIssueDate": "2023-05-05",
+    "cnicExpiryDate": "2033-05-05",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 372, Street 35, Johar Town, Lahore"
   },
@@ -554,6 +737,9 @@
     "fatherName": "Ahmed Khan",
     "gender": "F",
     "dateOfBirth": "1999-08-25",
+    "cnicIssueDate": "2025-11-02",
+    "cnicExpiryDate": "2035-11-02",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 81, Street 5, Model Town, Multan"
   },
@@ -563,6 +749,9 @@
     "fatherName": "Imran Nawaz",
     "gender": "F",
     "dateOfBirth": "1999-07-14",
+    "cnicIssueDate": "2018-08-14",
+    "cnicExpiryDate": "2028-08-14",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 106, Street 20, Model Town, Lahore"
   },
@@ -572,6 +761,9 @@
     "fatherName": "Bilal Khan",
     "gender": "F",
     "dateOfBirth": "1997-09-04",
+    "cnicIssueDate": "2025-06-08",
+    "cnicExpiryDate": "2035-06-08",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 18, Street 15, Model Town, Multan"
   },
@@ -581,6 +773,9 @@
     "fatherName": "Faisal Qureshi",
     "gender": "M",
     "dateOfBirth": "2000-03-21",
+    "cnicIssueDate": "2022-05-28",
+    "cnicExpiryDate": "2032-05-28",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 156, Street 22, Johar Town, Rawalpindi"
   },
@@ -590,6 +785,9 @@
     "fatherName": "Junaid Farooq",
     "gender": "M",
     "dateOfBirth": "2000-09-02",
+    "cnicIssueDate": "2026-01-27",
+    "cnicExpiryDate": "2036-01-27",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 160, Street 9, Shah Faisal Colony, Peshawar"
   },
@@ -599,6 +797,9 @@
     "fatherName": "Imran Butt",
     "gender": "F",
     "dateOfBirth": "1967-05-23",
+    "cnicIssueDate": "2020-06-06",
+    "cnicExpiryDate": "2030-06-06",
+    "status": "DECEASED",
     "city": "Quetta",
     "address": "House 179, Street 14, Model Town, Quetta"
   },
@@ -608,6 +809,9 @@
     "fatherName": "Imran Siddiqui",
     "gender": "M",
     "dateOfBirth": "1999-05-03",
+    "cnicIssueDate": "2025-10-18",
+    "cnicExpiryDate": "2035-10-18",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 200, Street 34, Gulberg, Peshawar"
   },
@@ -617,6 +821,9 @@
     "fatherName": "Asad Butt",
     "gender": "F",
     "dateOfBirth": "1982-04-27",
+    "cnicIssueDate": "2021-08-07",
+    "cnicExpiryDate": "2031-08-07",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 368, Street 38, Saddar, Karachi"
   },
@@ -626,6 +833,9 @@
     "fatherName": "Hamza Nawaz",
     "gender": "F",
     "dateOfBirth": "1965-09-24",
+    "cnicIssueDate": "2021-04-09",
+    "cnicExpiryDate": "2031-04-09",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 371, Street 38, Civil Lines, Islamabad"
   },
@@ -635,6 +845,9 @@
     "fatherName": "Rizwan Malik",
     "gender": "M",
     "dateOfBirth": "1978-12-27",
+    "cnicIssueDate": "2023-08-31",
+    "cnicExpiryDate": "2033-08-31",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 295, Street 14, Cantt, Islamabad"
   },
@@ -644,6 +857,9 @@
     "fatherName": "Rizwan Gill",
     "gender": "F",
     "dateOfBirth": "1985-09-01",
+    "cnicIssueDate": "2017-01-14",
+    "cnicExpiryDate": "2027-01-14",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 213, Street 17, Civil Lines, Karachi"
   },
@@ -653,6 +869,9 @@
     "fatherName": "Asad Nawaz",
     "gender": "M",
     "dateOfBirth": "1978-04-24",
+    "cnicIssueDate": "2019-08-30",
+    "cnicExpiryDate": "2029-08-30",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 107, Street 35, Satellite Town, Rawalpindi"
   },
@@ -662,6 +881,9 @@
     "fatherName": "Junaid Hussain",
     "gender": "M",
     "dateOfBirth": "1989-09-03",
+    "cnicIssueDate": "2018-08-20",
+    "cnicExpiryDate": "2028-08-20",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 32, Street 12, Cantt, Rawalpindi"
   },
@@ -671,6 +893,9 @@
     "fatherName": "Kamran Awan",
     "gender": "F",
     "dateOfBirth": "1969-04-06",
+    "cnicIssueDate": "2021-09-06",
+    "cnicExpiryDate": "2031-09-06",
+    "status": "BLOCKED",
     "city": "Faisalabad",
     "address": "House 144, Street 13, Model Town, Faisalabad"
   },
@@ -680,6 +905,9 @@
     "fatherName": "Imran Farooq",
     "gender": "M",
     "dateOfBirth": "1969-09-20",
+    "cnicIssueDate": "2017-10-16",
+    "cnicExpiryDate": "2027-10-16",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 294, Street 13, Cantt, Karachi"
   },
@@ -689,6 +917,9 @@
     "fatherName": "Usman Malik",
     "gender": "M",
     "dateOfBirth": "1992-04-03",
+    "cnicIssueDate": "2025-09-16",
+    "cnicExpiryDate": "2035-09-16",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 168, Street 33, Shah Faisal Colony, Faisalabad"
   },
@@ -698,6 +929,9 @@
     "fatherName": "Bilal Hussain",
     "gender": "M",
     "dateOfBirth": "2002-02-18",
+    "cnicIssueDate": "2022-02-02",
+    "cnicExpiryDate": "2032-02-02",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 168, Street 38, Gulberg, Lahore"
   },
@@ -707,6 +941,9 @@
     "fatherName": "Usman Hussain",
     "gender": "F",
     "dateOfBirth": "1984-12-16",
+    "cnicIssueDate": "2019-08-27",
+    "cnicExpiryDate": "2029-08-27",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 76, Street 12, Shah Faisal Colony, Quetta"
   },
@@ -716,6 +953,9 @@
     "fatherName": "Kamran Malik",
     "gender": "M",
     "dateOfBirth": "1967-11-02",
+    "cnicIssueDate": "2024-05-29",
+    "cnicExpiryDate": "2034-05-29",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 187, Street 38, Civil Lines, Rawalpindi"
   },
@@ -725,6 +965,9 @@
     "fatherName": "Rizwan Farooq",
     "gender": "F",
     "dateOfBirth": "1989-01-10",
+    "cnicIssueDate": "2017-06-21",
+    "cnicExpiryDate": "2027-06-21",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 52, Street 19, Civil Lines, Rawalpindi"
   },
@@ -734,6 +977,9 @@
     "fatherName": "Haris Qureshi",
     "gender": "F",
     "dateOfBirth": "1971-01-01",
+    "cnicIssueDate": "2018-10-23",
+    "cnicExpiryDate": "2028-10-23",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 310, Street 29, Civil Lines, Islamabad"
   },
@@ -743,6 +989,9 @@
     "fatherName": "Zubair Iqbal",
     "gender": "M",
     "dateOfBirth": "2005-08-03",
+    "cnicIssueDate": "2026-10-10",
+    "cnicExpiryDate": "2036-10-10",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 299, Street 20, Johar Town, Rawalpindi"
   },
@@ -752,6 +1001,9 @@
     "fatherName": "Imran Awan",
     "gender": "M",
     "dateOfBirth": "1971-12-10",
+    "cnicIssueDate": "2024-11-22",
+    "cnicExpiryDate": "2034-11-22",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 77, Street 17, Gulberg, Lahore"
   },
@@ -761,6 +1013,9 @@
     "fatherName": "Usman Baig",
     "gender": "F",
     "dateOfBirth": "1999-01-02",
+    "cnicIssueDate": "2023-05-17",
+    "cnicExpiryDate": "2033-05-17",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 125, Street 5, Model Town, Faisalabad"
   },
@@ -770,6 +1025,9 @@
     "fatherName": "Imran Butt",
     "gender": "M",
     "dateOfBirth": "1960-05-23",
+    "cnicIssueDate": "2022-09-01",
+    "cnicExpiryDate": "2032-09-01",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 7, Street 34, Cantt, Karachi"
   },
@@ -779,6 +1037,9 @@
     "fatherName": "Faisal Aslam",
     "gender": "M",
     "dateOfBirth": "1982-11-24",
+    "cnicIssueDate": "2025-11-02",
+    "cnicExpiryDate": "2035-11-02",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 72, Street 35, Model Town, Islamabad"
   },
@@ -788,6 +1049,9 @@
     "fatherName": "Hamza Abbasi",
     "gender": "M",
     "dateOfBirth": "1990-01-17",
+    "cnicIssueDate": "2023-03-26",
+    "cnicExpiryDate": "2033-03-26",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 191, Street 3, Cantt, Karachi"
   },
@@ -797,6 +1061,9 @@
     "fatherName": "Bilal Butt",
     "gender": "F",
     "dateOfBirth": "1986-02-08",
+    "cnicIssueDate": "2023-03-31",
+    "cnicExpiryDate": "2033-03-31",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 266, Street 11, Satellite Town, Quetta"
   },
@@ -806,6 +1073,9 @@
     "fatherName": "Junaid Malik",
     "gender": "F",
     "dateOfBirth": "1966-08-25",
+    "cnicIssueDate": "2017-07-24",
+    "cnicExpiryDate": "2027-07-24",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 355, Street 27, Shah Faisal Colony, Quetta"
   },
@@ -815,6 +1085,9 @@
     "fatherName": "Bilal Farooq",
     "gender": "F",
     "dateOfBirth": "1994-10-11",
+    "cnicIssueDate": "2026-07-08",
+    "cnicExpiryDate": "2036-07-08",
+    "status": "DECEASED",
     "city": "Faisalabad",
     "address": "House 245, Street 9, Johar Town, Faisalabad"
   },
@@ -824,6 +1097,9 @@
     "fatherName": "Adnan Sheikh",
     "gender": "F",
     "dateOfBirth": "1983-12-18",
+    "cnicIssueDate": "2020-03-06",
+    "cnicExpiryDate": "2030-03-06",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 149, Street 18, Gulberg, Faisalabad"
   },
@@ -833,6 +1109,9 @@
     "fatherName": "Noman Sheikh",
     "gender": "M",
     "dateOfBirth": "2004-07-17",
+    "cnicIssueDate": "2024-09-22",
+    "cnicExpiryDate": "2034-09-22",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 232, Street 19, Satellite Town, Faisalabad"
   },
@@ -842,6 +1121,9 @@
     "fatherName": "Hamza Sheikh",
     "gender": "M",
     "dateOfBirth": "1992-02-26",
+    "cnicIssueDate": "2024-05-14",
+    "cnicExpiryDate": "2034-05-14",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 356, Street 21, Saddar, Quetta"
   },
@@ -851,6 +1133,9 @@
     "fatherName": "Rizwan Nawaz",
     "gender": "F",
     "dateOfBirth": "1991-01-25",
+    "cnicIssueDate": "2017-07-31",
+    "cnicExpiryDate": "2027-07-31",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 254, Street 25, Saddar, Faisalabad"
   },
@@ -860,6 +1145,9 @@
     "fatherName": "Noman Awan",
     "gender": "F",
     "dateOfBirth": "1983-04-21",
+    "cnicIssueDate": "2023-01-02",
+    "cnicExpiryDate": "2033-01-02",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 138, Street 39, Model Town, Multan"
   },
@@ -869,6 +1157,9 @@
     "fatherName": "Ahmed Rana",
     "gender": "F",
     "dateOfBirth": "1960-12-02",
+    "cnicIssueDate": "2020-08-12",
+    "cnicExpiryDate": "2030-08-12",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 85, Street 27, Saddar, Faisalabad"
   },
@@ -878,6 +1169,9 @@
     "fatherName": "Bilal Qureshi",
     "gender": "F",
     "dateOfBirth": "1990-07-24",
+    "cnicIssueDate": "2023-01-23",
+    "cnicExpiryDate": "2033-01-23",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 143, Street 11, Satellite Town, Faisalabad"
   },
@@ -887,6 +1181,9 @@
     "fatherName": "Ahmed Chaudhry",
     "gender": "F",
     "dateOfBirth": "1976-10-10",
+    "cnicIssueDate": "2017-03-05",
+    "cnicExpiryDate": "2027-03-05",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 255, Street 1, Gulberg, Islamabad"
   },
@@ -896,6 +1193,9 @@
     "fatherName": "Adnan Baig",
     "gender": "M",
     "dateOfBirth": "1970-03-16",
+    "cnicIssueDate": "2024-08-16",
+    "cnicExpiryDate": "2034-08-16",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 65, Street 17, Cantt, Islamabad"
   },
@@ -905,6 +1205,9 @@
     "fatherName": "Shahid Butt",
     "gender": "M",
     "dateOfBirth": "1978-02-16",
+    "cnicIssueDate": "2021-03-18",
+    "cnicExpiryDate": "2031-03-18",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 358, Street 35, Satellite Town, Karachi"
   },
@@ -914,6 +1217,9 @@
     "fatherName": "Waqas Aslam",
     "gender": "M",
     "dateOfBirth": "1960-06-10",
+    "cnicIssueDate": "2022-09-09",
+    "cnicExpiryDate": "2032-09-09",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 196, Street 34, Shah Faisal Colony, Quetta"
   },
@@ -923,6 +1229,9 @@
     "fatherName": "Rizwan Hussain",
     "gender": "M",
     "dateOfBirth": "1974-07-02",
+    "cnicIssueDate": "2017-10-03",
+    "cnicExpiryDate": "2027-10-03",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 1, Street 6, Johar Town, Peshawar"
   },
@@ -932,6 +1241,9 @@
     "fatherName": "Usman Awan",
     "gender": "F",
     "dateOfBirth": "1992-11-13",
+    "cnicIssueDate": "2025-01-17",
+    "cnicExpiryDate": "2035-01-17",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 305, Street 26, Satellite Town, Lahore"
   },
@@ -941,6 +1253,9 @@
     "fatherName": "Shahid Gill",
     "gender": "M",
     "dateOfBirth": "1993-09-19",
+    "cnicIssueDate": "2026-03-24",
+    "cnicExpiryDate": "2036-03-24",
+    "status": "BLOCKED",
     "city": "Lahore",
     "address": "House 29, Street 3, Model Town, Lahore"
   },
@@ -950,6 +1265,9 @@
     "fatherName": "Saad Malik",
     "gender": "F",
     "dateOfBirth": "1961-08-10",
+    "cnicIssueDate": "2018-03-13",
+    "cnicExpiryDate": "2028-03-13",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 367, Street 24, Saddar, Lahore"
   },
@@ -959,6 +1277,9 @@
     "fatherName": "Tariq Hussain",
     "gender": "M",
     "dateOfBirth": "1970-08-25",
+    "cnicIssueDate": "2020-11-06",
+    "cnicExpiryDate": "2030-11-06",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 73, Street 15, Model Town, Faisalabad"
   },
@@ -968,6 +1289,9 @@
     "fatherName": "Bilal Farooq",
     "gender": "M",
     "dateOfBirth": "1989-09-20",
+    "cnicIssueDate": "2020-04-18",
+    "cnicExpiryDate": "2030-04-18",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 166, Street 37, Shah Faisal Colony, Peshawar"
   },
@@ -977,6 +1301,9 @@
     "fatherName": "Danish Abbasi",
     "gender": "M",
     "dateOfBirth": "1968-09-22",
+    "cnicIssueDate": "2018-03-06",
+    "cnicExpiryDate": "2028-03-06",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 255, Street 34, Satellite Town, Multan"
   },
@@ -986,6 +1313,9 @@
     "fatherName": "Kamran Hussain",
     "gender": "M",
     "dateOfBirth": "2002-01-03",
+    "cnicIssueDate": "2022-08-17",
+    "cnicExpiryDate": "2032-08-17",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 137, Street 26, Cantt, Faisalabad"
   },
@@ -995,6 +1325,9 @@
     "fatherName": "Hamza Javed",
     "gender": "F",
     "dateOfBirth": "1967-10-02",
+    "cnicIssueDate": "2017-10-17",
+    "cnicExpiryDate": "2027-10-17",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 6, Street 28, Johar Town, Quetta"
   },
@@ -1004,6 +1337,9 @@
     "fatherName": "Kamran Mirza",
     "gender": "M",
     "dateOfBirth": "1964-07-08",
+    "cnicIssueDate": "2024-11-10",
+    "cnicExpiryDate": "2034-11-10",
+    "status": "BLOCKED",
     "city": "Peshawar",
     "address": "House 78, Street 12, Saddar, Peshawar"
   },
@@ -1013,6 +1349,9 @@
     "fatherName": "Imran Khan",
     "gender": "F",
     "dateOfBirth": "1985-06-14",
+    "cnicIssueDate": "2018-08-01",
+    "cnicExpiryDate": "2028-08-01",
+    "status": "BLOCKED",
     "city": "Islamabad",
     "address": "House 379, Street 38, Saddar, Islamabad"
   },
@@ -1022,6 +1361,9 @@
     "fatherName": "Farhan Farooq",
     "gender": "F",
     "dateOfBirth": "1989-09-14",
+    "cnicIssueDate": "2020-11-17",
+    "cnicExpiryDate": "2030-11-17",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 9, Street 18, Gulberg, Faisalabad"
   },
@@ -1031,6 +1373,9 @@
     "fatherName": "Zubair Sheikh",
     "gender": "M",
     "dateOfBirth": "1987-10-24",
+    "cnicIssueDate": "2025-08-17",
+    "cnicExpiryDate": "2035-08-17",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 108, Street 20, Saddar, Multan"
   },
@@ -1040,6 +1385,9 @@
     "fatherName": "Tariq Rana",
     "gender": "M",
     "dateOfBirth": "1979-11-05",
+    "cnicIssueDate": "2021-03-29",
+    "cnicExpiryDate": "2031-03-29",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 130, Street 35, Satellite Town, Peshawar"
   },
@@ -1049,6 +1397,9 @@
     "fatherName": "Tariq Sheikh",
     "gender": "F",
     "dateOfBirth": "1979-05-18",
+    "cnicIssueDate": "2017-03-10",
+    "cnicExpiryDate": "2027-03-10",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 196, Street 30, Model Town, Peshawar"
   },
@@ -1058,6 +1409,9 @@
     "fatherName": "Hamza Siddiqui",
     "gender": "F",
     "dateOfBirth": "1991-12-13",
+    "cnicIssueDate": "2018-01-10",
+    "cnicExpiryDate": "2028-01-10",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 351, Street 34, Saddar, Faisalabad"
   },
@@ -1067,6 +1421,9 @@
     "fatherName": "Rizwan Hussain",
     "gender": "M",
     "dateOfBirth": "1991-11-21",
+    "cnicIssueDate": "2021-10-15",
+    "cnicExpiryDate": "2031-10-15",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 313, Street 17, Cantt, Rawalpindi"
   },
@@ -1076,6 +1433,9 @@
     "fatherName": "Hamza Qureshi",
     "gender": "F",
     "dateOfBirth": "1996-11-03",
+    "cnicIssueDate": "2018-02-26",
+    "cnicExpiryDate": "2028-02-26",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 301, Street 40, Cantt, Islamabad"
   },
@@ -1085,6 +1445,9 @@
     "fatherName": "Rizwan Farooq",
     "gender": "F",
     "dateOfBirth": "1983-09-08",
+    "cnicIssueDate": "2021-03-10",
+    "cnicExpiryDate": "2031-03-10",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 266, Street 36, Satellite Town, Quetta"
   },
@@ -1094,6 +1457,9 @@
     "fatherName": "Zubair Chaudhry",
     "gender": "F",
     "dateOfBirth": "1993-03-21",
+    "cnicIssueDate": "2023-01-12",
+    "cnicExpiryDate": "2033-01-12",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 89, Street 15, Johar Town, Faisalabad"
   },
@@ -1103,6 +1469,9 @@
     "fatherName": "Adnan Mirza",
     "gender": "F",
     "dateOfBirth": "1968-01-16",
+    "cnicIssueDate": "2023-07-23",
+    "cnicExpiryDate": "2033-07-23",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 296, Street 18, Cantt, Peshawar"
   },
@@ -1112,6 +1481,9 @@
     "fatherName": "Asad Raza",
     "gender": "F",
     "dateOfBirth": "2003-11-04",
+    "cnicIssueDate": "2023-03-31",
+    "cnicExpiryDate": "2033-03-31",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 77, Street 19, Saddar, Islamabad"
   },
@@ -1121,6 +1493,9 @@
     "fatherName": "Haris Baig",
     "gender": "F",
     "dateOfBirth": "1975-04-09",
+    "cnicIssueDate": "2022-08-06",
+    "cnicExpiryDate": "2032-08-06",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 220, Street 30, Johar Town, Rawalpindi"
   },
@@ -1130,6 +1505,9 @@
     "fatherName": "Usman Javed",
     "gender": "M",
     "dateOfBirth": "1997-09-17",
+    "cnicIssueDate": "2024-11-13",
+    "cnicExpiryDate": "2034-11-13",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 77, Street 20, Saddar, Rawalpindi"
   },
@@ -1139,6 +1517,9 @@
     "fatherName": "Shahid Mirza",
     "gender": "M",
     "dateOfBirth": "1975-01-14",
+    "cnicIssueDate": "2018-03-28",
+    "cnicExpiryDate": "2028-03-28",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 342, Street 37, Satellite Town, Islamabad"
   },
@@ -1148,6 +1529,9 @@
     "fatherName": "Imran Farooq",
     "gender": "M",
     "dateOfBirth": "1999-06-23",
+    "cnicIssueDate": "2019-02-01",
+    "cnicExpiryDate": "2029-02-01",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 43, Street 19, Satellite Town, Karachi"
   },
@@ -1157,6 +1541,9 @@
     "fatherName": "Zubair Aslam",
     "gender": "M",
     "dateOfBirth": "1989-04-06",
+    "cnicIssueDate": "2017-02-13",
+    "cnicExpiryDate": "2027-02-13",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 82, Street 13, Model Town, Islamabad"
   },
@@ -1166,6 +1553,9 @@
     "fatherName": "Danish Chaudhry",
     "gender": "F",
     "dateOfBirth": "1982-04-01",
+    "cnicIssueDate": "2024-04-05",
+    "cnicExpiryDate": "2034-04-05",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 257, Street 28, Civil Lines, Quetta"
   },
@@ -1175,6 +1565,9 @@
     "fatherName": "Haris Sheikh",
     "gender": "F",
     "dateOfBirth": "1985-10-26",
+    "cnicIssueDate": "2018-09-07",
+    "cnicExpiryDate": "2028-09-07",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 43, Street 1, Model Town, Lahore"
   },
@@ -1184,6 +1577,9 @@
     "fatherName": "Haris Chaudhry",
     "gender": "M",
     "dateOfBirth": "1969-05-28",
+    "cnicIssueDate": "2018-07-29",
+    "cnicExpiryDate": "2028-07-29",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 169, Street 7, Cantt, Islamabad"
   },
@@ -1193,6 +1589,9 @@
     "fatherName": "Kamran Siddiqui",
     "gender": "M",
     "dateOfBirth": "1965-03-17",
+    "cnicIssueDate": "2020-06-15",
+    "cnicExpiryDate": "2030-06-15",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 170, Street 29, Johar Town, Islamabad"
   },
@@ -1202,6 +1601,9 @@
     "fatherName": "Usman Siddiqui",
     "gender": "M",
     "dateOfBirth": "1969-07-27",
+    "cnicIssueDate": "2021-11-21",
+    "cnicExpiryDate": "2031-11-21",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 54, Street 34, Satellite Town, Islamabad"
   },
@@ -1211,6 +1613,9 @@
     "fatherName": "Danish Javed",
     "gender": "F",
     "dateOfBirth": "1991-05-22",
+    "cnicIssueDate": "2018-10-05",
+    "cnicExpiryDate": "2028-10-05",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 60, Street 9, Model Town, Multan"
   },
@@ -1220,6 +1625,9 @@
     "fatherName": "Rizwan Butt",
     "gender": "F",
     "dateOfBirth": "1996-12-03",
+    "cnicIssueDate": "2018-05-14",
+    "cnicExpiryDate": "2028-05-14",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 201, Street 5, Saddar, Quetta"
   },
@@ -1229,6 +1637,9 @@
     "fatherName": "Asad Iqbal",
     "gender": "F",
     "dateOfBirth": "1977-06-04",
+    "cnicIssueDate": "2017-12-25",
+    "cnicExpiryDate": "2027-12-25",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 296, Street 13, Johar Town, Faisalabad"
   },
@@ -1238,6 +1649,9 @@
     "fatherName": "Kamran Raza",
     "gender": "F",
     "dateOfBirth": "1987-03-02",
+    "cnicIssueDate": "2018-12-04",
+    "cnicExpiryDate": "2028-12-04",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 64, Street 21, Gulberg, Faisalabad"
   },
@@ -1247,6 +1661,9 @@
     "fatherName": "Hamza Hussain",
     "gender": "F",
     "dateOfBirth": "1986-12-08",
+    "cnicIssueDate": "2024-03-30",
+    "cnicExpiryDate": "2034-03-30",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 252, Street 5, Johar Town, Karachi"
   },
@@ -1256,6 +1673,9 @@
     "fatherName": "Adnan Aslam",
     "gender": "F",
     "dateOfBirth": "1997-08-21",
+    "cnicIssueDate": "2024-06-25",
+    "cnicExpiryDate": "2034-06-25",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 195, Street 26, Civil Lines, Quetta"
   },
@@ -1265,6 +1685,9 @@
     "fatherName": "Kamran Rana",
     "gender": "M",
     "dateOfBirth": "1989-01-22",
+    "cnicIssueDate": "2020-01-09",
+    "cnicExpiryDate": "2030-01-09",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 288, Street 39, Satellite Town, Islamabad"
   },
@@ -1274,6 +1697,9 @@
     "fatherName": "Waqas Javed",
     "gender": "F",
     "dateOfBirth": "1969-04-01",
+    "cnicIssueDate": "2017-06-08",
+    "cnicExpiryDate": "2027-06-08",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 181, Street 30, Satellite Town, Karachi"
   },
@@ -1283,6 +1709,9 @@
     "fatherName": "Haris Hussain",
     "gender": "M",
     "dateOfBirth": "1988-07-15",
+    "cnicIssueDate": "2024-10-28",
+    "cnicExpiryDate": "2034-10-28",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 217, Street 10, Model Town, Islamabad"
   },
@@ -1292,6 +1721,9 @@
     "fatherName": "Bilal Javed",
     "gender": "M",
     "dateOfBirth": "1962-01-25",
+    "cnicIssueDate": "2018-08-26",
+    "cnicExpiryDate": "2028-08-26",
+    "status": "BLOCKED",
     "city": "Faisalabad",
     "address": "House 144, Street 6, Satellite Town, Faisalabad"
   },
@@ -1301,6 +1733,9 @@
     "fatherName": "Adnan Khan",
     "gender": "F",
     "dateOfBirth": "1980-10-19",
+    "cnicIssueDate": "2025-01-31",
+    "cnicExpiryDate": "2035-01-31",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 295, Street 29, Johar Town, Peshawar"
   },
@@ -1310,6 +1745,9 @@
     "fatherName": "Rizwan Nawaz",
     "gender": "M",
     "dateOfBirth": "1967-09-25",
+    "cnicIssueDate": "2020-01-24",
+    "cnicExpiryDate": "2030-01-24",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 243, Street 32, Satellite Town, Rawalpindi"
   },
@@ -1319,6 +1757,9 @@
     "fatherName": "Ahmed Khan",
     "gender": "F",
     "dateOfBirth": "1971-05-13",
+    "cnicIssueDate": "2025-04-16",
+    "cnicExpiryDate": "2035-04-16",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 196, Street 5, Johar Town, Multan"
   },
@@ -1328,6 +1769,9 @@
     "fatherName": "Asad Malik",
     "gender": "F",
     "dateOfBirth": "1991-01-21",
+    "cnicIssueDate": "2026-04-18",
+    "cnicExpiryDate": "2036-04-18",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 14, Street 8, Model Town, Multan"
   },
@@ -1337,6 +1781,9 @@
     "fatherName": "Farhan Farooq",
     "gender": "F",
     "dateOfBirth": "2005-02-28",
+    "cnicIssueDate": "2025-04-30",
+    "cnicExpiryDate": "2035-04-30",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 93, Street 19, Saddar, Peshawar"
   },
@@ -1346,6 +1793,9 @@
     "fatherName": "Junaid Siddiqui",
     "gender": "M",
     "dateOfBirth": "1974-02-03",
+    "cnicIssueDate": "2026-03-24",
+    "cnicExpiryDate": "2036-03-24",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 25, Street 6, Saddar, Faisalabad"
   },
@@ -1355,6 +1805,9 @@
     "fatherName": "Saad Gill",
     "gender": "F",
     "dateOfBirth": "1979-09-27",
+    "cnicIssueDate": "2025-07-11",
+    "cnicExpiryDate": "2035-07-11",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 392, Street 7, Model Town, Karachi"
   },
@@ -1364,6 +1817,9 @@
     "fatherName": "Danish Butt",
     "gender": "F",
     "dateOfBirth": "2005-12-20",
+    "cnicIssueDate": "2024-03-21",
+    "cnicExpiryDate": "2034-03-21",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 207, Street 18, Civil Lines, Islamabad"
   },
@@ -1373,6 +1829,9 @@
     "fatherName": "Tariq Sheikh",
     "gender": "F",
     "dateOfBirth": "1988-03-15",
+    "cnicIssueDate": "2022-08-23",
+    "cnicExpiryDate": "2032-08-23",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 196, Street 29, Model Town, Faisalabad"
   },
@@ -1382,6 +1841,9 @@
     "fatherName": "Noman Mirza",
     "gender": "F",
     "dateOfBirth": "1994-02-02",
+    "cnicIssueDate": "2018-11-09",
+    "cnicExpiryDate": "2028-11-09",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 93, Street 36, Gulberg, Multan"
   },
@@ -1391,6 +1853,9 @@
     "fatherName": "Asad Raza",
     "gender": "F",
     "dateOfBirth": "1990-10-02",
+    "cnicIssueDate": "2023-06-08",
+    "cnicExpiryDate": "2033-06-08",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 230, Street 23, Civil Lines, Peshawar"
   },
@@ -1400,6 +1865,9 @@
     "fatherName": "Adnan Butt",
     "gender": "M",
     "dateOfBirth": "1968-06-10",
+    "cnicIssueDate": "2019-10-15",
+    "cnicExpiryDate": "2029-10-15",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 363, Street 19, Model Town, Karachi"
   },
@@ -1409,6 +1877,9 @@
     "fatherName": "Shahid Gill",
     "gender": "M",
     "dateOfBirth": "1989-03-26",
+    "cnicIssueDate": "2017-07-11",
+    "cnicExpiryDate": "2027-07-11",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 297, Street 24, Cantt, Karachi"
   },
@@ -1418,6 +1889,9 @@
     "fatherName": "Shahid Iqbal",
     "gender": "F",
     "dateOfBirth": "1968-08-07",
+    "cnicIssueDate": "2019-06-15",
+    "cnicExpiryDate": "2029-06-15",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 226, Street 38, Civil Lines, Multan"
   },
@@ -1427,6 +1901,9 @@
     "fatherName": "Danish Mirza",
     "gender": "M",
     "dateOfBirth": "1970-04-07",
+    "cnicIssueDate": "2022-03-06",
+    "cnicExpiryDate": "2032-03-06",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 18, Street 8, Civil Lines, Rawalpindi"
   },
@@ -1436,6 +1913,9 @@
     "fatherName": "Zubair Siddiqui",
     "gender": "F",
     "dateOfBirth": "1972-11-07",
+    "cnicIssueDate": "2022-07-09",
+    "cnicExpiryDate": "2032-07-09",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 12, Street 19, Satellite Town, Faisalabad"
   },
@@ -1445,6 +1925,9 @@
     "fatherName": "Noman Siddiqui",
     "gender": "F",
     "dateOfBirth": "1993-08-26",
+    "cnicIssueDate": "2026-06-03",
+    "cnicExpiryDate": "2036-06-03",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 233, Street 23, Gulberg, Multan"
   },
@@ -1454,6 +1937,9 @@
     "fatherName": "Zubair Rana",
     "gender": "F",
     "dateOfBirth": "1985-08-27",
+    "cnicIssueDate": "2020-10-07",
+    "cnicExpiryDate": "2030-10-07",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 387, Street 23, Gulberg, Faisalabad"
   },
@@ -1463,6 +1949,9 @@
     "fatherName": "Ahmed Iqbal",
     "gender": "M",
     "dateOfBirth": "1974-07-07",
+    "cnicIssueDate": "2023-01-07",
+    "cnicExpiryDate": "2033-01-07",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 124, Street 11, Cantt, Karachi"
   },
@@ -1472,6 +1961,9 @@
     "fatherName": "Imran Iqbal",
     "gender": "F",
     "dateOfBirth": "1995-09-17",
+    "cnicIssueDate": "2026-03-30",
+    "cnicExpiryDate": "2036-03-30",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 103, Street 22, Johar Town, Rawalpindi"
   },
@@ -1481,6 +1973,9 @@
     "fatherName": "Zubair Khan",
     "gender": "M",
     "dateOfBirth": "1978-11-16",
+    "cnicIssueDate": "2024-05-25",
+    "cnicExpiryDate": "2034-05-25",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 102, Street 18, Civil Lines, Quetta"
   },
@@ -1490,6 +1985,9 @@
     "fatherName": "Waqas Hussain",
     "gender": "F",
     "dateOfBirth": "1972-10-13",
+    "cnicIssueDate": "2022-04-25",
+    "cnicExpiryDate": "2032-04-25",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 337, Street 15, Civil Lines, Faisalabad"
   },
@@ -1499,6 +1997,9 @@
     "fatherName": "Noman Mirza",
     "gender": "F",
     "dateOfBirth": "1982-01-02",
+    "cnicIssueDate": "2025-01-21",
+    "cnicExpiryDate": "2035-01-21",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 212, Street 35, Saddar, Faisalabad"
   },
@@ -1508,6 +2009,9 @@
     "fatherName": "Imran Khan",
     "gender": "F",
     "dateOfBirth": "1987-01-03",
+    "cnicIssueDate": "2018-08-23",
+    "cnicExpiryDate": "2028-08-23",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 46, Street 36, Saddar, Lahore"
   },
@@ -1517,6 +2021,9 @@
     "fatherName": "Usman Gill",
     "gender": "F",
     "dateOfBirth": "1962-11-06",
+    "cnicIssueDate": "2022-11-17",
+    "cnicExpiryDate": "2032-11-17",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 102, Street 2, Cantt, Karachi"
   },
@@ -1526,6 +2033,9 @@
     "fatherName": "Noman Baig",
     "gender": "F",
     "dateOfBirth": "1962-04-26",
+    "cnicIssueDate": "2025-01-03",
+    "cnicExpiryDate": "2035-01-03",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 141, Street 36, Shah Faisal Colony, Lahore"
   },
@@ -1535,6 +2045,9 @@
     "fatherName": "Imran Hussain",
     "gender": "F",
     "dateOfBirth": "1965-10-03",
+    "cnicIssueDate": "2025-09-22",
+    "cnicExpiryDate": "2035-09-22",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 249, Street 37, Johar Town, Lahore"
   },
@@ -1544,6 +2057,9 @@
     "fatherName": "Imran Abbasi",
     "gender": "F",
     "dateOfBirth": "1982-12-27",
+    "cnicIssueDate": "2021-07-17",
+    "cnicExpiryDate": "2031-07-17",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 31, Street 4, Johar Town, Multan"
   },
@@ -1553,6 +2069,9 @@
     "fatherName": "Kamran Qureshi",
     "gender": "F",
     "dateOfBirth": "2002-07-03",
+    "cnicIssueDate": "2023-11-01",
+    "cnicExpiryDate": "2033-11-01",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 5, Street 33, Saddar, Faisalabad"
   },
@@ -1562,6 +2081,9 @@
     "fatherName": "Noman Gill",
     "gender": "M",
     "dateOfBirth": "1967-12-27",
+    "cnicIssueDate": "2020-08-30",
+    "cnicExpiryDate": "2030-08-30",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 305, Street 2, Saddar, Islamabad"
   },
@@ -1571,6 +2093,9 @@
     "fatherName": "Usman Siddiqui",
     "gender": "F",
     "dateOfBirth": "2002-12-15",
+    "cnicIssueDate": "2022-08-11",
+    "cnicExpiryDate": "2032-08-11",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 95, Street 33, Saddar, Karachi"
   },
@@ -1580,6 +2105,9 @@
     "fatherName": "Farhan Butt",
     "gender": "F",
     "dateOfBirth": "1990-11-08",
+    "cnicIssueDate": "2023-04-28",
+    "cnicExpiryDate": "2033-04-28",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 54, Street 33, Johar Town, Karachi"
   },
@@ -1589,6 +2117,9 @@
     "fatherName": "Hamza Farooq",
     "gender": "M",
     "dateOfBirth": "1995-01-04",
+    "cnicIssueDate": "2020-09-19",
+    "cnicExpiryDate": "2030-09-19",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 315, Street 15, Gulberg, Rawalpindi"
   },
@@ -1598,6 +2129,9 @@
     "fatherName": "Waqas Butt",
     "gender": "F",
     "dateOfBirth": "1970-06-13",
+    "cnicIssueDate": "2025-10-20",
+    "cnicExpiryDate": "2035-10-20",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 22, Street 26, Civil Lines, Quetta"
   },
@@ -1607,6 +2141,9 @@
     "fatherName": "Usman Abbasi",
     "gender": "F",
     "dateOfBirth": "1967-05-28",
+    "cnicIssueDate": "2017-09-08",
+    "cnicExpiryDate": "2027-09-08",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 196, Street 3, Gulberg, Multan"
   },
@@ -1616,6 +2153,9 @@
     "fatherName": "Faisal Chaudhry",
     "gender": "M",
     "dateOfBirth": "2003-12-10",
+    "cnicIssueDate": "2024-06-01",
+    "cnicExpiryDate": "2034-06-01",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 83, Street 28, Johar Town, Lahore"
   },
@@ -1625,6 +2165,9 @@
     "fatherName": "Imran Abbasi",
     "gender": "F",
     "dateOfBirth": "1999-07-04",
+    "cnicIssueDate": "2018-10-08",
+    "cnicExpiryDate": "2028-10-08",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 172, Street 37, Cantt, Rawalpindi"
   },
@@ -1634,6 +2177,9 @@
     "fatherName": "Asad Aslam",
     "gender": "M",
     "dateOfBirth": "1994-05-25",
+    "cnicIssueDate": "2017-01-14",
+    "cnicExpiryDate": "2027-01-14",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 178, Street 9, Johar Town, Islamabad"
   },
@@ -1643,6 +2189,9 @@
     "fatherName": "Faisal Mirza",
     "gender": "F",
     "dateOfBirth": "1961-04-25",
+    "cnicIssueDate": "2017-04-18",
+    "cnicExpiryDate": "2027-04-18",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 284, Street 30, Civil Lines, Quetta"
   },
@@ -1652,6 +2201,9 @@
     "fatherName": "Imran Raza",
     "gender": "M",
     "dateOfBirth": "1981-01-05",
+    "cnicIssueDate": "2024-10-11",
+    "cnicExpiryDate": "2034-10-11",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 80, Street 20, Cantt, Islamabad"
   },
@@ -1661,6 +2213,9 @@
     "fatherName": "Zubair Butt",
     "gender": "F",
     "dateOfBirth": "2002-02-27",
+    "cnicIssueDate": "2021-03-22",
+    "cnicExpiryDate": "2031-03-22",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 389, Street 22, Model Town, Multan"
   },
@@ -1670,6 +2225,9 @@
     "fatherName": "Farhan Aslam",
     "gender": "M",
     "dateOfBirth": "1999-12-07",
+    "cnicIssueDate": "2022-07-27",
+    "cnicExpiryDate": "2032-07-27",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 261, Street 35, Model Town, Multan"
   },
@@ -1679,6 +2237,9 @@
     "fatherName": "Imran Siddiqui",
     "gender": "M",
     "dateOfBirth": "1996-11-25",
+    "cnicIssueDate": "2026-05-30",
+    "cnicExpiryDate": "2036-05-30",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 21, Street 21, Cantt, Lahore"
   },
@@ -1688,6 +2249,9 @@
     "fatherName": "Noman Sheikh",
     "gender": "M",
     "dateOfBirth": "1991-02-05",
+    "cnicIssueDate": "2019-02-17",
+    "cnicExpiryDate": "2029-02-17",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 67, Street 10, Johar Town, Peshawar"
   },
@@ -1697,6 +2261,9 @@
     "fatherName": "Hamza Qureshi",
     "gender": "F",
     "dateOfBirth": "1961-05-08",
+    "cnicIssueDate": "2023-12-17",
+    "cnicExpiryDate": "2033-12-17",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 161, Street 28, Satellite Town, Faisalabad"
   },
@@ -1706,6 +2273,9 @@
     "fatherName": "Ahmed Mirza",
     "gender": "F",
     "dateOfBirth": "2001-01-04",
+    "cnicIssueDate": "2026-02-01",
+    "cnicExpiryDate": "2036-02-01",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 126, Street 11, Cantt, Islamabad"
   },
@@ -1715,6 +2285,9 @@
     "fatherName": "Imran Gill",
     "gender": "M",
     "dateOfBirth": "2005-04-24",
+    "cnicIssueDate": "2025-01-29",
+    "cnicExpiryDate": "2035-01-29",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 201, Street 10, Satellite Town, Peshawar"
   },
@@ -1724,6 +2297,9 @@
     "fatherName": "Imran Mirza",
     "gender": "F",
     "dateOfBirth": "1963-04-12",
+    "cnicIssueDate": "2021-06-14",
+    "cnicExpiryDate": "2031-06-14",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 337, Street 6, Saddar, Peshawar"
   },
@@ -1733,6 +2309,9 @@
     "fatherName": "Zubair Farooq",
     "gender": "M",
     "dateOfBirth": "2001-08-16",
+    "cnicIssueDate": "2020-11-05",
+    "cnicExpiryDate": "2030-11-05",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 63, Street 32, Johar Town, Multan"
   },
@@ -1742,6 +2321,9 @@
     "fatherName": "Ahmed Gill",
     "gender": "M",
     "dateOfBirth": "1991-06-16",
+    "cnicIssueDate": "2026-10-02",
+    "cnicExpiryDate": "2036-10-02",
+    "status": "DECEASED",
     "city": "Faisalabad",
     "address": "House 255, Street 3, Saddar, Faisalabad"
   },
@@ -1751,6 +2333,9 @@
     "fatherName": "Rizwan Qureshi",
     "gender": "F",
     "dateOfBirth": "1985-03-05",
+    "cnicIssueDate": "2026-09-19",
+    "cnicExpiryDate": "2036-09-19",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 312, Street 32, Cantt, Multan"
   },
@@ -1760,6 +2345,9 @@
     "fatherName": "Asad Gill",
     "gender": "M",
     "dateOfBirth": "1983-07-17",
+    "cnicIssueDate": "2026-02-12",
+    "cnicExpiryDate": "2036-02-12",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 378, Street 19, Gulberg, Quetta"
   },
@@ -1769,6 +2357,9 @@
     "fatherName": "Bilal Baig",
     "gender": "M",
     "dateOfBirth": "1977-12-25",
+    "cnicIssueDate": "2025-06-08",
+    "cnicExpiryDate": "2035-06-08",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 301, Street 1, Satellite Town, Rawalpindi"
   },
@@ -1778,6 +2369,9 @@
     "fatherName": "Tariq Baig",
     "gender": "F",
     "dateOfBirth": "2002-03-27",
+    "cnicIssueDate": "2021-05-01",
+    "cnicExpiryDate": "2031-05-01",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 95, Street 24, Saddar, Karachi"
   },
@@ -1787,6 +2381,9 @@
     "fatherName": "Noman Javed",
     "gender": "M",
     "dateOfBirth": "1960-09-04",
+    "cnicIssueDate": "2018-04-07",
+    "cnicExpiryDate": "2028-04-07",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 278, Street 5, Johar Town, Peshawar"
   },
@@ -1796,6 +2393,9 @@
     "fatherName": "Ahmed Farooq",
     "gender": "F",
     "dateOfBirth": "1994-11-11",
+    "cnicIssueDate": "2017-09-22",
+    "cnicExpiryDate": "2027-09-22",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 179, Street 14, Satellite Town, Lahore"
   },
@@ -1805,6 +2405,9 @@
     "fatherName": "Tariq Raza",
     "gender": "F",
     "dateOfBirth": "1972-09-28",
+    "cnicIssueDate": "2025-04-21",
+    "cnicExpiryDate": "2035-04-21",
+    "status": "BLOCKED",
     "city": "Peshawar",
     "address": "House 304, Street 37, Saddar, Peshawar"
   },
@@ -1814,6 +2417,9 @@
     "fatherName": "Imran Hussain",
     "gender": "F",
     "dateOfBirth": "1995-02-13",
+    "cnicIssueDate": "2025-08-17",
+    "cnicExpiryDate": "2035-08-17",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 178, Street 27, Satellite Town, Karachi"
   },
@@ -1823,6 +2429,9 @@
     "fatherName": "Kamran Raza",
     "gender": "M",
     "dateOfBirth": "1979-11-28",
+    "cnicIssueDate": "2026-04-05",
+    "cnicExpiryDate": "2036-04-05",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 266, Street 35, Johar Town, Multan"
   },
@@ -1832,6 +2441,9 @@
     "fatherName": "Ahmed Hussain",
     "gender": "F",
     "dateOfBirth": "1999-09-12",
+    "cnicIssueDate": "2021-04-13",
+    "cnicExpiryDate": "2031-04-13",
+    "status": "BLOCKED",
     "city": "Faisalabad",
     "address": "House 237, Street 13, Satellite Town, Faisalabad"
   },
@@ -1841,6 +2453,9 @@
     "fatherName": "Asad Baig",
     "gender": "F",
     "dateOfBirth": "1973-04-13",
+    "cnicIssueDate": "2022-08-12",
+    "cnicExpiryDate": "2032-08-12",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 345, Street 2, Civil Lines, Quetta"
   },
@@ -1850,6 +2465,9 @@
     "fatherName": "Bilal Baig",
     "gender": "F",
     "dateOfBirth": "2004-06-21",
+    "cnicIssueDate": "2024-06-25",
+    "cnicExpiryDate": "2034-06-25",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 189, Street 20, Civil Lines, Lahore"
   },
@@ -1859,6 +2477,9 @@
     "fatherName": "Saad Nawaz",
     "gender": "M",
     "dateOfBirth": "1980-08-25",
+    "cnicIssueDate": "2023-06-06",
+    "cnicExpiryDate": "2033-06-06",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 187, Street 34, Satellite Town, Quetta"
   },
@@ -1868,6 +2489,9 @@
     "fatherName": "Hamza Rana",
     "gender": "M",
     "dateOfBirth": "1992-03-04",
+    "cnicIssueDate": "2025-08-03",
+    "cnicExpiryDate": "2035-08-03",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 128, Street 37, Gulberg, Quetta"
   },
@@ -1877,6 +2501,9 @@
     "fatherName": "Ahmed Nawaz",
     "gender": "M",
     "dateOfBirth": "1998-03-09",
+    "cnicIssueDate": "2024-04-30",
+    "cnicExpiryDate": "2034-04-30",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 143, Street 32, Shah Faisal Colony, Peshawar"
   },
@@ -1886,6 +2513,9 @@
     "fatherName": "Zubair Gill",
     "gender": "M",
     "dateOfBirth": "1991-07-15",
+    "cnicIssueDate": "2021-12-07",
+    "cnicExpiryDate": "2031-12-07",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 101, Street 31, Gulberg, Karachi"
   },
@@ -1895,6 +2525,9 @@
     "fatherName": "Usman Gill",
     "gender": "F",
     "dateOfBirth": "1977-07-22",
+    "cnicIssueDate": "2017-06-30",
+    "cnicExpiryDate": "2027-06-30",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 284, Street 31, Gulberg, Quetta"
   },
@@ -1904,6 +2537,9 @@
     "fatherName": "Junaid Qureshi",
     "gender": "M",
     "dateOfBirth": "1961-05-03",
+    "cnicIssueDate": "2020-12-03",
+    "cnicExpiryDate": "2030-12-03",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 230, Street 5, Shah Faisal Colony, Lahore"
   },
@@ -1913,6 +2549,9 @@
     "fatherName": "Ahmed Mirza",
     "gender": "M",
     "dateOfBirth": "1966-08-05",
+    "cnicIssueDate": "2024-11-22",
+    "cnicExpiryDate": "2034-11-22",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 204, Street 15, Shah Faisal Colony, Rawalpindi"
   },
@@ -1922,6 +2561,9 @@
     "fatherName": "Asad Gill",
     "gender": "M",
     "dateOfBirth": "1963-01-08",
+    "cnicIssueDate": "2022-07-26",
+    "cnicExpiryDate": "2032-07-26",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 364, Street 35, Gulberg, Peshawar"
   },
@@ -1931,6 +2573,9 @@
     "fatherName": "Imran Abbasi",
     "gender": "M",
     "dateOfBirth": "1992-04-13",
+    "cnicIssueDate": "2018-06-19",
+    "cnicExpiryDate": "2028-06-19",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 340, Street 15, Satellite Town, Karachi"
   },
@@ -1940,6 +2585,9 @@
     "fatherName": "Shahid Javed",
     "gender": "F",
     "dateOfBirth": "1971-07-07",
+    "cnicIssueDate": "2019-01-23",
+    "cnicExpiryDate": "2029-01-23",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 60, Street 14, Johar Town, Lahore"
   },
@@ -1949,6 +2597,9 @@
     "fatherName": "Farhan Iqbal",
     "gender": "F",
     "dateOfBirth": "2003-02-05",
+    "cnicIssueDate": "2026-04-14",
+    "cnicExpiryDate": "2036-04-14",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 53, Street 2, Civil Lines, Peshawar"
   },
@@ -1958,6 +2609,9 @@
     "fatherName": "Haris Khan",
     "gender": "M",
     "dateOfBirth": "1998-12-01",
+    "cnicIssueDate": "2021-12-17",
+    "cnicExpiryDate": "2031-12-17",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 163, Street 38, Model Town, Lahore"
   },
@@ -1967,6 +2621,9 @@
     "fatherName": "Faisal Siddiqui",
     "gender": "M",
     "dateOfBirth": "1985-09-28",
+    "cnicIssueDate": "2024-10-09",
+    "cnicExpiryDate": "2034-10-09",
+    "status": "BLOCKED",
     "city": "Multan",
     "address": "House 23, Street 14, Model Town, Multan"
   },
@@ -1976,6 +2633,9 @@
     "fatherName": "Saad Butt",
     "gender": "F",
     "dateOfBirth": "1981-03-11",
+    "cnicIssueDate": "2023-12-03",
+    "cnicExpiryDate": "2033-12-03",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 97, Street 26, Cantt, Karachi"
   },
@@ -1985,6 +2645,9 @@
     "fatherName": "Waqas Gill",
     "gender": "M",
     "dateOfBirth": "1972-06-02",
+    "cnicIssueDate": "2021-02-13",
+    "cnicExpiryDate": "2031-02-13",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 397, Street 10, Saddar, Lahore"
   },
@@ -1994,6 +2657,9 @@
     "fatherName": "Imran Khan",
     "gender": "F",
     "dateOfBirth": "1993-08-07",
+    "cnicIssueDate": "2022-11-30",
+    "cnicExpiryDate": "2032-11-30",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 379, Street 24, Cantt, Quetta"
   },
@@ -2003,6 +2669,9 @@
     "fatherName": "Farhan Aslam",
     "gender": "F",
     "dateOfBirth": "1969-06-04",
+    "cnicIssueDate": "2023-02-04",
+    "cnicExpiryDate": "2033-02-04",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 136, Street 15, Gulberg, Rawalpindi"
   },
@@ -2012,6 +2681,9 @@
     "fatherName": "Haris Aslam",
     "gender": "M",
     "dateOfBirth": "1994-04-16",
+    "cnicIssueDate": "2024-05-13",
+    "cnicExpiryDate": "2034-05-13",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 84, Street 31, Satellite Town, Islamabad"
   },
@@ -2021,6 +2693,9 @@
     "fatherName": "Haris Gill",
     "gender": "F",
     "dateOfBirth": "1985-09-28",
+    "cnicIssueDate": "2021-12-14",
+    "cnicExpiryDate": "2031-12-14",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 7, Street 3, Civil Lines, Islamabad"
   },
@@ -2030,6 +2705,9 @@
     "fatherName": "Zubair Farooq",
     "gender": "F",
     "dateOfBirth": "1983-05-23",
+    "cnicIssueDate": "2019-07-06",
+    "cnicExpiryDate": "2029-07-06",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 81, Street 32, Civil Lines, Rawalpindi"
   },
@@ -2039,6 +2717,9 @@
     "fatherName": "Tariq Khan",
     "gender": "F",
     "dateOfBirth": "1966-03-21",
+    "cnicIssueDate": "2021-06-20",
+    "cnicExpiryDate": "2031-06-20",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 280, Street 20, Model Town, Multan"
   },
@@ -2048,6 +2729,9 @@
     "fatherName": "Danish Awan",
     "gender": "M",
     "dateOfBirth": "1960-07-24",
+    "cnicIssueDate": "2022-11-09",
+    "cnicExpiryDate": "2032-11-09",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 4, Street 15, Saddar, Islamabad"
   },
@@ -2057,6 +2741,9 @@
     "fatherName": "Saad Raza",
     "gender": "F",
     "dateOfBirth": "1987-11-27",
+    "cnicIssueDate": "2025-10-06",
+    "cnicExpiryDate": "2035-10-06",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 170, Street 1, Civil Lines, Islamabad"
   },
@@ -2066,6 +2753,9 @@
     "fatherName": "Danish Baig",
     "gender": "F",
     "dateOfBirth": "1993-10-16",
+    "cnicIssueDate": "2018-03-09",
+    "cnicExpiryDate": "2028-03-09",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 26, Street 33, Saddar, Faisalabad"
   },
@@ -2075,6 +2765,9 @@
     "fatherName": "Haris Nawaz",
     "gender": "F",
     "dateOfBirth": "1974-04-15",
+    "cnicIssueDate": "2019-02-03",
+    "cnicExpiryDate": "2029-02-03",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 126, Street 27, Saddar, Lahore"
   },
@@ -2084,6 +2777,9 @@
     "fatherName": "Farhan Khan",
     "gender": "M",
     "dateOfBirth": "1974-05-17",
+    "cnicIssueDate": "2025-07-29",
+    "cnicExpiryDate": "2035-07-29",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 228, Street 16, Gulberg, Lahore"
   },
@@ -2093,6 +2789,9 @@
     "fatherName": "Kamran Siddiqui",
     "gender": "F",
     "dateOfBirth": "1971-08-26",
+    "cnicIssueDate": "2018-06-14",
+    "cnicExpiryDate": "2028-06-14",
+    "status": "DECEASED",
     "city": "Quetta",
     "address": "House 2, Street 7, Model Town, Quetta"
   },
@@ -2102,6 +2801,9 @@
     "fatherName": "Faisal Gill",
     "gender": "F",
     "dateOfBirth": "1969-01-25",
+    "cnicIssueDate": "2024-08-14",
+    "cnicExpiryDate": "2034-08-14",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 185, Street 20, Civil Lines, Faisalabad"
   },
@@ -2111,6 +2813,9 @@
     "fatherName": "Hamza Siddiqui",
     "gender": "M",
     "dateOfBirth": "1977-08-26",
+    "cnicIssueDate": "2017-07-14",
+    "cnicExpiryDate": "2027-07-14",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 297, Street 32, Gulberg, Multan"
   },
@@ -2120,6 +2825,9 @@
     "fatherName": "Farhan Mirza",
     "gender": "M",
     "dateOfBirth": "1983-09-21",
+    "cnicIssueDate": "2021-04-01",
+    "cnicExpiryDate": "2031-04-01",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 3, Street 35, Johar Town, Quetta"
   },
@@ -2129,6 +2837,9 @@
     "fatherName": "Tariq Sheikh",
     "gender": "M",
     "dateOfBirth": "1969-02-25",
+    "cnicIssueDate": "2018-01-19",
+    "cnicExpiryDate": "2028-01-19",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 34, Street 33, Shah Faisal Colony, Karachi"
   },
@@ -2138,6 +2849,9 @@
     "fatherName": "Noman Iqbal",
     "gender": "M",
     "dateOfBirth": "1993-02-01",
+    "cnicIssueDate": "2023-10-16",
+    "cnicExpiryDate": "2033-10-16",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 238, Street 5, Saddar, Quetta"
   },
@@ -2147,6 +2861,9 @@
     "fatherName": "Noman Rana",
     "gender": "M",
     "dateOfBirth": "1998-12-05",
+    "cnicIssueDate": "2022-12-14",
+    "cnicExpiryDate": "2032-12-14",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 76, Street 26, Gulberg, Quetta"
   },
@@ -2156,6 +2873,9 @@
     "fatherName": "Imran Malik",
     "gender": "M",
     "dateOfBirth": "1997-09-24",
+    "cnicIssueDate": "2017-08-24",
+    "cnicExpiryDate": "2027-08-24",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 16, Street 25, Gulberg, Lahore"
   },
@@ -2165,6 +2885,9 @@
     "fatherName": "Ahmed Qureshi",
     "gender": "F",
     "dateOfBirth": "1970-09-07",
+    "cnicIssueDate": "2026-04-28",
+    "cnicExpiryDate": "2036-04-28",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 155, Street 29, Cantt, Peshawar"
   },
@@ -2174,6 +2897,9 @@
     "fatherName": "Kamran Khan",
     "gender": "F",
     "dateOfBirth": "2003-04-15",
+    "cnicIssueDate": "2024-07-05",
+    "cnicExpiryDate": "2034-07-05",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 67, Street 32, Satellite Town, Rawalpindi"
   },
@@ -2183,6 +2909,9 @@
     "fatherName": "Farhan Sheikh",
     "gender": "F",
     "dateOfBirth": "1989-06-04",
+    "cnicIssueDate": "2020-04-09",
+    "cnicExpiryDate": "2030-04-09",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 379, Street 1, Civil Lines, Peshawar"
   },
@@ -2192,6 +2921,9 @@
     "fatherName": "Saad Raza",
     "gender": "M",
     "dateOfBirth": "1968-02-03",
+    "cnicIssueDate": "2017-08-15",
+    "cnicExpiryDate": "2027-08-15",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 116, Street 18, Model Town, Karachi"
   },
@@ -2201,6 +2933,9 @@
     "fatherName": "Kamran Aslam",
     "gender": "F",
     "dateOfBirth": "2002-05-01",
+    "cnicIssueDate": "2022-12-26",
+    "cnicExpiryDate": "2032-12-26",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 332, Street 20, Saddar, Faisalabad"
   },
@@ -2210,6 +2945,9 @@
     "fatherName": "Usman Chaudhry",
     "gender": "F",
     "dateOfBirth": "1996-06-13",
+    "cnicIssueDate": "2024-07-08",
+    "cnicExpiryDate": "2034-07-08",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 132, Street 16, Civil Lines, Karachi"
   },
@@ -2219,6 +2957,9 @@
     "fatherName": "Adnan Aslam",
     "gender": "M",
     "dateOfBirth": "2003-02-06",
+    "cnicIssueDate": "2023-12-18",
+    "cnicExpiryDate": "2033-12-18",
+    "status": "DECEASED",
     "city": "Karachi",
     "address": "House 48, Street 34, Satellite Town, Karachi"
   },
@@ -2228,6 +2969,9 @@
     "fatherName": "Usman Siddiqui",
     "gender": "F",
     "dateOfBirth": "1979-01-24",
+    "cnicIssueDate": "2025-05-11",
+    "cnicExpiryDate": "2035-05-11",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 85, Street 5, Model Town, Islamabad"
   },
@@ -2237,6 +2981,9 @@
     "fatherName": "Shahid Nawaz",
     "gender": "M",
     "dateOfBirth": "2005-07-01",
+    "cnicIssueDate": "2025-07-25",
+    "cnicExpiryDate": "2035-07-25",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 231, Street 18, Shah Faisal Colony, Lahore"
   },
@@ -2246,6 +2993,9 @@
     "fatherName": "Farhan Iqbal",
     "gender": "M",
     "dateOfBirth": "1998-09-21",
+    "cnicIssueDate": "2017-04-09",
+    "cnicExpiryDate": "2027-04-09",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 187, Street 14, Saddar, Peshawar"
   },
@@ -2255,6 +3005,9 @@
     "fatherName": "Rizwan Iqbal",
     "gender": "M",
     "dateOfBirth": "1970-08-11",
+    "cnicIssueDate": "2019-04-11",
+    "cnicExpiryDate": "2029-04-11",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 10, Street 31, Gulberg, Islamabad"
   },
@@ -2264,6 +3017,9 @@
     "fatherName": "Faisal Malik",
     "gender": "F",
     "dateOfBirth": "1978-12-28",
+    "cnicIssueDate": "2018-01-06",
+    "cnicExpiryDate": "2028-01-06",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 219, Street 36, Satellite Town, Peshawar"
   },
@@ -2273,6 +3029,9 @@
     "fatherName": "Shahid Nawaz",
     "gender": "F",
     "dateOfBirth": "1997-03-05",
+    "cnicIssueDate": "2023-01-01",
+    "cnicExpiryDate": "2033-01-01",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 332, Street 27, Satellite Town, Karachi"
   },
@@ -2282,6 +3041,9 @@
     "fatherName": "Usman Awan",
     "gender": "F",
     "dateOfBirth": "1985-05-11",
+    "cnicIssueDate": "2019-10-13",
+    "cnicExpiryDate": "2029-10-13",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 146, Street 32, Satellite Town, Lahore"
   },
@@ -2291,6 +3053,9 @@
     "fatherName": "Hamza Malik",
     "gender": "F",
     "dateOfBirth": "1987-07-09",
+    "cnicIssueDate": "2023-06-13",
+    "cnicExpiryDate": "2033-06-13",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 55, Street 22, Satellite Town, Quetta"
   },
@@ -2300,6 +3065,9 @@
     "fatherName": "Tariq Iqbal",
     "gender": "M",
     "dateOfBirth": "1993-02-28",
+    "cnicIssueDate": "2020-10-12",
+    "cnicExpiryDate": "2030-10-12",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 380, Street 2, Shah Faisal Colony, Lahore"
   },
@@ -2309,6 +3077,9 @@
     "fatherName": "Imran Butt",
     "gender": "F",
     "dateOfBirth": "1994-05-12",
+    "cnicIssueDate": "2020-12-04",
+    "cnicExpiryDate": "2030-12-04",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 251, Street 20, Gulberg, Faisalabad"
   },
@@ -2318,6 +3089,9 @@
     "fatherName": "Junaid Khan",
     "gender": "M",
     "dateOfBirth": "1993-10-08",
+    "cnicIssueDate": "2020-05-08",
+    "cnicExpiryDate": "2030-05-08",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 6, Street 30, Saddar, Islamabad"
   },
@@ -2327,6 +3101,9 @@
     "fatherName": "Zubair Malik",
     "gender": "F",
     "dateOfBirth": "1960-11-25",
+    "cnicIssueDate": "2017-10-04",
+    "cnicExpiryDate": "2027-10-04",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 190, Street 39, Civil Lines, Multan"
   },
@@ -2336,6 +3113,9 @@
     "fatherName": "Bilal Baig",
     "gender": "M",
     "dateOfBirth": "1980-04-26",
+    "cnicIssueDate": "2018-07-28",
+    "cnicExpiryDate": "2028-07-28",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 184, Street 30, Gulberg, Rawalpindi"
   },
@@ -2345,6 +3125,9 @@
     "fatherName": "Junaid Awan",
     "gender": "F",
     "dateOfBirth": "1961-03-07",
+    "cnicIssueDate": "2021-09-29",
+    "cnicExpiryDate": "2031-09-29",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 324, Street 17, Satellite Town, Rawalpindi"
   },
@@ -2354,6 +3137,9 @@
     "fatherName": "Zubair Hussain",
     "gender": "M",
     "dateOfBirth": "1991-05-09",
+    "cnicIssueDate": "2022-12-10",
+    "cnicExpiryDate": "2032-12-10",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 249, Street 9, Model Town, Multan"
   },
@@ -2363,6 +3149,9 @@
     "fatherName": "Hamza Malik",
     "gender": "M",
     "dateOfBirth": "1995-01-11",
+    "cnicIssueDate": "2018-08-08",
+    "cnicExpiryDate": "2028-08-08",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 115, Street 17, Johar Town, Faisalabad"
   },
@@ -2372,6 +3161,9 @@
     "fatherName": "Bilal Khan",
     "gender": "M",
     "dateOfBirth": "1978-09-24",
+    "cnicIssueDate": "2020-03-12",
+    "cnicExpiryDate": "2030-03-12",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 215, Street 14, Johar Town, Rawalpindi"
   },
@@ -2381,6 +3173,9 @@
     "fatherName": "Asad Chaudhry",
     "gender": "M",
     "dateOfBirth": "1961-03-28",
+    "cnicIssueDate": "2018-05-07",
+    "cnicExpiryDate": "2028-05-07",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 182, Street 6, Shah Faisal Colony, Karachi"
   },
@@ -2390,6 +3185,9 @@
     "fatherName": "Farhan Sheikh",
     "gender": "M",
     "dateOfBirth": "1962-05-25",
+    "cnicIssueDate": "2024-09-17",
+    "cnicExpiryDate": "2034-09-17",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 193, Street 38, Model Town, Multan"
   },
@@ -2399,6 +3197,9 @@
     "fatherName": "Zubair Nawaz",
     "gender": "F",
     "dateOfBirth": "2000-06-24",
+    "cnicIssueDate": "2021-10-07",
+    "cnicExpiryDate": "2031-10-07",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 195, Street 22, Shah Faisal Colony, Karachi"
   },
@@ -2408,6 +3209,9 @@
     "fatherName": "Tariq Chaudhry",
     "gender": "M",
     "dateOfBirth": "1964-03-14",
+    "cnicIssueDate": "2022-01-01",
+    "cnicExpiryDate": "2032-01-01",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 84, Street 35, Gulberg, Multan"
   },
@@ -2417,6 +3221,9 @@
     "fatherName": "Danish Javed",
     "gender": "M",
     "dateOfBirth": "1980-07-13",
+    "cnicIssueDate": "2021-05-21",
+    "cnicExpiryDate": "2031-05-21",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 197, Street 39, Model Town, Lahore"
   },
@@ -2426,6 +3233,9 @@
     "fatherName": "Adnan Khan",
     "gender": "F",
     "dateOfBirth": "1980-02-05",
+    "cnicIssueDate": "2024-01-08",
+    "cnicExpiryDate": "2034-01-08",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 395, Street 25, Civil Lines, Quetta"
   },
@@ -2435,6 +3245,9 @@
     "fatherName": "Rizwan Javed",
     "gender": "M",
     "dateOfBirth": "1980-05-03",
+    "cnicIssueDate": "2023-12-17",
+    "cnicExpiryDate": "2033-12-17",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 261, Street 18, Shah Faisal Colony, Islamabad"
   },
@@ -2444,6 +3257,9 @@
     "fatherName": "Usman Farooq",
     "gender": "M",
     "dateOfBirth": "1990-01-04",
+    "cnicIssueDate": "2023-11-21",
+    "cnicExpiryDate": "2033-11-21",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 176, Street 1, Cantt, Quetta"
   },
@@ -2453,6 +3269,9 @@
     "fatherName": "Usman Aslam",
     "gender": "F",
     "dateOfBirth": "1971-03-07",
+    "cnicIssueDate": "2020-09-26",
+    "cnicExpiryDate": "2030-09-26",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 166, Street 33, Saddar, Islamabad"
   },
@@ -2462,6 +3281,9 @@
     "fatherName": "Saad Gill",
     "gender": "F",
     "dateOfBirth": "2001-03-21",
+    "cnicIssueDate": "2025-02-21",
+    "cnicExpiryDate": "2035-02-21",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 37, Street 3, Satellite Town, Karachi"
   },
@@ -2471,6 +3293,9 @@
     "fatherName": "Tariq Chaudhry",
     "gender": "M",
     "dateOfBirth": "1996-11-04",
+    "cnicIssueDate": "2017-04-19",
+    "cnicExpiryDate": "2027-04-19",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 214, Street 14, Shah Faisal Colony, Peshawar"
   },
@@ -2480,6 +3305,9 @@
     "fatherName": "Zubair Sheikh",
     "gender": "F",
     "dateOfBirth": "1972-02-20",
+    "cnicIssueDate": "2019-11-18",
+    "cnicExpiryDate": "2029-11-18",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 361, Street 7, Cantt, Peshawar"
   },
@@ -2489,6 +3317,9 @@
     "fatherName": "Waqas Butt",
     "gender": "F",
     "dateOfBirth": "1986-03-28",
+    "cnicIssueDate": "2020-04-25",
+    "cnicExpiryDate": "2030-04-25",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 79, Street 8, Johar Town, Lahore"
   },
@@ -2498,6 +3329,9 @@
     "fatherName": "Junaid Sheikh",
     "gender": "M",
     "dateOfBirth": "1963-08-03",
+    "cnicIssueDate": "2026-05-21",
+    "cnicExpiryDate": "2036-05-21",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 191, Street 3, Model Town, Faisalabad"
   },
@@ -2507,6 +3341,9 @@
     "fatherName": "Asad Raza",
     "gender": "F",
     "dateOfBirth": "1982-08-01",
+    "cnicIssueDate": "2023-11-01",
+    "cnicExpiryDate": "2033-11-01",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 47, Street 21, Johar Town, Quetta"
   },
@@ -2516,6 +3353,9 @@
     "fatherName": "Imran Baig",
     "gender": "M",
     "dateOfBirth": "1977-08-11",
+    "cnicIssueDate": "2023-07-22",
+    "cnicExpiryDate": "2033-07-22",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 274, Street 8, Shah Faisal Colony, Rawalpindi"
   },
@@ -2525,6 +3365,9 @@
     "fatherName": "Junaid Mirza",
     "gender": "M",
     "dateOfBirth": "1986-06-25",
+    "cnicIssueDate": "2023-02-11",
+    "cnicExpiryDate": "2033-02-11",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 233, Street 29, Saddar, Faisalabad"
   },
@@ -2534,6 +3377,9 @@
     "fatherName": "Waqas Chaudhry",
     "gender": "F",
     "dateOfBirth": "1986-12-28",
+    "cnicIssueDate": "2018-02-12",
+    "cnicExpiryDate": "2028-02-12",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 35, Street 13, Johar Town, Islamabad"
   },
@@ -2543,6 +3389,9 @@
     "fatherName": "Junaid Iqbal",
     "gender": "M",
     "dateOfBirth": "2005-04-02",
+    "cnicIssueDate": "2024-11-30",
+    "cnicExpiryDate": "2034-11-30",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 207, Street 11, Shah Faisal Colony, Peshawar"
   },
@@ -2552,6 +3401,9 @@
     "fatherName": "Noman Iqbal",
     "gender": "F",
     "dateOfBirth": "1996-06-01",
+    "cnicIssueDate": "2019-08-15",
+    "cnicExpiryDate": "2029-08-15",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 28, Street 16, Cantt, Faisalabad"
   },
@@ -2561,6 +3413,9 @@
     "fatherName": "Danish Malik",
     "gender": "M",
     "dateOfBirth": "1979-04-25",
+    "cnicIssueDate": "2023-05-28",
+    "cnicExpiryDate": "2033-05-28",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 266, Street 26, Satellite Town, Rawalpindi"
   },
@@ -2570,6 +3425,9 @@
     "fatherName": "Noman Gill",
     "gender": "F",
     "dateOfBirth": "1990-02-09",
+    "cnicIssueDate": "2020-08-05",
+    "cnicExpiryDate": "2030-08-05",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 99, Street 25, Civil Lines, Rawalpindi"
   },
@@ -2579,6 +3437,9 @@
     "fatherName": "Rizwan Khan",
     "gender": "M",
     "dateOfBirth": "1989-07-26",
+    "cnicIssueDate": "2022-11-17",
+    "cnicExpiryDate": "2032-11-17",
+    "status": "BLOCKED",
     "city": "Lahore",
     "address": "House 48, Street 34, Saddar, Lahore"
   },
@@ -2588,6 +3449,9 @@
     "fatherName": "Haris Hussain",
     "gender": "F",
     "dateOfBirth": "1993-03-16",
+    "cnicIssueDate": "2023-03-16",
+    "cnicExpiryDate": "2033-03-16",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 273, Street 24, Model Town, Faisalabad"
   },
@@ -2597,6 +3461,9 @@
     "fatherName": "Asad Baig",
     "gender": "F",
     "dateOfBirth": "1975-07-14",
+    "cnicIssueDate": "2021-07-25",
+    "cnicExpiryDate": "2031-07-25",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 372, Street 22, Model Town, Faisalabad"
   },
@@ -2606,6 +3473,9 @@
     "fatherName": "Shahid Farooq",
     "gender": "F",
     "dateOfBirth": "1980-07-13",
+    "cnicIssueDate": "2023-10-15",
+    "cnicExpiryDate": "2033-10-15",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 216, Street 26, Gulberg, Quetta"
   },
@@ -2615,6 +3485,9 @@
     "fatherName": "Shahid Malik",
     "gender": "F",
     "dateOfBirth": "1962-07-17",
+    "cnicIssueDate": "2025-08-01",
+    "cnicExpiryDate": "2035-08-01",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 52, Street 34, Cantt, Lahore"
   },
@@ -2624,6 +3497,9 @@
     "fatherName": "Hamza Nawaz",
     "gender": "F",
     "dateOfBirth": "1994-01-16",
+    "cnicIssueDate": "2023-07-05",
+    "cnicExpiryDate": "2033-07-05",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 139, Street 18, Model Town, Quetta"
   },
@@ -2633,6 +3509,9 @@
     "fatherName": "Rizwan Siddiqui",
     "gender": "F",
     "dateOfBirth": "2005-04-02",
+    "cnicIssueDate": "2024-02-06",
+    "cnicExpiryDate": "2034-02-06",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 59, Street 10, Gulberg, Rawalpindi"
   },
@@ -2642,6 +3521,9 @@
     "fatherName": "Tariq Qureshi",
     "gender": "F",
     "dateOfBirth": "1969-07-27",
+    "cnicIssueDate": "2023-10-13",
+    "cnicExpiryDate": "2033-10-13",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 19, Street 16, Gulberg, Faisalabad"
   },
@@ -2651,6 +3533,9 @@
     "fatherName": "Hamza Rana",
     "gender": "M",
     "dateOfBirth": "1965-11-17",
+    "cnicIssueDate": "2024-05-12",
+    "cnicExpiryDate": "2034-05-12",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 183, Street 14, Satellite Town, Islamabad"
   },
@@ -2660,6 +3545,9 @@
     "fatherName": "Ahmed Malik",
     "gender": "F",
     "dateOfBirth": "1999-03-01",
+    "cnicIssueDate": "2025-10-20",
+    "cnicExpiryDate": "2035-10-20",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 77, Street 21, Saddar, Lahore"
   },
@@ -2669,6 +3557,9 @@
     "fatherName": "Asad Sheikh",
     "gender": "F",
     "dateOfBirth": "1994-11-11",
+    "cnicIssueDate": "2021-07-21",
+    "cnicExpiryDate": "2031-07-21",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 279, Street 31, Saddar, Faisalabad"
   },
@@ -2678,6 +3569,9 @@
     "fatherName": "Junaid Hussain",
     "gender": "M",
     "dateOfBirth": "1980-10-01",
+    "cnicIssueDate": "2017-08-13",
+    "cnicExpiryDate": "2027-08-13",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 24, Street 35, Johar Town, Quetta"
   },
@@ -2687,6 +3581,9 @@
     "fatherName": "Haris Hussain",
     "gender": "M",
     "dateOfBirth": "1969-02-18",
+    "cnicIssueDate": "2023-07-06",
+    "cnicExpiryDate": "2033-07-06",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 341, Street 3, Civil Lines, Islamabad"
   },
@@ -2696,6 +3593,9 @@
     "fatherName": "Noman Malik",
     "gender": "F",
     "dateOfBirth": "1993-06-17",
+    "cnicIssueDate": "2020-05-08",
+    "cnicExpiryDate": "2030-05-08",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 365, Street 4, Cantt, Rawalpindi"
   },
@@ -2705,6 +3605,9 @@
     "fatherName": "Rizwan Sheikh",
     "gender": "F",
     "dateOfBirth": "1990-08-01",
+    "cnicIssueDate": "2021-09-29",
+    "cnicExpiryDate": "2031-09-29",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 138, Street 12, Civil Lines, Karachi"
   },
@@ -2714,6 +3617,9 @@
     "fatherName": "Imran Malik",
     "gender": "F",
     "dateOfBirth": "1982-10-07",
+    "cnicIssueDate": "2017-11-26",
+    "cnicExpiryDate": "2027-11-26",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 341, Street 20, Johar Town, Rawalpindi"
   },
@@ -2723,6 +3629,9 @@
     "fatherName": "Usman Rana",
     "gender": "M",
     "dateOfBirth": "1988-02-15",
+    "cnicIssueDate": "2018-10-29",
+    "cnicExpiryDate": "2028-10-29",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 333, Street 19, Shah Faisal Colony, Islamabad"
   },
@@ -2732,6 +3641,9 @@
     "fatherName": "Kamran Rana",
     "gender": "F",
     "dateOfBirth": "1967-10-06",
+    "cnicIssueDate": "2026-04-29",
+    "cnicExpiryDate": "2036-04-29",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 190, Street 16, Civil Lines, Faisalabad"
   },
@@ -2741,6 +3653,9 @@
     "fatherName": "Adnan Aslam",
     "gender": "M",
     "dateOfBirth": "1968-11-04",
+    "cnicIssueDate": "2026-07-10",
+    "cnicExpiryDate": "2036-07-10",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 217, Street 8, Johar Town, Faisalabad"
   },
@@ -2750,6 +3665,9 @@
     "fatherName": "Saad Chaudhry",
     "gender": "M",
     "dateOfBirth": "1963-05-28",
+    "cnicIssueDate": "2021-06-10",
+    "cnicExpiryDate": "2031-06-10",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 163, Street 24, Cantt, Quetta"
   },
@@ -2759,6 +3677,9 @@
     "fatherName": "Usman Mirza",
     "gender": "F",
     "dateOfBirth": "1972-02-26",
+    "cnicIssueDate": "2019-11-10",
+    "cnicExpiryDate": "2029-11-10",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 290, Street 21, Gulberg, Quetta"
   },
@@ -2768,6 +3689,9 @@
     "fatherName": "Saad Siddiqui",
     "gender": "F",
     "dateOfBirth": "1990-05-05",
+    "cnicIssueDate": "2026-10-16",
+    "cnicExpiryDate": "2036-10-16",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 26, Street 24, Civil Lines, Karachi"
   },
@@ -2777,6 +3701,9 @@
     "fatherName": "Ahmed Farooq",
     "gender": "F",
     "dateOfBirth": "1963-09-08",
+    "cnicIssueDate": "2024-06-20",
+    "cnicExpiryDate": "2034-06-20",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 306, Street 14, Model Town, Karachi"
   },
@@ -2786,6 +3713,9 @@
     "fatherName": "Zubair Butt",
     "gender": "F",
     "dateOfBirth": "2004-06-27",
+    "cnicIssueDate": "2024-01-06",
+    "cnicExpiryDate": "2034-01-06",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 387, Street 40, Saddar, Quetta"
   },
@@ -2795,6 +3725,9 @@
     "fatherName": "Noman Qureshi",
     "gender": "F",
     "dateOfBirth": "1965-02-02",
+    "cnicIssueDate": "2018-01-05",
+    "cnicExpiryDate": "2028-01-05",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 96, Street 28, Saddar, Karachi"
   },
@@ -2804,6 +3737,9 @@
     "fatherName": "Waqas Mirza",
     "gender": "F",
     "dateOfBirth": "1970-01-03",
+    "cnicIssueDate": "2023-08-21",
+    "cnicExpiryDate": "2033-08-21",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 54, Street 24, Shah Faisal Colony, Faisalabad"
   },
@@ -2813,6 +3749,9 @@
     "fatherName": "Adnan Siddiqui",
     "gender": "F",
     "dateOfBirth": "1997-06-11",
+    "cnicIssueDate": "2019-01-25",
+    "cnicExpiryDate": "2029-01-25",
+    "status": "DECEASED",
     "city": "Multan",
     "address": "House 24, Street 34, Shah Faisal Colony, Multan"
   },
@@ -2822,6 +3761,9 @@
     "fatherName": "Danish Sheikh",
     "gender": "M",
     "dateOfBirth": "2002-03-20",
+    "cnicIssueDate": "2023-07-14",
+    "cnicExpiryDate": "2033-07-14",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 176, Street 4, Satellite Town, Rawalpindi"
   },
@@ -2831,6 +3773,9 @@
     "fatherName": "Noman Awan",
     "gender": "M",
     "dateOfBirth": "1989-05-25",
+    "cnicIssueDate": "2022-11-11",
+    "cnicExpiryDate": "2032-11-11",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 242, Street 22, Satellite Town, Lahore"
   },
@@ -2840,6 +3785,9 @@
     "fatherName": "Noman Rana",
     "gender": "M",
     "dateOfBirth": "1977-02-19",
+    "cnicIssueDate": "2025-05-27",
+    "cnicExpiryDate": "2035-05-27",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 389, Street 40, Cantt, Faisalabad"
   },
@@ -2849,6 +3797,9 @@
     "fatherName": "Bilal Javed",
     "gender": "F",
     "dateOfBirth": "1983-04-06",
+    "cnicIssueDate": "2025-08-10",
+    "cnicExpiryDate": "2035-08-10",
+    "status": "BLOCKED",
     "city": "Islamabad",
     "address": "House 91, Street 39, Johar Town, Islamabad"
   },
@@ -2858,6 +3809,9 @@
     "fatherName": "Zubair Rana",
     "gender": "M",
     "dateOfBirth": "1979-10-17",
+    "cnicIssueDate": "2026-04-07",
+    "cnicExpiryDate": "2036-04-07",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 30, Street 19, Saddar, Faisalabad"
   },
@@ -2867,6 +3821,9 @@
     "fatherName": "Haris Baig",
     "gender": "F",
     "dateOfBirth": "1986-02-16",
+    "cnicIssueDate": "2020-01-31",
+    "cnicExpiryDate": "2030-01-31",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 31, Street 23, Johar Town, Karachi"
   },
@@ -2876,6 +3833,9 @@
     "fatherName": "Rizwan Javed",
     "gender": "F",
     "dateOfBirth": "1963-12-27",
+    "cnicIssueDate": "2019-07-04",
+    "cnicExpiryDate": "2029-07-04",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 145, Street 26, Johar Town, Multan"
   },
@@ -2885,6 +3845,9 @@
     "fatherName": "Faisal Sheikh",
     "gender": "F",
     "dateOfBirth": "1984-04-06",
+    "cnicIssueDate": "2017-09-29",
+    "cnicExpiryDate": "2027-09-29",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 119, Street 7, Model Town, Islamabad"
   },
@@ -2894,6 +3857,9 @@
     "fatherName": "Faisal Baig",
     "gender": "M",
     "dateOfBirth": "2003-04-22",
+    "cnicIssueDate": "2023-04-19",
+    "cnicExpiryDate": "2033-04-19",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 214, Street 28, Model Town, Karachi"
   },
@@ -2903,6 +3869,9 @@
     "fatherName": "Farhan Abbasi",
     "gender": "M",
     "dateOfBirth": "1969-04-24",
+    "cnicIssueDate": "2026-05-13",
+    "cnicExpiryDate": "2036-05-13",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 228, Street 13, Johar Town, Karachi"
   },
@@ -2912,6 +3881,9 @@
     "fatherName": "Shahid Nawaz",
     "gender": "F",
     "dateOfBirth": "1999-09-11",
+    "cnicIssueDate": "2020-09-26",
+    "cnicExpiryDate": "2030-09-26",
+    "status": "BLOCKED",
     "city": "Lahore",
     "address": "House 87, Street 29, Johar Town, Lahore"
   },
@@ -2921,6 +3893,9 @@
     "fatherName": "Junaid Javed",
     "gender": "M",
     "dateOfBirth": "2001-06-04",
+    "cnicIssueDate": "2025-05-11",
+    "cnicExpiryDate": "2035-05-11",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 267, Street 40, Johar Town, Peshawar"
   },
@@ -2930,6 +3905,9 @@
     "fatherName": "Saad Mirza",
     "gender": "F",
     "dateOfBirth": "2002-02-03",
+    "cnicIssueDate": "2026-07-14",
+    "cnicExpiryDate": "2036-07-14",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 136, Street 26, Johar Town, Faisalabad"
   },
@@ -2939,6 +3917,9 @@
     "fatherName": "Shahid Farooq",
     "gender": "F",
     "dateOfBirth": "1974-03-09",
+    "cnicIssueDate": "2021-07-29",
+    "cnicExpiryDate": "2031-07-29",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 399, Street 15, Shah Faisal Colony, Lahore"
   },
@@ -2948,6 +3929,9 @@
     "fatherName": "Usman Mirza",
     "gender": "F",
     "dateOfBirth": "1977-03-14",
+    "cnicIssueDate": "2021-04-16",
+    "cnicExpiryDate": "2031-04-16",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 373, Street 19, Civil Lines, Lahore"
   },
@@ -2957,6 +3941,9 @@
     "fatherName": "Tariq Rana",
     "gender": "M",
     "dateOfBirth": "1986-09-11",
+    "cnicIssueDate": "2018-06-15",
+    "cnicExpiryDate": "2028-06-15",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 313, Street 33, Cantt, Multan"
   },
@@ -2966,6 +3953,9 @@
     "fatherName": "Asad Baig",
     "gender": "F",
     "dateOfBirth": "1991-06-25",
+    "cnicIssueDate": "2023-09-29",
+    "cnicExpiryDate": "2033-09-29",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 45, Street 24, Shah Faisal Colony, Rawalpindi"
   },
@@ -2975,6 +3965,9 @@
     "fatherName": "Hamza Awan",
     "gender": "M",
     "dateOfBirth": "1971-11-01",
+    "cnicIssueDate": "2026-01-17",
+    "cnicExpiryDate": "2036-01-17",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 230, Street 1, Gulberg, Multan"
   },
@@ -2984,6 +3977,9 @@
     "fatherName": "Danish Abbasi",
     "gender": "M",
     "dateOfBirth": "1960-06-04",
+    "cnicIssueDate": "2018-12-22",
+    "cnicExpiryDate": "2028-12-22",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 164, Street 25, Cantt, Quetta"
   },
@@ -2993,6 +3989,9 @@
     "fatherName": "Adnan Rana",
     "gender": "F",
     "dateOfBirth": "1981-05-20",
+    "cnicIssueDate": "2021-05-03",
+    "cnicExpiryDate": "2031-05-03",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 330, Street 20, Model Town, Faisalabad"
   },
@@ -3002,6 +4001,9 @@
     "fatherName": "Usman Gill",
     "gender": "F",
     "dateOfBirth": "1993-06-22",
+    "cnicIssueDate": "2017-08-08",
+    "cnicExpiryDate": "2027-08-08",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 188, Street 36, Cantt, Karachi"
   },
@@ -3011,6 +4013,9 @@
     "fatherName": "Zubair Abbasi",
     "gender": "M",
     "dateOfBirth": "1977-03-20",
+    "cnicIssueDate": "2026-05-01",
+    "cnicExpiryDate": "2036-05-01",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 254, Street 15, Saddar, Lahore"
   },
@@ -3020,6 +4025,9 @@
     "fatherName": "Saad Nawaz",
     "gender": "F",
     "dateOfBirth": "1990-09-03",
+    "cnicIssueDate": "2022-10-17",
+    "cnicExpiryDate": "2032-10-17",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 110, Street 29, Gulberg, Lahore"
   },
@@ -3029,6 +4037,9 @@
     "fatherName": "Faisal Farooq",
     "gender": "M",
     "dateOfBirth": "2005-03-13",
+    "cnicIssueDate": "2025-06-09",
+    "cnicExpiryDate": "2035-06-09",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 391, Street 28, Gulberg, Karachi"
   },
@@ -3038,6 +4049,9 @@
     "fatherName": "Farhan Mirza",
     "gender": "M",
     "dateOfBirth": "1981-01-14",
+    "cnicIssueDate": "2025-02-19",
+    "cnicExpiryDate": "2035-02-19",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 267, Street 4, Gulberg, Quetta"
   },
@@ -3047,6 +4061,9 @@
     "fatherName": "Faisal Baig",
     "gender": "F",
     "dateOfBirth": "1974-08-06",
+    "cnicIssueDate": "2017-10-29",
+    "cnicExpiryDate": "2027-10-29",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 392, Street 24, Satellite Town, Multan"
   },
@@ -3056,6 +4073,9 @@
     "fatherName": "Asad Hussain",
     "gender": "M",
     "dateOfBirth": "1990-08-12",
+    "cnicIssueDate": "2017-09-28",
+    "cnicExpiryDate": "2027-09-28",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 61, Street 38, Cantt, Rawalpindi"
   },
@@ -3065,6 +4085,9 @@
     "fatherName": "Danish Awan",
     "gender": "F",
     "dateOfBirth": "1964-02-16",
+    "cnicIssueDate": "2017-03-23",
+    "cnicExpiryDate": "2027-03-23",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 359, Street 29, Model Town, Islamabad"
   },
@@ -3074,6 +4097,9 @@
     "fatherName": "Noman Butt",
     "gender": "F",
     "dateOfBirth": "1988-10-07",
+    "cnicIssueDate": "2017-11-13",
+    "cnicExpiryDate": "2027-11-13",
+    "status": "BLOCKED",
     "city": "Rawalpindi",
     "address": "House 191, Street 18, Model Town, Rawalpindi"
   },
@@ -3083,6 +4109,9 @@
     "fatherName": "Adnan Farooq",
     "gender": "M",
     "dateOfBirth": "1990-06-02",
+    "cnicIssueDate": "2019-08-21",
+    "cnicExpiryDate": "2029-08-21",
+    "status": "BLOCKED",
     "city": "Quetta",
     "address": "House 392, Street 23, Johar Town, Quetta"
   },
@@ -3092,6 +4121,9 @@
     "fatherName": "Haris Malik",
     "gender": "M",
     "dateOfBirth": "1960-02-15",
+    "cnicIssueDate": "2017-09-23",
+    "cnicExpiryDate": "2027-09-23",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 320, Street 23, Saddar, Rawalpindi"
   },
@@ -3101,6 +4133,9 @@
     "fatherName": "Zubair Butt",
     "gender": "M",
     "dateOfBirth": "1974-08-20",
+    "cnicIssueDate": "2024-05-24",
+    "cnicExpiryDate": "2034-05-24",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 29, Street 38, Cantt, Quetta"
   },
@@ -3110,6 +4145,9 @@
     "fatherName": "Zubair Baig",
     "gender": "F",
     "dateOfBirth": "1979-06-06",
+    "cnicIssueDate": "2022-11-10",
+    "cnicExpiryDate": "2032-11-10",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 387, Street 35, Civil Lines, Islamabad"
   },
@@ -3119,6 +4157,9 @@
     "fatherName": "Bilal Rana",
     "gender": "F",
     "dateOfBirth": "1971-04-09",
+    "cnicIssueDate": "2020-10-11",
+    "cnicExpiryDate": "2030-10-11",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 7, Street 12, Shah Faisal Colony, Quetta"
   },
@@ -3128,6 +4169,9 @@
     "fatherName": "Usman Malik",
     "gender": "F",
     "dateOfBirth": "1985-02-25",
+    "cnicIssueDate": "2024-03-18",
+    "cnicExpiryDate": "2034-03-18",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 380, Street 15, Model Town, Peshawar"
   },
@@ -3137,6 +4181,9 @@
     "fatherName": "Adnan Aslam",
     "gender": "M",
     "dateOfBirth": "1978-08-10",
+    "cnicIssueDate": "2018-07-21",
+    "cnicExpiryDate": "2028-07-21",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 311, Street 19, Satellite Town, Rawalpindi"
   },
@@ -3146,6 +4193,9 @@
     "fatherName": "Haris Sheikh",
     "gender": "M",
     "dateOfBirth": "2002-02-19",
+    "cnicIssueDate": "2022-05-06",
+    "cnicExpiryDate": "2032-05-06",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 228, Street 37, Cantt, Rawalpindi"
   },
@@ -3155,6 +4205,9 @@
     "fatherName": "Adnan Malik",
     "gender": "F",
     "dateOfBirth": "2005-01-04",
+    "cnicIssueDate": "2024-04-22",
+    "cnicExpiryDate": "2034-04-22",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 104, Street 20, Johar Town, Quetta"
   },
@@ -3164,6 +4217,9 @@
     "fatherName": "Farhan Baig",
     "gender": "F",
     "dateOfBirth": "1992-05-10",
+    "cnicIssueDate": "2023-05-31",
+    "cnicExpiryDate": "2033-05-31",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 22, Street 10, Cantt, Multan"
   },
@@ -3173,6 +4229,9 @@
     "fatherName": "Rizwan Baig",
     "gender": "F",
     "dateOfBirth": "1990-06-17",
+    "cnicIssueDate": "2021-02-07",
+    "cnicExpiryDate": "2031-02-07",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 145, Street 10, Cantt, Islamabad"
   },
@@ -3182,6 +4241,9 @@
     "fatherName": "Saad Awan",
     "gender": "F",
     "dateOfBirth": "1989-03-28",
+    "cnicIssueDate": "2023-12-02",
+    "cnicExpiryDate": "2033-12-02",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 257, Street 1, Cantt, Quetta"
   },
@@ -3191,6 +4253,9 @@
     "fatherName": "Junaid Khan",
     "gender": "M",
     "dateOfBirth": "1988-11-12",
+    "cnicIssueDate": "2020-04-16",
+    "cnicExpiryDate": "2030-04-16",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 76, Street 25, Civil Lines, Peshawar"
   },
@@ -3200,6 +4265,9 @@
     "fatherName": "Zubair Siddiqui",
     "gender": "F",
     "dateOfBirth": "1991-06-10",
+    "cnicIssueDate": "2023-11-01",
+    "cnicExpiryDate": "2033-11-01",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 170, Street 8, Johar Town, Rawalpindi"
   },
@@ -3209,6 +4277,9 @@
     "fatherName": "Kamran Siddiqui",
     "gender": "F",
     "dateOfBirth": "1990-07-10",
+    "cnicIssueDate": "2019-04-02",
+    "cnicExpiryDate": "2029-04-02",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 169, Street 1, Johar Town, Peshawar"
   },
@@ -3218,6 +4289,9 @@
     "fatherName": "Farhan Malik",
     "gender": "M",
     "dateOfBirth": "1963-06-03",
+    "cnicIssueDate": "2022-11-16",
+    "cnicExpiryDate": "2032-11-16",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 135, Street 24, Shah Faisal Colony, Multan"
   },
@@ -3227,6 +4301,9 @@
     "fatherName": "Shahid Iqbal",
     "gender": "F",
     "dateOfBirth": "1970-10-11",
+    "cnicIssueDate": "2024-11-30",
+    "cnicExpiryDate": "2034-11-30",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 76, Street 6, Shah Faisal Colony, Quetta"
   },
@@ -3236,6 +4313,9 @@
     "fatherName": "Ahmed Javed",
     "gender": "M",
     "dateOfBirth": "1990-10-23",
+    "cnicIssueDate": "2023-12-26",
+    "cnicExpiryDate": "2033-12-26",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 63, Street 26, Cantt, Multan"
   },
@@ -3245,6 +4325,9 @@
     "fatherName": "Noman Khan",
     "gender": "F",
     "dateOfBirth": "1992-03-05",
+    "cnicIssueDate": "2021-12-27",
+    "cnicExpiryDate": "2031-12-27",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 374, Street 7, Cantt, Peshawar"
   },
@@ -3254,6 +4337,9 @@
     "fatherName": "Rizwan Aslam",
     "gender": "F",
     "dateOfBirth": "1983-10-08",
+    "cnicIssueDate": "2018-07-09",
+    "cnicExpiryDate": "2028-07-09",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 187, Street 15, Civil Lines, Quetta"
   },
@@ -3263,6 +4349,9 @@
     "fatherName": "Adnan Javed",
     "gender": "F",
     "dateOfBirth": "2002-07-06",
+    "cnicIssueDate": "2021-04-06",
+    "cnicExpiryDate": "2031-04-06",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 211, Street 5, Johar Town, Quetta"
   },
@@ -3272,6 +4361,9 @@
     "fatherName": "Rizwan Baig",
     "gender": "F",
     "dateOfBirth": "1974-07-01",
+    "cnicIssueDate": "2018-10-04",
+    "cnicExpiryDate": "2028-10-04",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 38, Street 16, Model Town, Karachi"
   },
@@ -3281,6 +4373,9 @@
     "fatherName": "Faisal Nawaz",
     "gender": "M",
     "dateOfBirth": "1969-03-23",
+    "cnicIssueDate": "2025-04-04",
+    "cnicExpiryDate": "2035-04-04",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 76, Street 27, Shah Faisal Colony, Islamabad"
   },
@@ -3290,6 +4385,9 @@
     "fatherName": "Asad Siddiqui",
     "gender": "F",
     "dateOfBirth": "1986-03-22",
+    "cnicIssueDate": "2024-10-18",
+    "cnicExpiryDate": "2034-10-18",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 327, Street 1, Satellite Town, Quetta"
   },
@@ -3299,6 +4397,9 @@
     "fatherName": "Tariq Sheikh",
     "gender": "M",
     "dateOfBirth": "1961-06-15",
+    "cnicIssueDate": "2024-06-04",
+    "cnicExpiryDate": "2034-06-04",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 249, Street 15, Model Town, Karachi"
   },
@@ -3308,6 +4409,9 @@
     "fatherName": "Tariq Chaudhry",
     "gender": "M",
     "dateOfBirth": "1968-02-11",
+    "cnicIssueDate": "2021-01-11",
+    "cnicExpiryDate": "2031-01-11",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 73, Street 11, Satellite Town, Lahore"
   },
@@ -3317,6 +4421,9 @@
     "fatherName": "Haris Awan",
     "gender": "F",
     "dateOfBirth": "1984-01-21",
+    "cnicIssueDate": "2023-01-08",
+    "cnicExpiryDate": "2033-01-08",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 124, Street 35, Saddar, Quetta"
   },
@@ -3326,6 +4433,9 @@
     "fatherName": "Waqas Farooq",
     "gender": "M",
     "dateOfBirth": "2003-06-07",
+    "cnicIssueDate": "2022-04-28",
+    "cnicExpiryDate": "2032-04-28",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 339, Street 25, Civil Lines, Quetta"
   },
@@ -3335,6 +4445,9 @@
     "fatherName": "Junaid Butt",
     "gender": "M",
     "dateOfBirth": "2005-11-28",
+    "cnicIssueDate": "2026-10-25",
+    "cnicExpiryDate": "2036-10-25",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 391, Street 35, Civil Lines, Quetta"
   },
@@ -3344,6 +4457,9 @@
     "fatherName": "Junaid Javed",
     "gender": "M",
     "dateOfBirth": "1975-11-02",
+    "cnicIssueDate": "2023-01-09",
+    "cnicExpiryDate": "2033-01-09",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 171, Street 3, Civil Lines, Islamabad"
   },
@@ -3353,6 +4469,9 @@
     "fatherName": "Hamza Khan",
     "gender": "F",
     "dateOfBirth": "1964-06-27",
+    "cnicIssueDate": "2025-04-16",
+    "cnicExpiryDate": "2035-04-16",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 7, Street 35, Cantt, Quetta"
   },
@@ -3362,6 +4481,9 @@
     "fatherName": "Ahmed Javed",
     "gender": "M",
     "dateOfBirth": "1962-02-14",
+    "cnicIssueDate": "2026-09-05",
+    "cnicExpiryDate": "2036-09-05",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 25, Street 32, Gulberg, Karachi"
   },
@@ -3371,6 +4493,9 @@
     "fatherName": "Zubair Sheikh",
     "gender": "M",
     "dateOfBirth": "1998-11-25",
+    "cnicIssueDate": "2017-02-25",
+    "cnicExpiryDate": "2027-02-25",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 39, Street 26, Gulberg, Islamabad"
   },
@@ -3380,6 +4505,9 @@
     "fatherName": "Danish Rana",
     "gender": "M",
     "dateOfBirth": "1999-04-05",
+    "cnicIssueDate": "2021-04-20",
+    "cnicExpiryDate": "2031-04-20",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 107, Street 3, Satellite Town, Islamabad"
   },
@@ -3389,6 +4517,9 @@
     "fatherName": "Asad Chaudhry",
     "gender": "F",
     "dateOfBirth": "2001-02-05",
+    "cnicIssueDate": "2023-09-01",
+    "cnicExpiryDate": "2033-09-01",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 108, Street 38, Cantt, Peshawar"
   },
@@ -3398,6 +4529,9 @@
     "fatherName": "Imran Siddiqui",
     "gender": "F",
     "dateOfBirth": "1975-06-10",
+    "cnicIssueDate": "2021-09-05",
+    "cnicExpiryDate": "2031-09-05",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 46, Street 34, Civil Lines, Islamabad"
   },
@@ -3407,6 +4541,9 @@
     "fatherName": "Shahid Hussain",
     "gender": "F",
     "dateOfBirth": "1981-12-05",
+    "cnicIssueDate": "2025-06-15",
+    "cnicExpiryDate": "2035-06-15",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 350, Street 15, Gulberg, Lahore"
   },
@@ -3416,6 +4553,9 @@
     "fatherName": "Shahid Gill",
     "gender": "M",
     "dateOfBirth": "1964-11-19",
+    "cnicIssueDate": "2024-05-28",
+    "cnicExpiryDate": "2034-05-28",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 63, Street 20, Johar Town, Karachi"
   },
@@ -3425,6 +4565,9 @@
     "fatherName": "Imran Awan",
     "gender": "M",
     "dateOfBirth": "1963-04-27",
+    "cnicIssueDate": "2025-12-27",
+    "cnicExpiryDate": "2035-12-27",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 291, Street 37, Model Town, Multan"
   },
@@ -3434,6 +4577,9 @@
     "fatherName": "Noman Iqbal",
     "gender": "M",
     "dateOfBirth": "1998-07-26",
+    "cnicIssueDate": "2024-03-31",
+    "cnicExpiryDate": "2034-03-31",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 371, Street 27, Saddar, Multan"
   },
@@ -3443,6 +4589,9 @@
     "fatherName": "Saad Awan",
     "gender": "M",
     "dateOfBirth": "2001-04-17",
+    "cnicIssueDate": "2023-11-12",
+    "cnicExpiryDate": "2033-11-12",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 210, Street 8, Satellite Town, Lahore"
   },
@@ -3452,6 +4601,9 @@
     "fatherName": "Hamza Gill",
     "gender": "F",
     "dateOfBirth": "1977-06-23",
+    "cnicIssueDate": "2025-02-03",
+    "cnicExpiryDate": "2035-02-03",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 27, Street 19, Gulberg, Faisalabad"
   },
@@ -3461,6 +4613,9 @@
     "fatherName": "Rizwan Hussain",
     "gender": "M",
     "dateOfBirth": "2000-10-27",
+    "cnicIssueDate": "2019-02-19",
+    "cnicExpiryDate": "2029-02-19",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 274, Street 38, Gulberg, Peshawar"
   },
@@ -3470,6 +4625,9 @@
     "fatherName": "Danish Nawaz",
     "gender": "M",
     "dateOfBirth": "1983-02-07",
+    "cnicIssueDate": "2018-01-18",
+    "cnicExpiryDate": "2028-01-18",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 340, Street 35, Saddar, Lahore"
   },
@@ -3479,6 +4637,9 @@
     "fatherName": "Asad Sheikh",
     "gender": "M",
     "dateOfBirth": "1968-05-12",
+    "cnicIssueDate": "2018-10-13",
+    "cnicExpiryDate": "2028-10-13",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 28, Street 40, Satellite Town, Rawalpindi"
   },
@@ -3488,6 +4649,9 @@
     "fatherName": "Adnan Awan",
     "gender": "M",
     "dateOfBirth": "1960-07-14",
+    "cnicIssueDate": "2020-06-10",
+    "cnicExpiryDate": "2030-06-10",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 388, Street 12, Gulberg, Peshawar"
   },
@@ -3497,6 +4661,9 @@
     "fatherName": "Usman Butt",
     "gender": "M",
     "dateOfBirth": "1991-01-28",
+    "cnicIssueDate": "2020-01-19",
+    "cnicExpiryDate": "2030-01-19",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 375, Street 26, Gulberg, Islamabad"
   },
@@ -3506,6 +4673,9 @@
     "fatherName": "Farhan Hussain",
     "gender": "F",
     "dateOfBirth": "1999-01-08",
+    "cnicIssueDate": "2021-01-31",
+    "cnicExpiryDate": "2031-01-31",
+    "status": "BLOCKED",
     "city": "Faisalabad",
     "address": "House 112, Street 9, Civil Lines, Faisalabad"
   },
@@ -3515,6 +4685,9 @@
     "fatherName": "Asad Mirza",
     "gender": "F",
     "dateOfBirth": "1997-03-14",
+    "cnicIssueDate": "2025-03-03",
+    "cnicExpiryDate": "2035-03-03",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 177, Street 25, Gulberg, Karachi"
   },
@@ -3524,6 +4697,9 @@
     "fatherName": "Kamran Awan",
     "gender": "M",
     "dateOfBirth": "1990-04-15",
+    "cnicIssueDate": "2024-08-19",
+    "cnicExpiryDate": "2034-08-19",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 398, Street 21, Model Town, Multan"
   },
@@ -3533,6 +4709,9 @@
     "fatherName": "Imran Butt",
     "gender": "M",
     "dateOfBirth": "1965-11-01",
+    "cnicIssueDate": "2018-04-25",
+    "cnicExpiryDate": "2028-04-25",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 225, Street 6, Model Town, Lahore"
   },
@@ -3542,6 +4721,9 @@
     "fatherName": "Zubair Malik",
     "gender": "F",
     "dateOfBirth": "1976-09-26",
+    "cnicIssueDate": "2018-03-11",
+    "cnicExpiryDate": "2028-03-11",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 283, Street 1, Satellite Town, Peshawar"
   },
@@ -3551,6 +4733,9 @@
     "fatherName": "Hamza Hussain",
     "gender": "M",
     "dateOfBirth": "1977-11-09",
+    "cnicIssueDate": "2022-08-15",
+    "cnicExpiryDate": "2032-08-15",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 8, Street 1, Shah Faisal Colony, Multan"
   },
@@ -3560,6 +4745,9 @@
     "fatherName": "Hamza Farooq",
     "gender": "F",
     "dateOfBirth": "1973-06-04",
+    "cnicIssueDate": "2026-04-06",
+    "cnicExpiryDate": "2036-04-06",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 324, Street 7, Cantt, Faisalabad"
   },
@@ -3569,6 +4757,9 @@
     "fatherName": "Junaid Baig",
     "gender": "M",
     "dateOfBirth": "1967-11-10",
+    "cnicIssueDate": "2024-11-06",
+    "cnicExpiryDate": "2034-11-06",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 42, Street 3, Civil Lines, Karachi"
   },
@@ -3578,6 +4769,9 @@
     "fatherName": "Shahid Abbasi",
     "gender": "F",
     "dateOfBirth": "1981-08-17",
+    "cnicIssueDate": "2024-06-30",
+    "cnicExpiryDate": "2034-06-30",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 223, Street 30, Model Town, Lahore"
   },
@@ -3587,6 +4781,9 @@
     "fatherName": "Noman Rana",
     "gender": "M",
     "dateOfBirth": "1991-09-25",
+    "cnicIssueDate": "2026-01-19",
+    "cnicExpiryDate": "2036-01-19",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 125, Street 7, Gulberg, Faisalabad"
   },
@@ -3596,6 +4793,9 @@
     "fatherName": "Haris Nawaz",
     "gender": "M",
     "dateOfBirth": "1961-08-13",
+    "cnicIssueDate": "2018-11-23",
+    "cnicExpiryDate": "2028-11-23",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 314, Street 16, Cantt, Rawalpindi"
   },
@@ -3605,6 +4805,9 @@
     "fatherName": "Bilal Farooq",
     "gender": "F",
     "dateOfBirth": "1990-09-13",
+    "cnicIssueDate": "2020-01-17",
+    "cnicExpiryDate": "2030-01-17",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 1, Street 16, Saddar, Lahore"
   },
@@ -3614,6 +4817,9 @@
     "fatherName": "Shahid Chaudhry",
     "gender": "M",
     "dateOfBirth": "2005-02-09",
+    "cnicIssueDate": "2024-07-29",
+    "cnicExpiryDate": "2034-07-29",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 4, Street 27, Johar Town, Faisalabad"
   },
@@ -3623,6 +4829,9 @@
     "fatherName": "Noman Hussain",
     "gender": "M",
     "dateOfBirth": "1982-09-17",
+    "cnicIssueDate": "2024-06-29",
+    "cnicExpiryDate": "2034-06-29",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 383, Street 9, Cantt, Faisalabad"
   },
@@ -3632,6 +4841,9 @@
     "fatherName": "Farhan Awan",
     "gender": "M",
     "dateOfBirth": "1974-01-03",
+    "cnicIssueDate": "2025-09-22",
+    "cnicExpiryDate": "2035-09-22",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 252, Street 11, Satellite Town, Lahore"
   },
@@ -3641,6 +4853,9 @@
     "fatherName": "Junaid Abbasi",
     "gender": "M",
     "dateOfBirth": "2002-09-19",
+    "cnicIssueDate": "2022-07-09",
+    "cnicExpiryDate": "2032-07-09",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 373, Street 21, Shah Faisal Colony, Islamabad"
   },
@@ -3650,6 +4865,9 @@
     "fatherName": "Junaid Butt",
     "gender": "M",
     "dateOfBirth": "1971-08-21",
+    "cnicIssueDate": "2019-11-18",
+    "cnicExpiryDate": "2029-11-18",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 258, Street 36, Cantt, Multan"
   },
@@ -3659,6 +4877,9 @@
     "fatherName": "Asad Farooq",
     "gender": "F",
     "dateOfBirth": "1978-09-13",
+    "cnicIssueDate": "2018-08-23",
+    "cnicExpiryDate": "2028-08-23",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 109, Street 23, Model Town, Rawalpindi"
   },
@@ -3668,6 +4889,9 @@
     "fatherName": "Tariq Qureshi",
     "gender": "M",
     "dateOfBirth": "1967-05-09",
+    "cnicIssueDate": "2020-01-18",
+    "cnicExpiryDate": "2030-01-18",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 60, Street 38, Saddar, Peshawar"
   },
@@ -3677,6 +4901,9 @@
     "fatherName": "Zubair Chaudhry",
     "gender": "M",
     "dateOfBirth": "1968-04-18",
+    "cnicIssueDate": "2019-04-23",
+    "cnicExpiryDate": "2029-04-23",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 194, Street 39, Johar Town, Multan"
   },
@@ -3686,6 +4913,9 @@
     "fatherName": "Ahmed Malik",
     "gender": "F",
     "dateOfBirth": "1978-11-13",
+    "cnicIssueDate": "2019-07-14",
+    "cnicExpiryDate": "2029-07-14",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 282, Street 21, Gulberg, Peshawar"
   },
@@ -3695,6 +4925,9 @@
     "fatherName": "Asad Javed",
     "gender": "F",
     "dateOfBirth": "1964-12-21",
+    "cnicIssueDate": "2026-09-23",
+    "cnicExpiryDate": "2036-09-23",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 10, Street 11, Satellite Town, Lahore"
   },
@@ -3704,6 +4937,9 @@
     "fatherName": "Farhan Hussain",
     "gender": "M",
     "dateOfBirth": "1980-04-19",
+    "cnicIssueDate": "2022-05-11",
+    "cnicExpiryDate": "2032-05-11",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 130, Street 28, Shah Faisal Colony, Quetta"
   },
@@ -3713,6 +4949,9 @@
     "fatherName": "Shahid Baig",
     "gender": "M",
     "dateOfBirth": "2003-10-07",
+    "cnicIssueDate": "2022-10-22",
+    "cnicExpiryDate": "2032-10-22",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 362, Street 21, Model Town, Faisalabad"
   },
@@ -3722,6 +4961,9 @@
     "fatherName": "Farhan Aslam",
     "gender": "M",
     "dateOfBirth": "1989-04-17",
+    "cnicIssueDate": "2023-10-19",
+    "cnicExpiryDate": "2033-10-19",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 148, Street 24, Model Town, Karachi"
   },
@@ -3731,6 +4973,9 @@
     "fatherName": "Noman Hussain",
     "gender": "M",
     "dateOfBirth": "1990-05-24",
+    "cnicIssueDate": "2017-01-09",
+    "cnicExpiryDate": "2027-01-09",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 364, Street 19, Saddar, Karachi"
   },
@@ -3740,6 +4985,9 @@
     "fatherName": "Zubair Javed",
     "gender": "F",
     "dateOfBirth": "1994-09-24",
+    "cnicIssueDate": "2024-07-16",
+    "cnicExpiryDate": "2034-07-16",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 45, Street 9, Johar Town, Multan"
   },
@@ -3749,6 +4997,9 @@
     "fatherName": "Zubair Hussain",
     "gender": "M",
     "dateOfBirth": "1968-11-18",
+    "cnicIssueDate": "2023-09-22",
+    "cnicExpiryDate": "2033-09-22",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 180, Street 32, Cantt, Faisalabad"
   },
@@ -3758,6 +5009,9 @@
     "fatherName": "Junaid Qureshi",
     "gender": "M",
     "dateOfBirth": "1979-06-03",
+    "cnicIssueDate": "2021-05-17",
+    "cnicExpiryDate": "2031-05-17",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 282, Street 17, Satellite Town, Rawalpindi"
   },
@@ -3767,6 +5021,9 @@
     "fatherName": "Usman Siddiqui",
     "gender": "M",
     "dateOfBirth": "2003-10-21",
+    "cnicIssueDate": "2022-11-03",
+    "cnicExpiryDate": "2032-11-03",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 33, Street 23, Cantt, Peshawar"
   },
@@ -3776,6 +5033,9 @@
     "fatherName": "Hamza Gill",
     "gender": "M",
     "dateOfBirth": "1970-05-14",
+    "cnicIssueDate": "2025-09-04",
+    "cnicExpiryDate": "2035-09-04",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 337, Street 11, Model Town, Lahore"
   },
@@ -3785,6 +5045,9 @@
     "fatherName": "Rizwan Nawaz",
     "gender": "F",
     "dateOfBirth": "1981-04-05",
+    "cnicIssueDate": "2019-02-06",
+    "cnicExpiryDate": "2029-02-06",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 66, Street 26, Model Town, Rawalpindi"
   },
@@ -3794,6 +5057,9 @@
     "fatherName": "Hamza Qureshi",
     "gender": "F",
     "dateOfBirth": "1997-11-08",
+    "cnicIssueDate": "2017-03-30",
+    "cnicExpiryDate": "2027-03-30",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 396, Street 40, Saddar, Karachi"
   },
@@ -3803,6 +5069,9 @@
     "fatherName": "Zubair Raza",
     "gender": "M",
     "dateOfBirth": "1991-06-01",
+    "cnicIssueDate": "2023-08-03",
+    "cnicExpiryDate": "2033-08-03",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 139, Street 27, Saddar, Karachi"
   },
@@ -3812,6 +5081,9 @@
     "fatherName": "Shahid Hussain",
     "gender": "F",
     "dateOfBirth": "1967-06-15",
+    "cnicIssueDate": "2024-11-18",
+    "cnicExpiryDate": "2034-11-18",
+    "status": "DECEASED",
     "city": "Rawalpindi",
     "address": "House 44, Street 24, Cantt, Rawalpindi"
   },
@@ -3821,6 +5093,9 @@
     "fatherName": "Bilal Iqbal",
     "gender": "M",
     "dateOfBirth": "1977-12-06",
+    "cnicIssueDate": "2020-10-17",
+    "cnicExpiryDate": "2030-10-17",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 174, Street 6, Shah Faisal Colony, Lahore"
   },
@@ -3830,6 +5105,9 @@
     "fatherName": "Haris Awan",
     "gender": "F",
     "dateOfBirth": "1986-04-24",
+    "cnicIssueDate": "2026-09-29",
+    "cnicExpiryDate": "2036-09-29",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 209, Street 17, Satellite Town, Peshawar"
   },
@@ -3839,6 +5117,9 @@
     "fatherName": "Usman Sheikh",
     "gender": "F",
     "dateOfBirth": "1968-03-14",
+    "cnicIssueDate": "2020-05-04",
+    "cnicExpiryDate": "2030-05-04",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 176, Street 1, Gulberg, Quetta"
   },
@@ -3848,6 +5129,9 @@
     "fatherName": "Farhan Nawaz",
     "gender": "F",
     "dateOfBirth": "1986-09-24",
+    "cnicIssueDate": "2026-07-23",
+    "cnicExpiryDate": "2036-07-23",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 256, Street 29, Shah Faisal Colony, Multan"
   },
@@ -3857,6 +5141,9 @@
     "fatherName": "Kamran Qureshi",
     "gender": "F",
     "dateOfBirth": "1960-02-25",
+    "cnicIssueDate": "2023-12-30",
+    "cnicExpiryDate": "2033-12-30",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 370, Street 11, Gulberg, Islamabad"
   },
@@ -3866,6 +5153,9 @@
     "fatherName": "Kamran Siddiqui",
     "gender": "M",
     "dateOfBirth": "1970-03-09",
+    "cnicIssueDate": "2020-12-26",
+    "cnicExpiryDate": "2030-12-26",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 62, Street 35, Satellite Town, Islamabad"
   },
@@ -3875,6 +5165,9 @@
     "fatherName": "Danish Iqbal",
     "gender": "F",
     "dateOfBirth": "1994-11-24",
+    "cnicIssueDate": "2020-12-19",
+    "cnicExpiryDate": "2030-12-19",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 59, Street 27, Cantt, Karachi"
   },
@@ -3884,6 +5177,9 @@
     "fatherName": "Usman Iqbal",
     "gender": "M",
     "dateOfBirth": "1995-04-18",
+    "cnicIssueDate": "2025-11-04",
+    "cnicExpiryDate": "2035-11-04",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 132, Street 38, Civil Lines, Karachi"
   },
@@ -3893,6 +5189,9 @@
     "fatherName": "Imran Iqbal",
     "gender": "M",
     "dateOfBirth": "2000-07-27",
+    "cnicIssueDate": "2022-09-08",
+    "cnicExpiryDate": "2032-09-08",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 58, Street 30, Gulberg, Faisalabad"
   },
@@ -3902,6 +5201,9 @@
     "fatherName": "Danish Rana",
     "gender": "F",
     "dateOfBirth": "1979-01-21",
+    "cnicIssueDate": "2024-10-12",
+    "cnicExpiryDate": "2034-10-12",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 185, Street 40, Satellite Town, Multan"
   },
@@ -3911,6 +5213,9 @@
     "fatherName": "Imran Aslam",
     "gender": "F",
     "dateOfBirth": "1987-07-19",
+    "cnicIssueDate": "2021-08-22",
+    "cnicExpiryDate": "2031-08-22",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 203, Street 2, Johar Town, Karachi"
   },
@@ -3920,6 +5225,9 @@
     "fatherName": "Asad Malik",
     "gender": "M",
     "dateOfBirth": "1970-09-16",
+    "cnicIssueDate": "2023-02-05",
+    "cnicExpiryDate": "2033-02-05",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 204, Street 9, Gulberg, Islamabad"
   },
@@ -3929,6 +5237,9 @@
     "fatherName": "Faisal Awan",
     "gender": "F",
     "dateOfBirth": "1977-03-09",
+    "cnicIssueDate": "2020-11-01",
+    "cnicExpiryDate": "2030-11-01",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 149, Street 24, Johar Town, Peshawar"
   },
@@ -3938,6 +5249,9 @@
     "fatherName": "Danish Baig",
     "gender": "M",
     "dateOfBirth": "1971-02-02",
+    "cnicIssueDate": "2017-07-13",
+    "cnicExpiryDate": "2027-07-13",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 370, Street 35, Gulberg, Faisalabad"
   },
@@ -3947,6 +5261,9 @@
     "fatherName": "Imran Mirza",
     "gender": "F",
     "dateOfBirth": "1971-10-10",
+    "cnicIssueDate": "2024-06-24",
+    "cnicExpiryDate": "2034-06-24",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 255, Street 10, Civil Lines, Karachi"
   },
@@ -3956,6 +5273,9 @@
     "fatherName": "Usman Awan",
     "gender": "F",
     "dateOfBirth": "1969-02-06",
+    "cnicIssueDate": "2022-06-15",
+    "cnicExpiryDate": "2032-06-15",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 338, Street 31, Satellite Town, Peshawar"
   },
@@ -3965,6 +5285,9 @@
     "fatherName": "Asad Javed",
     "gender": "F",
     "dateOfBirth": "1983-12-07",
+    "cnicIssueDate": "2021-05-05",
+    "cnicExpiryDate": "2031-05-05",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 292, Street 34, Gulberg, Rawalpindi"
   },
@@ -3974,6 +5297,9 @@
     "fatherName": "Shahid Abbasi",
     "gender": "M",
     "dateOfBirth": "1995-01-17",
+    "cnicIssueDate": "2026-05-29",
+    "cnicExpiryDate": "2036-05-29",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 317, Street 8, Satellite Town, Lahore"
   },
@@ -3983,6 +5309,9 @@
     "fatherName": "Rizwan Abbasi",
     "gender": "M",
     "dateOfBirth": "1968-11-19",
+    "cnicIssueDate": "2023-06-18",
+    "cnicExpiryDate": "2033-06-18",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 174, Street 8, Satellite Town, Karachi"
   },
@@ -3992,6 +5321,9 @@
     "fatherName": "Kamran Baig",
     "gender": "F",
     "dateOfBirth": "1994-11-22",
+    "cnicIssueDate": "2018-05-26",
+    "cnicExpiryDate": "2028-05-26",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 371, Street 17, Satellite Town, Quetta"
   },
@@ -4001,6 +5333,9 @@
     "fatherName": "Shahid Awan",
     "gender": "F",
     "dateOfBirth": "1978-06-24",
+    "cnicIssueDate": "2025-05-09",
+    "cnicExpiryDate": "2035-05-09",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 250, Street 28, Model Town, Rawalpindi"
   },
@@ -4010,6 +5345,9 @@
     "fatherName": "Adnan Javed",
     "gender": "M",
     "dateOfBirth": "2004-04-05",
+    "cnicIssueDate": "2026-02-28",
+    "cnicExpiryDate": "2036-02-28",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 354, Street 36, Shah Faisal Colony, Quetta"
   },
@@ -4019,6 +5357,9 @@
     "fatherName": "Bilal Qureshi",
     "gender": "M",
     "dateOfBirth": "1983-10-25",
+    "cnicIssueDate": "2021-07-23",
+    "cnicExpiryDate": "2031-07-23",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 171, Street 30, Shah Faisal Colony, Rawalpindi"
   },
@@ -4028,6 +5369,9 @@
     "fatherName": "Adnan Malik",
     "gender": "F",
     "dateOfBirth": "2005-07-07",
+    "cnicIssueDate": "2025-07-28",
+    "cnicExpiryDate": "2035-07-28",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 97, Street 40, Cantt, Karachi"
   },
@@ -4037,6 +5381,9 @@
     "fatherName": "Farhan Malik",
     "gender": "M",
     "dateOfBirth": "1967-05-11",
+    "cnicIssueDate": "2022-04-11",
+    "cnicExpiryDate": "2032-04-11",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 91, Street 40, Cantt, Islamabad"
   },
@@ -4046,6 +5393,9 @@
     "fatherName": "Imran Rana",
     "gender": "M",
     "dateOfBirth": "1971-10-05",
+    "cnicIssueDate": "2019-10-10",
+    "cnicExpiryDate": "2029-10-10",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 123, Street 18, Saddar, Karachi"
   },
@@ -4055,6 +5405,9 @@
     "fatherName": "Noman Mirza",
     "gender": "M",
     "dateOfBirth": "1972-10-12",
+    "cnicIssueDate": "2023-06-06",
+    "cnicExpiryDate": "2033-06-06",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 196, Street 7, Satellite Town, Quetta"
   },
@@ -4064,6 +5417,9 @@
     "fatherName": "Kamran Raza",
     "gender": "F",
     "dateOfBirth": "1990-10-09",
+    "cnicIssueDate": "2022-10-14",
+    "cnicExpiryDate": "2032-10-14",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 72, Street 19, Cantt, Karachi"
   },
@@ -4073,6 +5429,9 @@
     "fatherName": "Shahid Baig",
     "gender": "F",
     "dateOfBirth": "1964-07-19",
+    "cnicIssueDate": "2021-05-29",
+    "cnicExpiryDate": "2031-05-29",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 103, Street 6, Shah Faisal Colony, Karachi"
   },
@@ -4082,6 +5441,9 @@
     "fatherName": "Faisal Abbasi",
     "gender": "M",
     "dateOfBirth": "2000-10-26",
+    "cnicIssueDate": "2019-05-31",
+    "cnicExpiryDate": "2029-05-31",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 219, Street 1, Gulberg, Islamabad"
   },
@@ -4091,6 +5453,9 @@
     "fatherName": "Farhan Nawaz",
     "gender": "M",
     "dateOfBirth": "1995-12-18",
+    "cnicIssueDate": "2026-05-08",
+    "cnicExpiryDate": "2036-05-08",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 329, Street 15, Civil Lines, Quetta"
   },
@@ -4100,6 +5465,9 @@
     "fatherName": "Noman Baig",
     "gender": "M",
     "dateOfBirth": "1962-03-21",
+    "cnicIssueDate": "2023-06-07",
+    "cnicExpiryDate": "2033-06-07",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 274, Street 23, Cantt, Faisalabad"
   },
@@ -4109,6 +5477,9 @@
     "fatherName": "Zubair Siddiqui",
     "gender": "F",
     "dateOfBirth": "1967-08-01",
+    "cnicIssueDate": "2019-05-01",
+    "cnicExpiryDate": "2029-05-01",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 179, Street 2, Shah Faisal Colony, Multan"
   },
@@ -4118,6 +5489,9 @@
     "fatherName": "Bilal Hussain",
     "gender": "M",
     "dateOfBirth": "1988-10-19",
+    "cnicIssueDate": "2026-09-04",
+    "cnicExpiryDate": "2036-09-04",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 349, Street 9, Cantt, Islamabad"
   },
@@ -4127,6 +5501,9 @@
     "fatherName": "Shahid Gill",
     "gender": "F",
     "dateOfBirth": "1968-03-26",
+    "cnicIssueDate": "2019-07-31",
+    "cnicExpiryDate": "2029-07-31",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 194, Street 20, Saddar, Rawalpindi"
   },
@@ -4136,6 +5513,9 @@
     "fatherName": "Bilal Abbasi",
     "gender": "M",
     "dateOfBirth": "1980-02-21",
+    "cnicIssueDate": "2019-03-18",
+    "cnicExpiryDate": "2029-03-18",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 290, Street 5, Satellite Town, Faisalabad"
   },
@@ -4145,6 +5525,9 @@
     "fatherName": "Faisal Qureshi",
     "gender": "M",
     "dateOfBirth": "1979-08-01",
+    "cnicIssueDate": "2017-09-26",
+    "cnicExpiryDate": "2027-09-26",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 303, Street 12, Shah Faisal Colony, Lahore"
   },
@@ -4154,6 +5537,9 @@
     "fatherName": "Asad Mirza",
     "gender": "M",
     "dateOfBirth": "1988-04-17",
+    "cnicIssueDate": "2025-10-15",
+    "cnicExpiryDate": "2035-10-15",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 25, Street 1, Johar Town, Peshawar"
   },
@@ -4163,6 +5549,9 @@
     "fatherName": "Junaid Chaudhry",
     "gender": "F",
     "dateOfBirth": "1979-08-28",
+    "cnicIssueDate": "2020-02-04",
+    "cnicExpiryDate": "2030-02-04",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 206, Street 17, Gulberg, Karachi"
   },
@@ -4172,6 +5561,9 @@
     "fatherName": "Danish Chaudhry",
     "gender": "M",
     "dateOfBirth": "2000-11-15",
+    "cnicIssueDate": "2020-01-18",
+    "cnicExpiryDate": "2030-01-18",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 395, Street 25, Cantt, Islamabad"
   },
@@ -4181,6 +5573,9 @@
     "fatherName": "Tariq Khan",
     "gender": "M",
     "dateOfBirth": "1984-06-14",
+    "cnicIssueDate": "2019-10-14",
+    "cnicExpiryDate": "2029-10-14",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 19, Street 5, Cantt, Quetta"
   },
@@ -4190,6 +5585,9 @@
     "fatherName": "Faisal Baig",
     "gender": "M",
     "dateOfBirth": "1966-12-28",
+    "cnicIssueDate": "2022-10-01",
+    "cnicExpiryDate": "2032-10-01",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 126, Street 40, Cantt, Multan"
   },
@@ -4199,6 +5597,9 @@
     "fatherName": "Asad Raza",
     "gender": "M",
     "dateOfBirth": "1979-05-05",
+    "cnicIssueDate": "2019-02-06",
+    "cnicExpiryDate": "2029-02-06",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 390, Street 35, Model Town, Quetta"
   },
@@ -4208,6 +5609,9 @@
     "fatherName": "Junaid Abbasi",
     "gender": "F",
     "dateOfBirth": "1986-12-10",
+    "cnicIssueDate": "2026-01-26",
+    "cnicExpiryDate": "2036-01-26",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 326, Street 8, Johar Town, Peshawar"
   },
@@ -4217,6 +5621,9 @@
     "fatherName": "Danish Abbasi",
     "gender": "F",
     "dateOfBirth": "1983-01-20",
+    "cnicIssueDate": "2026-06-16",
+    "cnicExpiryDate": "2036-06-16",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 324, Street 34, Shah Faisal Colony, Rawalpindi"
   },
@@ -4226,6 +5633,9 @@
     "fatherName": "Shahid Mirza",
     "gender": "M",
     "dateOfBirth": "2005-11-18",
+    "cnicIssueDate": "2025-03-10",
+    "cnicExpiryDate": "2035-03-10",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 129, Street 29, Satellite Town, Peshawar"
   },
@@ -4235,6 +5645,9 @@
     "fatherName": "Zubair Baig",
     "gender": "F",
     "dateOfBirth": "1983-07-17",
+    "cnicIssueDate": "2024-10-28",
+    "cnicExpiryDate": "2034-10-28",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 69, Street 8, Civil Lines, Faisalabad"
   },
@@ -4244,6 +5657,9 @@
     "fatherName": "Tariq Butt",
     "gender": "M",
     "dateOfBirth": "1988-12-11",
+    "cnicIssueDate": "2018-01-17",
+    "cnicExpiryDate": "2028-01-17",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 332, Street 11, Civil Lines, Rawalpindi"
   },
@@ -4253,6 +5669,9 @@
     "fatherName": "Shahid Malik",
     "gender": "M",
     "dateOfBirth": "1973-09-04",
+    "cnicIssueDate": "2021-01-08",
+    "cnicExpiryDate": "2031-01-08",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 38, Street 40, Johar Town, Lahore"
   },
@@ -4262,6 +5681,9 @@
     "fatherName": "Rizwan Javed",
     "gender": "M",
     "dateOfBirth": "1973-03-15",
+    "cnicIssueDate": "2018-12-31",
+    "cnicExpiryDate": "2028-12-31",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 147, Street 25, Shah Faisal Colony, Rawalpindi"
   },
@@ -4271,6 +5693,9 @@
     "fatherName": "Zubair Raza",
     "gender": "M",
     "dateOfBirth": "1987-03-22",
+    "cnicIssueDate": "2023-11-20",
+    "cnicExpiryDate": "2033-11-20",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 274, Street 38, Johar Town, Karachi"
   },
@@ -4280,6 +5705,9 @@
     "fatherName": "Zubair Butt",
     "gender": "F",
     "dateOfBirth": "1969-01-24",
+    "cnicIssueDate": "2024-09-10",
+    "cnicExpiryDate": "2034-09-10",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 39, Street 36, Civil Lines, Rawalpindi"
   },
@@ -4289,6 +5717,9 @@
     "fatherName": "Hamza Javed",
     "gender": "M",
     "dateOfBirth": "1962-04-21",
+    "cnicIssueDate": "2022-01-19",
+    "cnicExpiryDate": "2032-01-19",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 250, Street 21, Model Town, Peshawar"
   },
@@ -4298,6 +5729,9 @@
     "fatherName": "Zubair Farooq",
     "gender": "F",
     "dateOfBirth": "1985-10-22",
+    "cnicIssueDate": "2023-07-28",
+    "cnicExpiryDate": "2033-07-28",
+    "status": "BLOCKED",
     "city": "Peshawar",
     "address": "House 318, Street 5, Saddar, Peshawar"
   },
@@ -4307,6 +5741,9 @@
     "fatherName": "Hamza Nawaz",
     "gender": "M",
     "dateOfBirth": "1992-03-26",
+    "cnicIssueDate": "2021-06-14",
+    "cnicExpiryDate": "2031-06-14",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 209, Street 37, Johar Town, Rawalpindi"
   },
@@ -4316,6 +5753,9 @@
     "fatherName": "Hamza Malik",
     "gender": "M",
     "dateOfBirth": "1994-02-17",
+    "cnicIssueDate": "2020-10-01",
+    "cnicExpiryDate": "2030-10-01",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 335, Street 39, Saddar, Peshawar"
   },
@@ -4325,6 +5765,9 @@
     "fatherName": "Bilal Hussain",
     "gender": "M",
     "dateOfBirth": "1974-02-07",
+    "cnicIssueDate": "2020-08-22",
+    "cnicExpiryDate": "2030-08-22",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 67, Street 9, Model Town, Multan"
   },
@@ -4334,6 +5777,9 @@
     "fatherName": "Saad Rana",
     "gender": "F",
     "dateOfBirth": "1979-12-08",
+    "cnicIssueDate": "2021-07-13",
+    "cnicExpiryDate": "2031-07-13",
+    "status": "ACTIVE",
     "city": "Islamabad",
     "address": "House 260, Street 19, Shah Faisal Colony, Islamabad"
   },
@@ -4343,6 +5789,9 @@
     "fatherName": "Noman Hussain",
     "gender": "F",
     "dateOfBirth": "1978-07-14",
+    "cnicIssueDate": "2024-07-23",
+    "cnicExpiryDate": "2034-07-23",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 98, Street 4, Cantt, Rawalpindi"
   },
@@ -4352,6 +5801,9 @@
     "fatherName": "Hamza Abbasi",
     "gender": "F",
     "dateOfBirth": "1974-06-23",
+    "cnicIssueDate": "2024-09-17",
+    "cnicExpiryDate": "2034-09-17",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 258, Street 34, Johar Town, Multan"
   },
@@ -4361,6 +5813,9 @@
     "fatherName": "Ahmed Butt",
     "gender": "M",
     "dateOfBirth": "1963-10-13",
+    "cnicIssueDate": "2018-02-21",
+    "cnicExpiryDate": "2028-02-21",
+    "status": "ACTIVE",
     "city": "Karachi",
     "address": "House 326, Street 31, Saddar, Karachi"
   },
@@ -4370,6 +5825,9 @@
     "fatherName": "Asad Chaudhry",
     "gender": "M",
     "dateOfBirth": "1986-07-28",
+    "cnicIssueDate": "2023-06-22",
+    "cnicExpiryDate": "2033-06-22",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 394, Street 5, Model Town, Quetta"
   },
@@ -4379,6 +5837,9 @@
     "fatherName": "Waqas Sheikh",
     "gender": "M",
     "dateOfBirth": "2001-11-10",
+    "cnicIssueDate": "2021-08-22",
+    "cnicExpiryDate": "2031-08-22",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 308, Street 7, Model Town, Faisalabad"
   },
@@ -4388,6 +5849,9 @@
     "fatherName": "Shahid Hussain",
     "gender": "M",
     "dateOfBirth": "1979-01-24",
+    "cnicIssueDate": "2018-05-27",
+    "cnicExpiryDate": "2028-05-27",
+    "status": "ACTIVE",
     "city": "Peshawar",
     "address": "House 275, Street 19, Civil Lines, Peshawar"
   },
@@ -4397,6 +5861,9 @@
     "fatherName": "Zubair Iqbal",
     "gender": "F",
     "dateOfBirth": "1994-11-04",
+    "cnicIssueDate": "2022-09-30",
+    "cnicExpiryDate": "2032-09-30",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 326, Street 10, Cantt, Lahore"
   },
@@ -4406,6 +5873,9 @@
     "fatherName": "Tariq Aslam",
     "gender": "F",
     "dateOfBirth": "2001-04-08",
+    "cnicIssueDate": "2019-04-15",
+    "cnicExpiryDate": "2029-04-15",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 219, Street 15, Satellite Town, Faisalabad"
   },
@@ -4415,6 +5885,9 @@
     "fatherName": "Kamran Siddiqui",
     "gender": "F",
     "dateOfBirth": "1966-02-24",
+    "cnicIssueDate": "2020-10-15",
+    "cnicExpiryDate": "2030-10-15",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 301, Street 14, Gulberg, Faisalabad"
   },
@@ -4424,6 +5897,9 @@
     "fatherName": "Zubair Farooq",
     "gender": "M",
     "dateOfBirth": "1996-05-25",
+    "cnicIssueDate": "2020-03-18",
+    "cnicExpiryDate": "2030-03-18",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 204, Street 40, Cantt, Multan"
   },
@@ -4433,6 +5909,9 @@
     "fatherName": "Bilal Awan",
     "gender": "M",
     "dateOfBirth": "1989-08-13",
+    "cnicIssueDate": "2020-12-05",
+    "cnicExpiryDate": "2030-12-05",
+    "status": "ACTIVE",
     "city": "Rawalpindi",
     "address": "House 240, Street 21, Johar Town, Rawalpindi"
   },
@@ -4442,6 +5921,9 @@
     "fatherName": "Junaid Qureshi",
     "gender": "M",
     "dateOfBirth": "1993-07-27",
+    "cnicIssueDate": "2026-03-01",
+    "cnicExpiryDate": "2036-03-01",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 140, Street 2, Shah Faisal Colony, Lahore"
   },
@@ -4451,6 +5933,9 @@
     "fatherName": "Shahid Rana",
     "gender": "M",
     "dateOfBirth": "1990-11-26",
+    "cnicIssueDate": "2019-01-16",
+    "cnicExpiryDate": "2029-01-16",
+    "status": "ACTIVE",
     "city": "Quetta",
     "address": "House 179, Street 10, Johar Town, Quetta"
   },
@@ -4460,6 +5945,9 @@
     "fatherName": "Saad Qureshi",
     "gender": "F",
     "dateOfBirth": "1995-12-06",
+    "cnicIssueDate": "2026-08-29",
+    "cnicExpiryDate": "2036-08-29",
+    "status": "ACTIVE",
     "city": "Faisalabad",
     "address": "House 219, Street 9, Model Town, Faisalabad"
   },
@@ -4469,6 +5957,9 @@
     "fatherName": "Waqas Malik",
     "gender": "F",
     "dateOfBirth": "1995-10-20",
+    "cnicIssueDate": "2022-11-19",
+    "cnicExpiryDate": "2032-11-19",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 224, Street 39, Johar Town, Multan"
   },
@@ -4478,6 +5969,9 @@
     "fatherName": "Hamza Nawaz",
     "gender": "M",
     "dateOfBirth": "1988-07-14",
+    "cnicIssueDate": "2018-10-29",
+    "cnicExpiryDate": "2028-10-29",
+    "status": "ACTIVE",
     "city": "Lahore",
     "address": "House 372, Street 36, Gulberg, Lahore"
   },
@@ -4487,6 +5981,9 @@
     "fatherName": "Hamza Nawaz",
     "gender": "F",
     "dateOfBirth": "2001-09-12",
+    "cnicIssueDate": "2022-01-19",
+    "cnicExpiryDate": "2032-01-19",
+    "status": "ACTIVE",
     "city": "Multan",
     "address": "House 224, Street 14, Saddar, Multan"
   },
@@ -4496,6 +5993,9 @@
     "fatherName": "Saad Baig",
     "gender": "M",
     "dateOfBirth": "1990-01-20",
+    "cnicIssueDate": "2020-08-31",
+    "cnicExpiryDate": "2030-08-31",
+    "status": "BLOCKED",
     "city": "Rawalpindi",
     "address": "House 346, Street 22, Johar Town, Rawalpindi"
   }
