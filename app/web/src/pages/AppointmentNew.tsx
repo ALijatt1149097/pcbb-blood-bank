@@ -8,6 +8,8 @@
 // and nothing that cannot. A full or closed day cannot be picked, and says
 // why. Free places are shown before the choice, so "sorry, that is full"
 // is a rare answer and not the normal one.
+import { msg, rich, t } from '../lib/i18n';
+import { reasonText } from '../components/DonorRecord';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -19,9 +21,9 @@ import { Alert, BloodBadge, Button, ButtonLink, Card, Field, PageTitle, Select }
 import { BeforeYouCome } from '../components/visits';
 import { formatDate } from '../lib/format';
 import { useLoad } from '../lib/hooks';
-import { dayLong, dayName, dayNumber, monthName, timeText, weekColumn } from '../lib/visits';
+import { bookingReason, dayLong, dayName, dayNumber, monthName, timeText, weekColumn } from '../lib/visits';
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = [msg('Mon'), msg('Tue'), msg('Wed'), msg('Thu'), msg('Fri'), msg('Sat'), msg('Sun')];
 
 // A choice drawn as a tile. The real radio button is still there for the
 // keyboard and for screen readers. It is only moved out of sight.
@@ -33,11 +35,11 @@ const tileOff = 'relative flex flex-col items-center justify-center rounded-lg b
 
 /** Why a day cannot be picked, or how many places it has. */
 function dayState(day: DayAvailability, earliest: string | null): { pickable: boolean; note: string } {
-  if (!day.open) return { pickable: false, note: 'Closed' };
-  if (earliest && day.day < earliest) return { pickable: false, note: 'Too soon' };
-  if (day.slots.every((slot) => slot.tooLate)) return { pickable: false, note: 'Over' };
-  if (day.free === 0) return { pickable: false, note: 'Full' };
-  return { pickable: true, note: `${day.free} free` };
+  if (!day.open) return { pickable: false, note: t('Closed') };
+  if (earliest && day.day < earliest) return { pickable: false, note: t('Too soon') };
+  if (day.slots.every((slot) => slot.tooLate)) return { pickable: false, note: t('Over') };
+  if (day.free === 0) return { pickable: false, note: t('Full') };
+  return { pickable: true, note: t('{n} free', { n: day.free }) };
 }
 
 /** A month calendar with the days that can be booked. Weeks start on Monday. */
@@ -50,9 +52,9 @@ function DayPicker({ days, earliest, value, onChange, error }: { days: DayAvaila
 
   return (
     <fieldset aria-describedby={error ? 'day-error' : 'day-hint'}>
-      <legend className="text-lg font-semibold">2. Which day?</legend>
+      <legend className="text-lg font-semibold">{t('2. Which day?')}</legend>
       <p id="day-hint" className="mt-1 text-sm text-slate-700">
-        Open Monday to Saturday. The number is how many places are still free that day.
+        {t('Open Monday to Saturday. The number is how many places are still free that day.')}
       </p>
       {months.map(([month, list]) => (
         <div key={month} className="mt-4">
@@ -60,7 +62,7 @@ function DayPicker({ days, earliest, value, onChange, error }: { days: DayAvaila
           <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-2" aria-hidden="true">
             {WEEKDAYS.map((name) => (
               <span key={name} className="text-center text-xs font-medium text-slate-600">
-                {name}
+                {t(name)}
               </span>
             ))}
           </div>
@@ -97,7 +99,7 @@ function DayPicker({ days, earliest, value, onChange, error }: { days: DayAvaila
       ))}
       {earliest && days.some((day) => day.open && day.day < earliest) && (
         <p className="mt-3 text-sm text-slate-700">
-          "Too soon" days come before the next possible donation, which is on {formatDate(earliest)}. The body needs 12 weeks between donations.
+          {t('"Too soon" days come before the next possible donation, which is on {date}. The body needs 12 weeks between donations.', { date: formatDate(earliest) })}
         </p>
       )}
       {error && (
@@ -112,15 +114,15 @@ function DayPicker({ days, earliest, value, onChange, error }: { days: DayAvaila
 function SlotPicker({ day, value, onChange, error }: { day: DayAvailability | undefined; value: string; onChange: (slot: string) => void; error?: string }) {
   const parts: [string, SlotAvailability[]][] = day
     ? [
-        ['Morning', day.slots.filter((slot) => slot.time < '12:00')],
-        ['Afternoon', day.slots.filter((slot) => slot.time >= '12:00')],
+        [t('Morning'), day.slots.filter((slot) => slot.time < '12:00')],
+        [t('Afternoon'), day.slots.filter((slot) => slot.time >= '12:00')],
       ]
     : [];
   return (
     <fieldset aria-describedby={error ? 'slot-error' : undefined}>
-      <legend className="text-lg font-semibold">3. What time?</legend>
+      <legend className="text-lg font-semibold">{t('3. What time?')}</legend>
       {!day ? (
-        <p className="mt-1 text-sm text-slate-700">Choose a day first. The free times of that day appear here.</p>
+        <p className="mt-1 text-sm text-slate-700">{t('Choose a day first. The free times of that day appear here.')}</p>
       ) : (
         <>
           <p className="mt-1 text-sm text-slate-700">
@@ -134,7 +136,7 @@ function SlotPicker({ day, value, onChange, error }: { day: DayAvailability | un
                   <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
                     {slots.map((slot) => {
                       const pickable = slot.left > 0 && !slot.tooLate;
-                      const note = slot.tooLate ? 'Too late' : slot.left === 0 ? 'Full' : `${slot.left} left`;
+                      const note = slot.tooLate ? t('Too late') : slot.left === 0 ? t('Full') : t('{n} left', { n: slot.left });
                       return (
                         <label key={slot.time} className={`min-h-14 px-1 py-1.5 ${pickable ? tile : tileOff}`}>
                           <input
@@ -181,7 +183,7 @@ function FindDonor({ onPick }: { onPick: (donorId: string) => void }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError('');
-    if (search.trim().length < 3) return setError('Type a complete CNIC, or at least three letters of the name');
+    if (search.trim().length < 3) return setError(t('Type a complete CNIC, or at least three letters of the name'));
     setBusy(true);
     try {
       setFound((await api<Page<DonorSummary>>(`/donors?pageSize=8&search=${encodeURIComponent(search.trim())}`)).items);
@@ -193,14 +195,14 @@ function FindDonor({ onPick }: { onPick: (donorId: string) => void }) {
   }
 
   return (
-    <Card title="Who is the visit for?">
+    <Card title={t('Who is the visit for?')}>
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3" noValidate>
         <div className="min-w-64 flex-1">
-          <Field id="donorSearch" label="Donor's CNIC or name" hint="A complete CNIC finds one person. A name finds everyone with that name." autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} error={error || undefined} />
+          <Field id="donorSearch" label={t('Donor\'s CNIC or name')} hint={t('A complete CNIC finds one person. A name finds everyone with that name.')} autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} error={error || undefined} />
         </div>
         <div className={error ? 'mb-12' : 'mb-6'}>
           <Button type="submit" disabled={busy}>
-            {busy ? 'Searching…' : 'Find donor'}
+            {busy ? t('Searching…') : t('Find donor')}
           </Button>
         </div>
       </form>
@@ -209,7 +211,7 @@ function FindDonor({ onPick }: { onPick: (donorId: string) => void }) {
           <p className="mt-4 text-sm text-slate-700">
             Nobody found. A person must be registered as a donor first:{' '}
             <Link to="/donors/new" className="font-medium text-blue-800 underline">
-              register a donor
+              {t('register a donor')}
             </Link>
             .
           </p>
@@ -226,7 +228,7 @@ function FindDonor({ onPick }: { onPick: (donorId: string) => void }) {
                 </span>
               </span>
               <Button type="button" variant="secondary" onClick={() => onPick(donor.id)} aria-label={`Book for ${donor.fullName}, CNIC ${donor.cnic}`}>
-                Book for this donor
+                {t('Book for this donor')}
               </Button>
             </li>
           ))}
@@ -281,7 +283,9 @@ export function AppointmentNew() {
   const back = (
     <p className="mb-2 text-sm">
       <Link to="/appointments" className="font-medium text-blue-800 underline">
-        ← Appointments
+        <span aria-hidden="true" className="rtl:hidden">← </span>
+        <span aria-hidden="true" className="ltr:hidden">→ </span>
+        {t('Appointments')}
       </Link>
     </p>
   );
@@ -291,13 +295,13 @@ export function AppointmentNew() {
     return (
       <>
         {back}
-        <PageTitle title="Book a visit for a donor" />
+        <PageTitle title={t('Book a visit for a donor')} />
         <FindDonor onPick={(id) => setParams({ donor: id })} />
       </>
     );
   }
 
-  const title = moveId ? 'Change a visit' : forDonor ? `Book a visit for ${forDonor.fullName}` : 'Book a visit';
+  const title = moveId ? t('Change a visit') : forDonor ? t('Book a visit for {name}', { name: forDonor.fullName }) : t('Book a visit');
   const refused = !moveId && booking && !booking.allowed;
   const waiting = !loadError && ((!moveId && !booking) || (moveId && !moving.data));
 
@@ -305,9 +309,9 @@ export function AppointmentNew() {
     event.preventDefault();
     setError('');
     const found: typeof problems = {};
-    if (!centreId) found.centre = 'Choose a donation centre';
-    if (!day) found.day = 'Choose a day';
-    if (!slot) found.slot = day ? 'Choose a time' : 'Choose a day, then a time';
+    if (!centreId) found.centre = t('Choose a donation centre');
+    if (!day) found.day = t('Choose a day');
+    if (!slot) found.slot = day ? t('Choose a time') : t('Choose a day, then a time');
     setProblems(found);
     if (Object.keys(found).length > 0) {
       // Put the keyboard on the first choice that is still open.
@@ -337,17 +341,17 @@ export function AppointmentNew() {
   return (
     <>
       {back}
-      <PageTitle title={title} tabTitle={moveId ? 'Change a visit' : 'Book a visit'} />
+      <PageTitle title={title} tabTitle={moveId ? t('Change a visit') : t('Book a visit')} />
       {loadError && <Alert>{loadError}</Alert>}
-      {waiting && <p className="text-slate-600">Loading…</p>}
+      {waiting && <p className="text-slate-600">{t('Loading…')}</p>}
 
       {refused && (
         <Card>
-          <h2 className="text-lg font-semibold">A visit cannot be booked right now</h2>
-          <p className="mt-1 text-slate-700">{(booking.reason ?? '').replace(/\d{4}-\d{2}-\d{2}/g, (d) => formatDate(d))}.</p>
+          <h2 className="text-lg font-semibold">{t('A visit cannot be booked right now')}</h2>
+          <p className="mt-1 text-slate-700">{bookingReason(booking.reason, reasonText)}.</p>
           <div className="mt-4">
             <ButtonLink to="/appointments" variant="secondary">
-              Back to appointments
+              {t('Back to appointments')}
             </ButtonLink>
           </div>
         </Card>
@@ -361,17 +365,20 @@ export function AppointmentNew() {
             </div>
             {moving.data && (
               <p className="text-slate-700">
-                Now booked: <strong>{dayLong(moving.data.day)}</strong> at <strong>{timeText(moving.data.slot)}</strong>, {moving.data.centre.name}. Choose the
-                new centre, day or time. The appointment keeps its number.
+                {rich('Now booked: {day} at {time}, {centre}. Choose the new centre, day or time. The appointment keeps its number.', {
+                  day: <strong>{dayLong(moving.data.day)}</strong>,
+                  time: <strong>{timeText(moving.data.slot)}</strong>,
+                  centre: <bdi>{moving.data.centre.name}</bdi>,
+                })}
               </p>
             )}
 
             <div>
-              <h2 className="text-lg font-semibold">1. Where?</h2>
+              <h2 className="text-lg font-semibold">{t('1. Where?')}</h2>
               <div className="mt-2 max-w-md">
                 <Select
                   id="centre"
-                  label="Donation centre"
+                  label={t('Donation centre')}
                   hint={centre ? centre.address : undefined}
                   value={centreId}
                   error={problems.centre}
@@ -380,7 +387,7 @@ export function AppointmentNew() {
                     setSlot('');
                   }}
                 >
-                  {!centreId && <option value="">Choose…</option>}
+                  {!centreId && <option value="">{t('Choose…')}</option>}
                   {(centres.data?.centres ?? []).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -391,7 +398,7 @@ export function AppointmentNew() {
             </div>
 
             {availability.error && <Alert>{availability.error}</Alert>}
-            {centreId && !days && !availability.error && <p className="text-slate-600">Loading the free places…</p>}
+            {centreId && !days && !availability.error && <p className="text-slate-600">{t('Loading the free places…')}</p>}
             {days && (
               <>
                 <DayPicker
@@ -419,35 +426,35 @@ export function AppointmentNew() {
           </Card>
 
           <div className="space-y-6">
-            <Card title={forDonor ? 'The visit' : 'Your visit'}>
+            <Card title={forDonor ? t('The visit') : t('Your visit')}>
               {/* Read out as it fills in, so the choice can be checked before it is sent. */}
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm" aria-live="polite">
                 {forDonor && (
                   <>
-                    <dt className="text-slate-600">For</dt>
+                    <dt className="text-slate-600">{t('For')}</dt>
                     <dd className="font-medium">
                       {forDonor.fullName} <BloodBadge group={forDonor.bloodGroup} />
                     </dd>
                   </>
                 )}
-                <dt className="text-slate-600">Where</dt>
-                <dd className="font-medium">{centre ? centre.name : 'Not chosen yet'}</dd>
-                <dt className="text-slate-600">Day</dt>
-                <dd className="font-medium">{day ? dayLong(day) : 'Not chosen yet'}</dd>
-                <dt className="text-slate-600">Time</dt>
-                <dd className="font-medium">{slot ? `${timeText(slot)} to ${timeText(chosenDay?.slots.find((s) => s.time === slot)?.ends ?? slot)}` : 'Not chosen yet'}</dd>
+                <dt className="text-slate-600">{t('Where')}</dt>
+                <dd className="font-medium">{centre ? <bdi>{centre.name}</bdi> : t('Not chosen yet')}</dd>
+                <dt className="text-slate-600">{t('Day')}</dt>
+                <dd className="font-medium">{day ? dayLong(day) : t('Not chosen yet')}</dd>
+                <dt className="text-slate-600">{t('Time')}</dt>
+                <dd className="font-medium">{slot ? t('{from} to {to}', { from: timeText(slot), to: timeText(chosenDay?.slots.find((s) => s.time === slot)?.ends ?? slot) }) : t('Not chosen yet')}</dd>
               </dl>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button type="submit" disabled={busy}>
-                  {busy ? 'Saving…' : moveId ? 'Change the visit' : 'Book this visit'}
+                  {busy ? t('Saving…') : moveId ? t('Change the visit') : t('Book this visit')}
                 </Button>
                 <ButtonLink to="/appointments" variant="secondary">
-                  {moveId ? 'Keep it as it is' : 'Cancel'}
+                  {moveId ? t('Keep it as it is') : t('Cancel')}
                 </ButtonLink>
               </div>
-              <p className="mt-3 text-sm text-slate-600">Free of charge. It can be changed or cancelled at any time before the visit.</p>
+              <p className="mt-3 text-sm text-slate-600">{t('Free of charge. It can be changed or cancelled at any time before the visit.')}</p>
             </Card>
-            <Card title="Before the visit">
+            <Card title={t('Before the visit')}>
               <BeforeYouCome />
             </Card>
           </div>
