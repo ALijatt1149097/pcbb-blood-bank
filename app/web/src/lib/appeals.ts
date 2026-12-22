@@ -39,12 +39,31 @@ export interface AppealOffer {
   bloodGroup: string | null;
   city: string;
   phone: string | null;
+  /** Where "this donor gave blood" stands between the owner and the donor. */
+  gave?: GaveState;
+  /** The day the blood was given, as the first of the two said. */
+  donatedOn?: string | null;
+  /** What the owner may still say about this donor. The server decides. */
+  can?: { gave: boolean; notNeeded: boolean; undo: boolean };
+}
+
+/**
+ * A donation given for an appeal goes on the donor's record when both the
+ * person who posted the appeal and the donor have said it happened.
+ */
+export type GaveState = 'NONE' | 'WAITING_FOR_DONOR' | 'WAITING_FOR_OWNER' | 'DONOR_SAYS_NO' | 'RECORDED' | 'NOT_RECORDED';
+/** The donor's own view of it. `problem` says why it could not go on their record. */
+export interface MyGave {
+  state: GaveState;
+  on: string | null;
+  gift: boolean;
+  problem: string | null;
 }
 
 /** What the signed-in person gets on top of the public part. The server decides every line of it. */
 export interface AppealViewer {
   isOwner: boolean;
-  offer: { status: OfferStatus; direct: boolean; at: string } | null;
+  offer: { status: OfferStatus; direct: boolean; at: string; gave?: MyGave | null } | null;
   canOffer: boolean;
   whyNot: string | null;
   contact: { name: string; phone: string; note: string | null } | null;
@@ -59,8 +78,14 @@ export interface AppealViewer {
     removedBy: string | null;
     closedAt: string | null;
     reports: { reason: string; note: string | null; at: string }[];
+    /** How many "gave blood" claims are on record, still waiting for the other side, or denied by the donor. */
+    gave?: { recorded: number; waiting: number; disputed: number };
   } | null;
-  can: { edit: boolean; close: boolean; withdraw: boolean; decline: boolean; askDonors: boolean; report: boolean; remove: boolean; restore: boolean };
+  can: {
+    edit: boolean; close: boolean; withdraw: boolean; decline: boolean; askDonors: boolean; report: boolean; remove: boolean; restore: boolean;
+    /** The donor's side of "gave blood". */
+    sayGave?: boolean; confirmGave?: boolean; denyGave?: boolean; takeBackGave?: boolean;
+  };
 }
 
 export interface AppealDetail extends Appeal {
@@ -109,7 +134,7 @@ export interface AppealOptions {
 export interface MyAppeals {
   canPost: boolean;
   posted: Appeal[];
-  offers: { status: OfferStatus; direct: boolean; at: string; appeal: Appeal }[];
+  offers: { status: OfferStatus; direct: boolean; at: string; appeal: Appeal; gave?: GaveState }[];
   /** Null for an account with no donor record. */
   openToRequests: boolean | null;
 }
@@ -117,8 +142,8 @@ export interface MyAppeals {
 export interface AppealCounts {
   open: number;
   emergencies: number;
-  forYou?: { bloodGroup: string | null; canHelp: number | null; requests: number };
-  mine?: { open: number; offersWaiting: number };
+  forYou?: { bloodGroup: string | null; canHelp: number | null; requests: number; toConfirm?: number };
+  mine?: { open: number; offersWaiting: number; toConfirm?: number };
   reported?: number;
 }
 

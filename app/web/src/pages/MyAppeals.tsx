@@ -7,7 +7,7 @@ import { Inbox } from 'lucide-react';
 import { api, errorMessage } from '../api';
 import { AppealLine } from '../components/appeals';
 import { Alert, ButtonLink, PageTitle } from '../components/ui';
-import type { MyAppeals as Mine, OfferStatus } from '../lib/appeals';
+import type { GaveState, MyAppeals as Mine, OfferStatus } from '../lib/appeals';
 import { useLoad } from '../lib/hooks';
 
 const MY_OFFER_WORDS: Record<OfferStatus, string> = {
@@ -17,6 +17,15 @@ const MY_OFFER_WORDS: Record<OfferStatus, string> = {
   WITHDRAWN: 'You took your offer back.',
   DONATED: 'You gave blood. Thank you.',
   NOT_NEEDED: 'They found enough donors. Thank you for offering.',
+};
+
+/** Where "I gave blood" stands, when that says more than the offer's status. */
+const MY_GAVE_WORDS: Partial<Record<GaveState, string>> = {
+  WAITING_FOR_DONOR: 'They say you gave blood. Open it to confirm.',
+  WAITING_FOR_OWNER: 'You said you gave blood. Waiting for them to confirm.',
+  DONOR_SAYS_NO: 'They say you gave blood. You said you did not.',
+  RECORDED: 'You gave blood. It is on your record. Thank you.',
+  NOT_RECORDED: 'You gave blood, but it could not go on your record. Open it to see why.',
 };
 
 const listClass = 'divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white';
@@ -78,7 +87,9 @@ export function MyAppeals() {
   const mine = useLoad<Mine>('/appeals/mine');
   const data = mine.data;
   const asked = data?.offers.filter((offer) => offer.status === 'INVITED' && offer.appeal.state === 'OPEN') ?? [];
-  const others = data?.offers.filter((offer) => !asked.includes(offer)) ?? [];
+  // A donation that waits for the donor's own yes or no comes first.
+  const waits = (offer: Mine['offers'][number]) => Number(offer.gave === 'WAITING_FOR_DONOR');
+  const others = (data?.offers.filter((offer) => !asked.includes(offer)) ?? []).sort((a, b) => waits(b) - waits(a));
 
   return (
     <>
@@ -138,7 +149,15 @@ export function MyAppeals() {
               {others.length > 0 ? (
                 <ul className={listClass}>
                   {others.map((offer) => (
-                    <AppealLine key={offer.appeal.id} appeal={offer.appeal} extra={<p className="mt-1 text-sm font-medium text-slate-800">{MY_OFFER_WORDS[offer.status]}</p>} />
+                    <AppealLine
+                      key={offer.appeal.id}
+                      appeal={offer.appeal}
+                      extra={
+                        <p className={`mt-1 text-sm ${offer.gave === 'WAITING_FOR_DONOR' ? 'font-semibold text-brand-800' : 'font-medium text-slate-800'}`}>
+                          {(offer.gave && MY_GAVE_WORDS[offer.gave]) ?? MY_OFFER_WORDS[offer.status]}
+                        </p>
+                      }
+                    />
                   ))}
                 </ul>
               ) : (
