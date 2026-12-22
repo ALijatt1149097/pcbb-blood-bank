@@ -17,7 +17,6 @@ import { ButtonLink } from '../ui';
  */
 export const HOME_SECTIONS = [
   { id: 'platform', label: 'Platform', inTopBar: true },
-  { id: 'who', label: 'Who it is for', inTopBar: true },
   { id: 'how', label: 'How it works', inTopBar: true },
   { id: 'security', label: 'Security', inTopBar: true },
   { id: 'faq', label: 'Questions', inTopBar: false },
@@ -25,6 +24,11 @@ export const HOME_SECTIONS = [
 
 /** The public page with the two donor tools. */
 export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
+/** The public ranking of universities by the blood their donors gave. */
+export const LEADERBOARD = { path: '/leaderboard', label: 'Leaderboard' } as const;
+
+/** Which public page a bar or footer is on. 'other' is a page that has no entry in the menus. */
+export type PublicPage = 'home' | 'guide' | 'leaderboard' | 'other';
 
 const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
 const NO_SECTIONS: readonly string[] = [];
@@ -39,7 +43,7 @@ interface MenuItem {
 }
 
 /** `page` says which public page the bar is on, so it can mark where the visitor is. */
-export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
+export function SiteHeader({ page = 'home' }: { page?: PublicPage }) {
   const { user } = useAuth();
   const active = useActiveSection(page === 'home' ? SECTION_IDS : NO_SECTIONS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,6 +71,8 @@ export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
       inTopBar: section.inTopBar,
     })),
     { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
+    // In the phone menu and the footer. The top bar on laptops is full.
+    { key: 'leaderboard', label: LEADERBOARD.label, href: LEADERBOARD.path, current: page === 'leaderboard' ? ('page' as const) : undefined, inTopBar: false },
   ];
 
   return (

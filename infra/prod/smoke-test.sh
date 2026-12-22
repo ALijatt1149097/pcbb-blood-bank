@@ -113,6 +113,13 @@ code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/stock/s
 check "Blood stock needs a login (got $code, want 401)" same "$code" 401
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/requests" || true)"
 check "Hospital requests need a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/community" || true)"
+check "Invites and donation updates need a login (got $code, want 401)" same "$code" 401
+body="$(request "$base/api/leaderboard" || true)"
+check "The university leaderboard is open to visitors" contains "$body" '"standings":['
+check "The leaderboard lists universities only, never a person" lacks "$body" '"fullName"'
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/invites/ZZZZZZZZ" || true)"
+check "An invite code that does not exist is refused (got $code, want 404)" contains "404 429" "$code"
 
 # Nobody holds this CNIC. The API has to ask the ID service and then refuse.
 # (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
@@ -155,6 +162,10 @@ if [[ -n "$password" ]]; then
   check "A donor is refused the blood stock (got $code, want 403)" same "$code" 403
   code="$(status /api/requests)"
   check "A donor is refused the hospital requests (got $code, want 403)" same "$code" 403
+  body="$(request --cookie "$jar" "$base/api/community" || true)"
+  check "A donor gets their invite code" contains "$body" '"invite":{"code":"'
+  check "A donor is told when their blood reached a hospital" contains "$body" '"reachedOn":"'
+  check "Invited friends are counted, never named" lacks "$body" '"fullName"'
 
   # A hospital sees its own requests and not those of another hospital. It
   # is told how much blood there is, but not about single bags.
