@@ -84,6 +84,8 @@ services:
       NODE_ENV: production # HTTPS-only login cookie
       DATABASE_URL: postgresql://pcbb:${DB_PASSWORD:?Set DB_PASSWORD}@db:5432/pcbb
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      # The commit that is live. The admin control panel shows it under System health.
+      APP_VERSION: ${IMAGE_TAG}
       NADRA_URL: http://fake-nadra:4100
       NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY}
       # The keys that keep CNICs, phone numbers and addresses encrypted in the

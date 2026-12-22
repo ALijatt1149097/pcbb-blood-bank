@@ -37,6 +37,8 @@ services:
       DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       NADRA_URL: http://fake-nadra:4100
+      # Shown in the admin control panel under System health.
+      APP_VERSION: ${IMAGE_TAG:-dev}
       NADRA_API_KEY: ${NADRA_API_KEY}
       # The keys that keep CNICs, phone numbers and addresses encrypted in the database.
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in .env}

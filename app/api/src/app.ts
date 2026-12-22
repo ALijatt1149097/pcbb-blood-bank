@@ -5,6 +5,8 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
+import { adminRouter } from './routes/admin.js';
+import { auditRouter } from './routes/audit.js';
 import { appealsRouter } from './routes/appeals.js';
 import { alertsRouter } from './routes/alerts.js';
 import { appointmentsRouter } from './routes/appointments.js';
@@ -54,6 +56,9 @@ export function createApp() {
   app.use('/api/appointments', appointmentsRouter);
   app.use('/api/card', cardRouter);
   app.use('/api/rewards', rewardsRouter);
+  // The admin control panel (super admin only) and the activity log (super admin and auditor).
+  app.use('/api/admin', adminRouter);
+  app.use('/api/audit', auditRouter);
   // Invites, the university leaderboard and "reached a hospital" updates.
   app.use('/api/community', communityRouter);
   app.use('/api/invites', invitesRouter);

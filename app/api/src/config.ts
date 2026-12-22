@@ -66,4 +66,7 @@ export const config = {
   nadraApiKey: required('NADRA_API_KEY'),
   webOrigin,
   google: googleSettings(),
+  // Which version of the code is running: the id of the commit the image was
+  // built from. The deploy sets it. The admin control panel shows it.
+  version: /^[0-9a-f]{7,40}$/.test(process.env.APP_VERSION ?? '') ? process.env.APP_VERSION! : null,
 };

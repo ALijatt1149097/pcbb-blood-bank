@@ -60,14 +60,15 @@ async function readSession(req: Request, res: Response): Promise<SessionCheck> {
     return { user: null, message: 'Your session has expired. Please sign in again' };
   }
   // The token proves who signed in. The database says whether that sign-in
-  // still counts: the account must still exist, and its password must not
-  // have changed since (tokenVersion). The role is read fresh as well, so
-  // a change of role takes effect at once.
+  // still counts: the account must still exist, must not have been turned
+  // off by an administrator, and its password must not have changed since
+  // (tokenVersion). The role is read fresh as well, so a change of role
+  // takes effect at once.
   const user = await prisma.user.findUnique({
     where: { id: String(payload.sub) },
-    select: { id: true, role: true, hospitalId: true, tokenVersion: true },
+    select: { id: true, role: true, hospitalId: true, tokenVersion: true, disabledAt: true },
   });
-  if (!user || user.tokenVersion !== payload.v) {
+  if (!user || user.disabledAt || user.tokenVersion !== payload.v) {
     clearSessionCookie(res);
     return { user: null, message: 'Your session has ended. Please sign in again' };
   }

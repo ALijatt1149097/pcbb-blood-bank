@@ -10,6 +10,7 @@ import { handle, limiter } from '../lib/http.js';
 import { liveAppeals } from '../lib/appeals.js';
 import { remember } from '../lib/remember.js';
 import { DONATION_VOLUME_ML, DONOR_MAX_AGE, DONOR_MIN_AGE, MIN_DAYS_BETWEEN_DONATIONS, MIN_HEMOGLOBIN } from '../lib/rules.js';
+import { publicSite, siteSettings } from '../lib/settings.js';
 
 export const publicRouter = Router();
 
@@ -48,4 +49,16 @@ publicRouter.get('/summary', summaryLimiter, handle(async (_req, res) => {
   // Browsers and proxies may reuse the answer for as long as we do.
   res.set('Cache-Control', `public, max-age=${SUMMARY_SECONDS}`);
   res.json(summary);
+}));
+
+// What an administrator has set for the whole site: the announcement at the
+// top of every page, and whether new accounts may be created. Every page
+// asks for it, so the settings are kept in memory (settings.ts) and this
+// costs the database nothing most of the time. Browsers must ask again each
+// time, so a change by an administrator shows on the next page a visitor opens.
+const siteLimiter = limiter(240, 1, 'Too many requests. Try again in a minute');
+
+publicRouter.get('/site', siteLimiter, handle(async (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.json(publicSite(await siteSettings()));
 }));

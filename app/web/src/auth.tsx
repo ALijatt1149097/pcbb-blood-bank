@@ -67,5 +67,9 @@ export const canBookVisits = (role: Role) => ['DONOR', 'SUPER_ADMIN', 'BANK_STAF
 /** Works at the donation desk: scans donor cards and checks people in. */
 export const canWorkDesk = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
 export const isDonor = (role: Role) => role === 'DONOR';
+/** May open the admin control panel. */
+export const isSuperAdmin = (role: Role) => role === 'SUPER_ADMIN';
+/** May read the activity log. */
+export const canSeeActivity = (role: Role) => ['SUPER_ADMIN', 'AUDITOR'].includes(role);
 /** Invites, the donor's university and "reached a hospital" updates belong to donors. */
 export const hasCommunity = (role: Role) => role === 'DONOR';

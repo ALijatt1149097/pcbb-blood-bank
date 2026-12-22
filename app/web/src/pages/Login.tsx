@@ -68,6 +68,12 @@ export function Login() {
           </Link>
         </p>
         <p>
+          Staff with a one-time code?{' '}
+          <Link to="/set-password" className="font-medium text-blue-800 underline">
+            Set your password with a code
+          </Link>
+        </p>
+        <p>
           New here?{' '}
           <Link to="/register" className="font-medium text-blue-800 underline">
             Create an account

@@ -5,6 +5,7 @@ import { ROLE_LABELS } from '../api';
 import {
   canOverseeAppeals,
   canReadDonors,
+  canSeeActivity,
   canSeeRequests,
   canSeeStock,
   canSeeVisits,
@@ -12,6 +13,7 @@ import {
   hasCommunity,
   hasOwnAppeals,
   isDonor,
+  isSuperAdmin,
   useAuth,
 } from '../auth';
 import { canSeeGifts, canSeeRides, isPartnerShop } from '../lib/care';
@@ -119,6 +121,17 @@ export function Layout() {
                     <span className="sr-only"> new {unseen === 1 ? 'update' : 'updates'}</span>
                   </span>
                 )}
+              </NavLink>
+            )}
+            {/* The auditor reads the activity log. The super admin finds it inside Admin. */}
+            {canSeeActivity(user.role) && !isSuperAdmin(user.role) && (
+              <NavLink to="/activity" className={link}>
+                Activity log
+              </NavLink>
+            )}
+            {isSuperAdmin(user.role) && (
+              <NavLink to="/admin" className={link}>
+                Admin
               </NavLink>
             )}
             <NavLink to="/account" className={link}>

@@ -118,7 +118,8 @@ describe('"can I donate today?" tool', () => {
     await openGuide();
     await check('30', addDays(today(), -10));
     await screen.findByText(/Not yet/);
-    expect(calls.sort()).toEqual(['/api/auth/session', '/api/public/summary']);
+    // Who is signed in, the site's announcement, the totals. Nothing about the visitor.
+    expect(calls.sort()).toEqual(['/api/auth/session', '/api/public/site', '/api/public/summary']);
   });
 });
 

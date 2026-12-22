@@ -273,10 +273,15 @@ export function Questions({ rules }: { rules: DonationRules }) {
           </Question>
           <Question question="I work at a hospital or the blood bank">
             Your account is set up by the {SHORT_NAME} administrator, not through the public sign-up.{' '}
-            <Link to="/login" className={textLink}>
-              Sign in
+            You are given a login ID and a one-time code.{' '}
+            <Link to="/set-password" className={textLink}>
+              Set your own password
             </Link>{' '}
-            with the login ID you were given.
+            with the code, then{' '}
+            <Link to="/login" className={textLink}>
+              sign in
+            </Link>
+            .
           </Question>
           <Question question="Who can see my details?">
             You, and the blood bank staff who record your donations. Auditors and the lab see your CNIC with its middle

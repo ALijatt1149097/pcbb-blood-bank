@@ -141,6 +141,12 @@ code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/rides" 
 check "Donor rides need a login (got $code, want 401)" same "$code" 401
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/gifts" || true)"
 check "Thank-you gifts need a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/admin/overview" || true)"
+check "The admin control panel needs a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/audit" || true)"
+check "The activity log needs a login (got $code, want 401)" same "$code" 401
+body="$(request "$base/api/public/site" || true)"
+check "Visitors are told whether sign-up is open" contains "$body" '"registrationOpen":'
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/community" || true)"
 check "Invites and donation updates need a login (got $code, want 401)" same "$code" 401
 body="$(request "$base/api/leaderboard" || true)"
@@ -177,6 +183,12 @@ if [[ -n "$password" ]]; then
   body="$(request --cookie "$jar" "$base/api/donors?pageSize=1" || true)"
   check "Donor list returns data" contains "$body" '"items":[{'
   check "Donor list hides the middle of each CNIC" contains "$body" '-*******-'
+
+  # Blood bank staff are not administrators.
+  code="$(status /api/admin/users)"
+  check "Blood bank staff are refused the admin control panel (got $code, want 403)" same "$code" 403
+  code="$(status /api/audit)"
+  check "Blood bank staff are refused the activity log (got $code, want 403)" same "$code" 403
 
   # Blood stock and hospital requests, as the blood bank sees them.
   body="$(request --cookie "$jar" "$base/api/stock/summary" || true)"

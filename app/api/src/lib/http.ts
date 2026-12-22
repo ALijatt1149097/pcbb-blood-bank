@@ -35,14 +35,18 @@ export function handle(route: (req: Request, res: Response, next: NextFunction) 
   };
 }
 
-/** Allows `limit` requests per `minutes` from one internet address, then answers 429. */
-export function limiter(limit: number, minutes: number, message: string) {
+/**
+ * Allows `limit` requests per `minutes` from one internet address, then answers 429.
+ * With `onlyWhen`, only the requests it says yes to are counted.
+ */
+export function limiter(limit: number, minutes: number, message: string, onlyWhen?: (req: Request) => boolean) {
   return rateLimit({
     windowMs: minutes * 60 * 1000,
     limit,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: message },
+    ...(onlyWhen ? { skip: (req: Request) => !onlyWhen(req) } : {}),
   });
 }
 
