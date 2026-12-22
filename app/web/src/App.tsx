@@ -2,7 +2,7 @@
 import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
-import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, useAuth } from './auth';
+import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, hasCommunity, useAuth } from './auth';
 import { Layout } from './components/Layout';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
@@ -14,9 +14,12 @@ import { NotFound } from './pages/NotFound';
 // of the first download. Every other screen is fetched when it is first
 // opened (see lib/lazyPage.ts).
 const Account = lazyPage(() => import('./pages/Account').then((m) => m.Account));
+const Community = lazyPage(() => import('./pages/Community').then((m) => m.Community));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
+const InviteLanding = lazyPage(() => import('./pages/InviteLanding').then((m) => m.InviteLanding));
+const Leaderboard = lazyPage(() => import('./pages/Leaderboard').then((m) => m.Leaderboard));
 const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNew));
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
@@ -50,6 +53,9 @@ export function App() {
         {/* Open to everyone: the home page, the donor guide, sign in, create an account, get back into one. */}
         <Route path="/" element={<Home />} />
         <Route path="/donate" element={<DonorGuide />} />
+        {/* The university leaderboard, and the page a friend's invite link opens. */}
+        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/invite/:code" element={<InviteLanding />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/recover" element={<Recover />} />
@@ -58,6 +64,9 @@ export function App() {
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/account" element={<Account />} />
+            <Route element={<Protected allow={hasCommunity} />}>
+              <Route path="/community" element={<Community />} />
+            </Route>
             <Route element={<Protected allow={canRegisterDonors} />}>
               <Route path="/donors/new" element={<DonorNew />} />
             </Route>
