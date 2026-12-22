@@ -2,6 +2,7 @@
 // calling fetch directly, so errors are handled the same way everywhere.
 
 import { msg, t } from './lib/i18n';
+import { serverText } from './lib/serverWords';
 
 export type Role = 'SUPER_ADMIN' | 'BANK_STAFF' | 'HOSPITAL_STAFF' | 'LAB_TECH' | 'DONOR' | 'AUDITOR' | 'PARTNER_SHOP';
 
@@ -416,7 +417,7 @@ export class ApiError extends Error {
 }
 
 /** The message to show for anything a call to the API can throw. */
-export const errorMessage = (e: unknown): string => t(e instanceof ApiError ? e.message : 'Something went wrong');
+export const errorMessage = (e: unknown): string => serverText(e instanceof ApiError ? e.message : 'Something went wrong');
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let response: Response;

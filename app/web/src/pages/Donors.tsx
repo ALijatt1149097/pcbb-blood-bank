@@ -1,7 +1,7 @@
 import { t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, BLOOD_GROUPS, type DonorSummary } from '../api';
+import { api, BLOOD_GROUPS, errorMessage, type DonorSummary } from '../api';
 import { canRegisterDonors, useAuth } from '../auth';
 import { Alert, BloodBadge, Button, PageTitle } from '../components/ui';
 import { formatDate } from '../lib/format';
@@ -31,7 +31,7 @@ export function Donors() {
     setError('');
     api<DonorPage>(`/donors?${query}`)
       .then(setData)
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(errorMessage(e)));
   }, [search, bloodGroup, page]);
 
   function update(changes: Record<string, string>) {

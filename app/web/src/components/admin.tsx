@@ -152,7 +152,7 @@ export function useAdminChange() {
       if (e instanceof ApiError && e.data.code === 'CONFIRM_PASSWORD') {
         setWaiting(change);
         // The first time the server only asks. After that the password was wrong.
-        if (adminPassword) setError(e.message);
+        if (adminPassword) setError(errorMessage(e));
       } else {
         setWaiting(null);
         setError(errorMessage(e));

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, renderAt } from '../test-helpers';
 import { contentLanguage, currentLang, isUrduReady, noteScreen, rich, setLang, t, tc } from './i18n';
 import { UR } from './i18n-ur';
+import { serverText } from './serverWords';
 
 // Every source file of the app, as text, so the words given to t() can be read out of them.
 const sources = import.meta.glob('../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -183,6 +184,17 @@ describe('the helpers', () => {
     const { container } = (await import('@testing-library/react')).render(<p>{rich('You are signed in as {name}.', { name: <strong>Sara</strong> })}</p>);
     expect(container.textContent).toBe('آپ Sara کے نام سے سائن اِن ہیں۔');
     expect(container.querySelector('strong')).toHaveTextContent('Sara');
+  });
+
+  it('shows a sentence from the server in Urdu, also one with a changing part', async () => {
+    expect(serverText('Donor not found')).toBe('Donor not found');
+    await setLang('ur');
+    noteScreen('/', null);
+    expect(serverText('Donor not found')).toBe('عطیہ دہندہ نہیں ملا');
+    expect(serverText('Blood can be requested up to 30 days ahead')).toBe('خون زیادہ سے زیادہ \u206630\u2069 دن پہلے مانگا جا سکتا ہے');
+    expect(serverText('PCBB: O- blood is needed urgently at City General Hospital, Lahore. Your blood group can help. If you are well and can give blood today, please answer in your PCBB account or come to the blood bank. Thank you.')).toContain('خون فوری درکار ہے');
+    // A sentence nobody has translated comes back as it is.
+    expect(serverText('A sentence added to the server later')).toBe('A sentence added to the server later');
   });
 
   it('knows which screens have Urdu', () => {

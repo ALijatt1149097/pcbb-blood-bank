@@ -2,6 +2,7 @@
 // was asked and what each of them answered. Staff can type in an answer
 // taken by phone, and close the alert when enough donors are on their way.
 import { t } from '../lib/i18n';
+import { serverText } from '../lib/serverWords';
 import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -154,7 +155,7 @@ export function AlertDetail() {
           </Card>
 
           <Card title={t('The words each donor got')}>
-            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800"><bdi className="block">{alert.message}</bdi></p>
+            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{serverText(alert.message) === alert.message ? <bdi className="block">{alert.message}</bdi> : serverText(alert.message)}</p>
             <p className="mt-3 text-sm text-slate-600">
               {t('Donors with an account see this when they sign in. PCBB sends no text messages yet, so a donor without an account is reached by phone: open their record for the number, then note the answer here.')}
             </p>
