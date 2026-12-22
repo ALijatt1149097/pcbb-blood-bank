@@ -1,27 +1,47 @@
-// The bar at the top of the home page: the logo, the parts of the page, and
-// the way in (sign in and create an account, or the dashboard for someone
-// who is already signed in). It stays in view while the page scrolls.
+// The bar at the top of the public pages: the logo, the parts of the home
+// page, the donor guide, and the way in (sign in and create an account, or
+// the dashboard for someone who is already signed in). It stays in view
+// while the page scrolls.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LayoutDashboard, Menu, X } from 'lucide-react';
 import { useAuth } from '../../auth';
+import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { useActiveSection } from '../../lib/hooks';
 import { ButtonLink } from '../ui';
 
-/** The parts of the home page, in the order they appear. The menu and the footer both use this list. */
+/**
+ * The parts of the home page, in the order they appear. The top bar, the
+ * phone menu and the footer all use this list. `inTopBar: false` keeps a
+ * part out of the top bar on laptops, where room is short.
+ */
 export const HOME_SECTIONS = [
-  { id: 'what', label: 'What it does' },
-  { id: 'how', label: 'How it works' },
-  { id: 'check', label: 'Can I donate?' },
-  { id: 'privacy', label: 'Your data' },
-  { id: 'faq', label: 'Questions' },
+  { id: 'platform', label: 'Platform', inTopBar: true },
+  { id: 'who', label: 'Who it is for', inTopBar: true },
+  { id: 'how', label: 'How it works', inTopBar: true },
+  { id: 'security', label: 'Security', inTopBar: true },
+  { id: 'faq', label: 'Questions', inTopBar: false },
 ] as const;
 
-const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
+/** The public page with the two donor tools. */
+export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
 
-export function SiteHeader() {
+const SECTION_IDS = HOME_SECTIONS.map((s) => s.id);
+const NO_SECTIONS: readonly string[] = [];
+
+interface MenuItem {
+  key: string;
+  label: string;
+  /** "#platform" stays on this page. Anything else is another screen. */
+  href: string;
+  current?: 'location' | 'page';
+  inTopBar: boolean;
+}
+
+/** `page` says which public page the bar is on, so it can mark where the visitor is. */
+export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
   const { user } = useAuth();
-  const active = useActiveSection(SECTION_IDS);
+  const active = useActiveSection(page === 'home' ? SECTION_IDS : NO_SECTIONS);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -37,32 +57,49 @@ export function SiteHeader() {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
+  const items: MenuItem[] = [
+    ...HOME_SECTIONS.map((section) => ({
+      key: section.id,
+      label: section.label,
+      // From the donor guide, these lead back to the home page and on to the part.
+      href: page === 'home' ? `#${section.id}` : `/#${section.id}`,
+      current: page === 'home' && active === section.id ? ('location' as const) : undefined,
+      inTopBar: section.inTopBar,
+    })),
+    { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
+  ];
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link to="/" className="flex items-center gap-2 rounded-lg font-display text-xl font-extrabold tracking-tight text-slate-950" aria-label="PCBB Blood Bank, home">
-          <img src="/drop.svg" alt="" className="h-7 w-7" />
-          PCBB
+        {/*
+          The short name is the logo. From tablet width up the full name sits
+          under it. A screen reader hears the words that are shown, then
+          "home", so what is heard always starts with what is seen.
+        */}
+        <Link to="/" className="flex items-center gap-2.5 rounded-lg">
+          <img src="/drop.svg" alt="" className="h-8 w-8" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-extrabold tracking-tight text-slate-950">{SHORT_NAME}</span>{' '}
+            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block">{FULL_NAME}</span>
+            <span className="sr-only">, home</span>
+          </span>
         </Link>
 
-        <nav aria-label="On this page" className="ml-4 hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {HOME_SECTIONS.map((section) => {
-              const current = active === section.id;
-              return (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    aria-current={current ? 'location' : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
-                      current ? 'bg-brand-50 text-brand-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+        <nav aria-label="Main" className="ml-2 hidden lg:block">
+          <ul className="flex items-center">
+            {items
+              .filter((item) => item.inTopBar)
+              .map((item) => (
+                <li key={item.key}>
+                  <MenuLink
+                    item={item}
+                    className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium transition-colors xl:px-3 ${
+                      item.current ? 'bg-brand-50 text-brand-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                     }`}
-                  >
-                    {section.label}
-                  </a>
+                  />
                 </li>
-              );
-            })}
+              ))}
           </ul>
         </nav>
 
@@ -99,17 +136,17 @@ export function SiteHeader() {
 
       {/* The phone and tablet menu. On wide screens the links above are used instead. */}
       <div id="site-menu" hidden={!menuOpen} className="border-t border-slate-200 bg-white lg:hidden">
-        <nav aria-label="On this page" className="mx-auto max-w-6xl px-4 py-3">
+        <nav aria-label="Main" className="mx-auto max-w-6xl px-4 py-3">
           <ul>
-            {HOME_SECTIONS.map((section) => (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
+            {items.map((item) => (
+              <li key={item.key}>
+                <MenuLink
+                  item={item}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-12 items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-100"
-                >
-                  {section.label}
-                </a>
+                  className={`flex min-h-12 items-center rounded-lg px-3 text-base font-medium hover:bg-slate-100 ${
+                    item.current === 'page' ? 'bg-brand-50 text-brand-800' : 'text-slate-800'
+                  }`}
+                />
               </li>
             ))}
           </ul>
@@ -123,5 +160,21 @@ export function SiteHeader() {
         </nav>
       </div>
     </header>
+  );
+}
+
+/** A link to a part of this page is a plain link, so the browser scrolls to it. A link to another screen goes through the router. */
+function MenuLink({ item, className, onClick }: { item: MenuItem; className: string; onClick?: () => void }) {
+  if (item.href.startsWith('#')) {
+    return (
+      <a href={item.href} aria-current={item.current} className={className} onClick={onClick}>
+        {item.label}
+      </a>
+    );
+  }
+  return (
+    <Link to={item.href} aria-current={item.current} className={className} onClick={onClick}>
+      {item.label}
+    </Link>
   );
 }
