@@ -19,6 +19,8 @@ import { GoogleLogo, GoogleSignIn } from '../components/GoogleButton';
 import { Alert, AuthShell, Button, Field, PasswordField, RecoveryCodeBox, Select } from '../components/ui';
 import { formatCnic, isCnic, today } from '../lib/format';
 import { insideAndroidApp, useGoogleStatus } from '../lib/google';
+import { useSite } from '../lib/site';
+import { NO_PERSON, TypedPersonFields, typedPersonProblem } from '../components/TypedPerson';
 
 type Path = 'new' | 'existing';
 
@@ -28,6 +30,9 @@ export function RegisterGoogle() {
   const status = useGoogleStatus();
   const [path, setPath] = useState<Path>('new');
   const [form, setForm] = useState({ cnic: '', dateOfBirth: '', cnicIssueDate: '', phone: '', bloodGroup: '', email: '', password: '' });
+  const [person, setPerson] = useState(NO_PERSON);
+  // Open sign-up: the ID service is not asked, so the person types their name, gender and city.
+  const open = useSite()?.idCheck === 'open';
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,6 +61,7 @@ export function RegisterGoogle() {
     if (!form.dateOfBirth) return setError(t('Enter your date of birth'));
     if (!form.cnicIssueDate) return setError(t('Enter the date of issue printed on your card'));
     if (form.cnicIssueDate <= form.dateOfBirth) return setError(t('The card issue date must be after your date of birth'));
+    if (open && typedPersonProblem(person)) return setError(typedPersonProblem(person));
     if (!/^03\d{2}-?\d{7}$/.test(form.phone.trim())) return setError(t('Enter your mobile number like 0300-1234567'));
     if (!agreed) return setError(t('Tick the box to confirm these are your own details'));
 
@@ -65,7 +71,7 @@ export function RegisterGoogle() {
       setCreated(
         await api<{ user: User; recoveryCode: string }>('/auth/google/register', {
           method: 'POST',
-          body: { cnic, dateOfBirth, cnicIssueDate, phone, bloodGroup: bloodGroup || null },
+          body: { cnic, dateOfBirth, cnicIssueDate, phone, bloodGroup: bloodGroup || null, ...(open ? { ...person, fullName: person.fullName.trim() } : {}) },
         }),
       );
     } catch (e) {
@@ -106,9 +112,13 @@ export function RegisterGoogle() {
       <AuthShell title={t('Account created')} subtitle={t('Welcome, {name}', { name: created.user.fullName })} wide>
         <div className="space-y-4">
           <Alert kind="success">
-            {rich('Your identity was verified and your account is ready. You sign in with Google ({email}). There is no password to remember.', {
-              email: <strong><bdi dir="ltr">{created.user.email}</bdi></strong>,
-            })}
+            {created.user.nadraVerified
+              ? rich('Your identity was verified and your account is ready. You sign in with Google ({email}). There is no password to remember.', {
+                  email: <strong><bdi dir="ltr">{created.user.email}</bdi></strong>,
+                })
+              : rich('Your account is ready. You sign in with Google ({email}). There is no password to remember.', {
+                  email: <strong><bdi dir="ltr">{created.user.email}</bdi></strong>,
+                })}
           </Alert>
           <p className="text-sm text-slate-700">
             {t('One thing to keep: this recovery code. If you ever lose your Google account, the code and your CNIC card get you back in.')}
@@ -210,8 +220,11 @@ export function RegisterGoogle() {
       {path === 'new' ? (
         <form onSubmit={createAccount} className="space-y-4" noValidate>
           <p className="text-sm text-slate-700">
-            {t('Have your CNIC card with you. We check these three details with NADRA. Each person can have one account.')}
+            {open
+              ? t('Have your CNIC card with you and enter your details as printed on it. Each person can have one account.')
+              : t('Have your CNIC card with you. We check these three details with NADRA. Each person can have one account.')}
           </p>
+          {open && <TypedPersonFields value={person} onChange={setPerson} />}
           <Field
             id="cnic"
             label={t('CNIC number')}
@@ -255,7 +268,7 @@ export function RegisterGoogle() {
             </span>
           </label>
           <Button type="submit" disabled={busy} className="w-full">
-            {busy ? t('Checking with NADRA…') : t('Create my account')}
+            {busy ? (open ? t('Creating your account…') : t('Checking with NADRA…')) : t('Create my account')}
           </Button>
         </form>
       ) : (

@@ -202,6 +202,9 @@ model Donor {
   city           String
   addressEnc     String
   nadraVerified  Boolean   @default(false)
+  // Only for a person who signed up without the ID service check: the issue
+  // date they typed, so that "forgot password" can ask for it again.
+  cnicIssueDateEnc String?
   lastDonationAt DateTime?
   // The donor's own choice, off until they turn it on: may a person who
   // posted an appeal ask me directly? Such a person is shown the donor's

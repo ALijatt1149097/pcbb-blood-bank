@@ -9,6 +9,7 @@
 // so the answer is kept in memory for a short while and thrown away the
 // moment an administrator changes something.
 import { z } from 'zod';
+import { config } from '../config.js';
 import { prisma } from './prisma.js';
 import { remember } from './remember.js';
 
@@ -98,5 +99,7 @@ export function publicSite(settings: SiteSettings) {
     announcement: announcement.enabled && announcement.text ? { text: announcement.text, tone: announcement.tone } : null,
     registrationOpen: registration.open,
     registrationMessage: registration.open ? null : registration.message || DEFAULT_PAUSED_MESSAGE,
+    // 'open': the sign-up forms also ask for name, gender and city (see lib/identity.ts).
+    idCheck: config.idCheck,
   };
 }
