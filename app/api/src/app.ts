@@ -22,6 +22,7 @@ import { giftsRouter } from './routes/gifts.js';
 import { googleRouter } from './routes/google.js';
 import { familyRouter } from './routes/family.js';
 import { liveRouter } from './routes/live.js';
+import { paymentsRouter, paymentWebhook } from './routes/payments.js';
 import { publicRouter } from './routes/public.js';
 import { appealChecksRouter, shareRouter } from './routes/share.js';
 import { requestsRouter } from './routes/requests.js';
@@ -37,6 +38,9 @@ export function createApp() {
   app.set('trust proxy', config.trustProxyHops);
 
   app.use(helmet());
+  // The payment gateway's message. Its signature covers the exact bytes that
+  // were sent, so it must be read before the line below turns it into an object.
+  app.post('/api/payments/webhook', express.raw({ type: 'application/json', limit: '10kb' }), paymentWebhook);
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
@@ -53,6 +57,8 @@ export function createApp() {
   app.use('/api/gifts', giftsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
+  // Hospitals pay the (simulated) processing fee of a delivered request.
+  app.use('/api/payments', paymentsRouter);
   // Blood drives and the map have a part anyone may read, and say so route by route.
   app.use('/api/drives', drivesRouter);
   app.use('/api/map', mapRouter);

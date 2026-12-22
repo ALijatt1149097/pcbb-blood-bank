@@ -25,6 +25,23 @@ services:
     environment:
       NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY in .env}
 
+  # The simulated payment gateway. It runs from the API's image, but it is a
+  # separate program that knows none of the API's other secrets.
+  fake-pay:
+    image: ${IMAGE_PREFIX:-pcbb}/pcbb-api:${IMAGE_TAG:-dev}
+    build: ./app/api
+    environment:
+      PAY_API_KEY: ${PAY_API_KEY:?Set PAY_API_KEY in .env}
+      PAY_WEBHOOK_SECRET: ${PAY_WEBHOOK_SECRET:?Set PAY_WEBHOOK_SECRET in .env}
+      PAY_WEBHOOK_URL: http://api:4000/api/payments/webhook
+    command: node dist/gateway/server.js
+    # The image's own check asks the API's port, so this container needs its own.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4200/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     image: ${IMAGE_PREFIX:-pcbb}/pcbb-api:${IMAGE_TAG:-dev}
     build: ./app/api
@@ -40,6 +57,11 @@ services:
       # Shown in the admin control panel under System health.
       APP_VERSION: ${IMAGE_TAG:-dev}
       NADRA_API_KEY: ${NADRA_API_KEY}
+      # The simulated payment gateway: where it is, our key for it, and the
+      # secret that proves a message about a payment really comes from it.
+      PAY_URL: http://fake-pay:4200
+      PAY_API_KEY: ${PAY_API_KEY}
+      PAY_WEBHOOK_SECRET: ${PAY_WEBHOOK_SECRET}
       # The keys that keep CNICs, phone numbers and addresses encrypted in the database.
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in .env}
       PII_INDEX_KEY: ${PII_INDEX_KEY:?Set PII_INDEX_KEY in .env}
@@ -79,6 +101,8 @@ services:
     build: ./app/web
     depends_on:
       api:
+        condition: service_healthy
+      fake-pay:
         condition: service_healthy
     ports:
       - "8080:8080"

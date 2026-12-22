@@ -311,7 +311,7 @@ describe('the blood bank decides', () => {
     expect((await bank.post(`/api/requests/${id}/reject`).send({ reason: 'no' })).status).toBe(400);
     const res = await bank.post(`/api/requests/${id}/reject`).send({ reason: 'Patient was moved to another hospital' });
     expect(res.body).toMatchObject({ status: 'REJECTED', decisionNote: 'Patient was moved to another hospital' });
-    expect(res.body.can).toEqual({ approve: false, reject: false, release: false, dispatch: false, cancel: false, deliver: false, appeal: false });
+    expect(res.body.can).toEqual({ approve: false, reject: false, release: false, dispatch: false, cancel: false, pay: false, deliver: false, appeal: false });
 
     const late = await bank.post(`/api/requests/${id}/approve`).send({ units: 1 });
     expect(late.status).toBe(409);

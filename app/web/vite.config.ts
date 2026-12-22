@@ -38,6 +38,8 @@ export default defineConfig({
     // server, so the browser sees one website and cookies just work.
     proxy: {
       '/api': 'http://localhost:4000',
+      // The simulated payment page, as in nginx.conf.
+      '^/fake-pay/pay/': { target: 'http://localhost:4200', rewrite: (path) => path.replace(/^\/fake-pay/, '') },
       // Short share links, as in nginx.conf.
       '^/s/[a-z0-9]+$': { target: 'http://localhost:4000', rewrite: (path) => path.replace(/^\/s\//, '/api/share/appeals/') },
     },

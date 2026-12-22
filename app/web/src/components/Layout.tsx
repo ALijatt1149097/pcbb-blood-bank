@@ -108,6 +108,11 @@ function MenuLinks({ role, unseen, inbox }: { role: Role; unseen: number; inbox:
               {tc('Requests')}
             </NavLink>
           )}
+          {canSeeRequests(role) && (
+            <NavLink to="/payments" className={link}>
+              {tc('Payments')}
+            </NavLink>
+          )}
           {canSeeForecast(role) && (
             <NavLink to="/forecast" className={link}>
               {tc('Forecast')}

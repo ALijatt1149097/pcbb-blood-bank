@@ -23,7 +23,7 @@ A blood bank management system: a web app that connects hospitals, a central blo
 | `app/api` | Node.js + Express API, Prisma, PostgreSQL |
 | `app/android` | The Android app (Kotlin). It shows the live site, see `docs/ANDROID-APP.md` |
 | `services/fake-nadra` | Simulated national ID lookup service (fake data) |
-| `services/fake-pay` | Simulated payment gateway (test cards only) |
+| `app/api/src/gateway` | Simulated payment gateway (test cards only). A separate program, run from the API's image |
 | `infra/prod` | The live Docker setup: HTTPS, deploy, backup and check scripts |
 | `infra/aws` | AWS infrastructure as code (one CloudFormation template) |
 | `lab` | Network Security lab setup guides (VMs, firewall, monitoring) |
@@ -63,13 +63,14 @@ The Network Security lab runs this same, unmodified app inside an isolated netwo
 - Emergency alerts to matching donors nearby, a private family circle, and thalassaemia care plans with a panel of regular donors for each patient
 - Live map of a request: the person who asked and the donors who offered can share their location with each other after agreeing to it, follow each other on a street map, and the person who asked can send a ride to where the donor is. Positions are encrypted, only the latest one is kept, and it is deleted when the request ends
 - English and Urdu: a switch on every page, right-to-left layout and a self-hosted Nastaliq typeface. The public pages, sign-in, sign-up, the menu, the donor's first screen and My account are in Urdu so far; the rest stays in English (see `docs/hci/URDU.md`)
-- 631 automated API tests and 397 web tests (including accessibility checks of the home page, the donor guide and the stock, request, appeal, ride, gift, alert, appointment, admin, blood drive and map screens), run on every pull request by GitHub Actions
+- Simulated payment: after delivery a hospital pays a processing fee with a test card and gets a receipt to print. No real money moves
+- 649 automated API tests and 421 web tests (including accessibility checks of the home page, the donor guide and the stock, request, appeal, ride, gift, alert, appointment, admin, blood drive and map screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
-Next: simulated payment. See `docs/PLAN.md`.
+The plan the project followed is in `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md). Donor rides and thank-you gifts are in [`docs/software-engineering/RIDES-AND-GIFTS.md`](docs/software-engineering/RIDES-AND-GIFTS.md). The live map of a request, with its privacy rules, is in [`docs/software-engineering/LIVE-MAP.md`](docs/software-engineering/LIVE-MAP.md). Emergency alerts, the family circle and thalassaemia care plans are in [`docs/software-engineering/ALERTS-FAMILY-THALASSAEMIA.md`](docs/software-engineering/ALERTS-FAMILY-THALASSAEMIA.md). ADMIN-PANEL.md), and running the live site day to day is in [`docs/cloud/OPERATIONS.md`](docs/cloud/OPERATIONS.md). Blood drives, the map and the shortage forecast are in [`docs/software-engineering/DRIVES-MAP-FORECAST.md`](docs/software-engineering/DRIVES-MAP-FORECAST.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). The simulated payment is in [`docs/software-engineering/PAYMENT.md`](docs/software-engineering/PAYMENT.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md). Donor rides and thank-you gifts are in [`docs/software-engineering/RIDES-AND-GIFTS.md`](docs/software-engineering/RIDES-AND-GIFTS.md). The live map of a request, with its privacy rules, is in [`docs/software-engineering/LIVE-MAP.md`](docs/software-engineering/LIVE-MAP.md). Emergency alerts, the family circle and thalassaemia care plans are in [`docs/software-engineering/ALERTS-FAMILY-THALASSAEMIA.md`](docs/software-engineering/ALERTS-FAMILY-THALASSAEMIA.md). ADMIN-PANEL.md), and running the live site day to day is in [`docs/cloud/OPERATIONS.md`](docs/cloud/OPERATIONS.md). Blood drives, the map and the shortage forecast are in [`docs/software-engineering/DRIVES-MAP-FORECAST.md`](docs/software-engineering/DRIVES-MAP-FORECAST.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
 
 ## Run it with Docker (easiest)
 
@@ -107,7 +108,7 @@ Every push to `main` is tested, built into Docker images and deployed to an AWS 
 
 ## Run it for development (without Docker)
 
-You need Node.js 22 and PostgreSQL 16. Use three terminals.
+You need Node.js 22 and PostgreSQL 16. Use four terminals.
 
 ```bash
 # Terminal 1: simulated ID service
@@ -123,7 +124,11 @@ npm run db:push         # creates the tables
 npm run db:seed         # demo accounts and donors
 npm run dev
 
-# Terminal 3: web
+# Terminal 3: simulated payment gateway (same two keys as in app/api/.env)
+cd app/api
+PAY_API_KEY=<key> PAY_WEBHOOK_SECRET=<key> PAY_WEBHOOK_URL=http://localhost:4000/api/payments/webhook npx tsx src/gateway/server.ts
+
+# Terminal 4: web
 cd app/web
 npm install
 npm run dev             # open http://localhost:5173

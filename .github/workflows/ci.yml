@@ -78,6 +78,8 @@ jobs:
             echo "DB_PASSWORD=$(openssl rand -hex 16)"
             echo "JWT_SECRET=$(openssl rand -hex 48)"
             echo "NADRA_API_KEY=$(openssl rand -hex 16)"
+            echo "PAY_API_KEY=$(openssl rand -hex 24)"
+            echo "PAY_WEBHOOK_SECRET=$(openssl rand -hex 32)"
             echo "PII_ENCRYPTION_KEY=$(openssl rand -hex 32)"
             echo "PII_INDEX_KEY=$(openssl rand -hex 32)"
             echo "SEED_PASSWORD=Ci-$(openssl rand -hex 8)"
@@ -93,7 +95,7 @@ jobs:
         run: |
           docker compose up --detach --wait --wait-timeout 180
           docker compose run --rm seed
-          infra/prod/smoke-test.sh http://localhost:8080 "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
+          SMOKE_PAY=1 infra/prod/smoke-test.sh http://localhost:8080 "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
 
       - name: Laptop setup - logs if it failed
         if: failure()
@@ -116,7 +118,7 @@ jobs:
           } >> .env
           live up --detach --wait --wait-timeout 180
           live --profile seed run --rm seed
-          infra/prod/smoke-test.sh https://localhost "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
+          SMOKE_PAY=1 infra/prod/smoke-test.sh https://localhost "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
 
           # The sign-in above went through Caddy and Nginx. The audit log must
           # still show the visitor's own address, not the address of a proxy.

@@ -67,6 +67,8 @@ const Drives = lazyPage(() => import('./pages/Drives').then((m) => m.Drives));
 const DrivesManage = lazyPage(() => import('./pages/DrivesManage').then((m) => m.DrivesManage));
 const DrivesMine = lazyPage(() => import('./pages/DrivesMine').then((m) => m.DrivesMine));
 const Forecast = lazyPage(() => import('./pages/Forecast').then((m) => m.Forecast));
+const PaymentReceipt = lazyPage(() => import('./pages/PaymentReceipt').then((m) => m.PaymentReceipt));
+const Payments = lazyPage(() => import('./pages/Payments').then((m) => m.Payments));
 const PlacesMap = lazyPage(() => import('./pages/PlacesMap').then((m) => m.PlacesMap));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
@@ -193,6 +195,9 @@ export function App() {
             <Route element={<Protected allow={canSeeRequests} />}>
               <Route path="/requests" element={<Requests />} />
               <Route path="/requests/:id" element={<RequestDetail />} />
+              {/* The simulated processing fee of delivered requests, and its receipts. */}
+              <Route path="/payments" element={<Payments />} />
+              <Route path="/payments/:id" element={<PaymentReceipt />} />
             </Route>
             {/* Emergency alerts: a donor sees the ones sent to them, the blood bank sees them all. */}
             <Route element={<Protected allow={(role) => isDonorAccount(role) || canSeeAlerts(role)} />}>

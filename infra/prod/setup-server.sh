@@ -90,7 +90,7 @@ SEED_PASSWORD=Pcbb-$(openssl rand -hex 8)
 ENV
     )
     echo "Wrote $root/.env (readable by root only)."
-    echo "The two keys that encrypt personal data are added by deploy.sh in step 7."
+    echo "The keys for personal data and for payments are added by deploy.sh in step 7."
   else
     echo "$root/.env already exists. Keeping it."
   fi

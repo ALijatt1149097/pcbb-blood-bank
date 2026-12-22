@@ -10,6 +10,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { api, errorMessage, REQUEST_REASONS, ROLE_LABELS, type RequestDetail as Request, type RequestEvent } from '../api';
 import { RequestAlerts } from '../components/matching';
+import { FeeCard } from '../components/payments';
 import { Facts, RequestChip, UnitChip, UrgencyChip } from '../components/supply';
 import { Alert, BloodBadge, Button, ButtonLink, Card, Field, PageTitle } from '../components/ui';
 import { bags, formatDate, formatDateTime } from '../lib/format';
@@ -403,6 +404,8 @@ export function RequestDetail() {
                 message={t('Delivery confirmed. This request is complete.')}
               />
             )}
+
+            {request.fee && <FeeCard requestId={request.id} fee={request.fee} canPay={request.can.pay === true} />}
 
             {request.units.length > 0 && (
               <Card title={`Bags for this request (${request.units.length})`}>
