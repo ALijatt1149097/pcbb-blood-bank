@@ -88,11 +88,12 @@ export async function rideOptions(donor: Donor, now: Date = new Date()): Promise
   const [open, arrived, homeTaken, withoutDonating] = await Promise.all([
     prisma.ride.findFirst({ where: { donorId: donor.id, status: { in: OPEN_RIDE_STATUSES } }, orderBy: { createdAt: 'desc' } }),
     prisma.ride.findFirst({
-      where: { donorId: donor.id, direction: 'TO_CENTRE', status: 'COMPLETED', completedAt: { gte: since } },
+      where: { donorId: donor.id, offerId: null, direction: 'TO_CENTRE', status: 'COMPLETED', completedAt: { gte: since } },
       orderBy: { completedAt: 'desc' },
     }),
-    prisma.ride.count({ where: { donorId: donor.id, direction: 'HOME', status: { not: 'CANCELLED' }, createdAt: { gte: since } } }),
-    prisma.ride.count({ where: { donorId: donor.id, direction: 'TO_CENTRE', status: 'COMPLETED', completedAt: { gt: windowStart } } }),
+    prisma.ride.count({ where: { donorId: donor.id, offerId: null, direction: 'HOME', status: { not: 'CANCELLED' }, createdAt: { gte: since } } }),
+    // Rides to a hospital for a public appeal (offerId set) follow their own rules in live.ts.
+    prisma.ride.count({ where: { donorId: donor.id, offerId: null, direction: 'TO_CENTRE', status: 'COMPLETED', completedAt: { gt: windowStart } } }),
   ]);
 
   const openRide = open ? { id: open.id, number: rideNumberOf(open) } : null;
@@ -134,7 +135,7 @@ export async function rideOptions(donor: Donor, now: Date = new Date()): Promise
 
 const isBank = (role: Role): boolean => role === 'SUPER_ADMIN' || role === 'BANK_STAFF';
 
-type RideRow = Ride & { donor: { id: string; fullName: string } };
+type RideRow = Ride & { donor: { id: string; fullName: string }; offer?: { appealId: string } | null };
 
 const partnerView = (id: string) => {
   const partner = partnerById(id);
@@ -152,7 +153,10 @@ export function rideSummary(row: RideRow, viewer: { role: Role }) {
     id: row.id,
     number: rideNumberOf(row),
     direction: row.direction,
-    centre: centreView(row.centreId),
+    // A ride for a public appeal runs to the hospital named in the appeal.
+    centre: row.placeName ? { id: row.centreId, name: row.placeName, address: row.placeAddress ?? '' } : centreView(row.centreId),
+    /** Set when the ride belongs to a public appeal: the appeal's page has the live map. */
+    appealId: row.offer?.appealId ?? null,
     partner: partnerView(row.partner),
     pickupAt: row.pickupAt,
     status: row.status,
@@ -191,6 +195,7 @@ export function rideDetail(row: RideForDetail, viewer: { role: Role }) {
 
 export const rideInclude = {
   donor: { select: { id: true, fullName: true } },
+  offer: { select: { appealId: true } },
   events: { orderBy: { at: 'asc' } },
   bookedBy: { select: { fullName: true, role: true } },
 } satisfies Prisma.RideInclude;

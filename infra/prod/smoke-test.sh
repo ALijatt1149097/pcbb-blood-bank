@@ -183,6 +183,11 @@ code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appoint
 check "Appointments need a login (got $code, want 401)" same "$code" 401
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/card" || true)"
 check "A donor card needs a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/live/appeals/none" || true)"
+check "The live map of a request needs a login (got $code, want 401)" same "$code" 401
+headers="$(request --head "$base/" | tr -d '\r' || true)"
+check "Only the map pictures may come from another website" contains "$headers" "img-src 'self' data: https://tile.openstreetmap.org;"
+check "Only this site may ask for the device's location" contains "$headers" "geolocation=(self)"
 
 # Nobody holds this CNIC. The API has to ask the ID service and then refuse.
 # (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
