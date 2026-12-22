@@ -18,7 +18,7 @@ import {
 } from '../lib/matching';
 import { formatDateTime } from '../lib/format';
 import { Chip } from './supply';
-import { Alert, ButtonLink, Card } from './ui';
+import { Alert, ButtonLink, Card, Figure, Figures } from './ui';
 
 // -------------------------------------------------------------------- Labels
 
@@ -144,8 +144,16 @@ function Waiting({ count, what }: { count: number; what: string }) {
 }
 
 /** The menu entries for alerts, the family circle and thalassaemia, for whoever may open them. */
-export function MatchingLinks({ role, className }: { role: Role; className: (state: { isActive: boolean }) => string }) {
-  const inbox = useInbox(role);
+export function MatchingLinks({
+  role,
+  inbox,
+  className,
+}: {
+  role: Role;
+  /** The numbers from useInbox. The frame loads them once and shows them here and on the phone's Menu button. */
+  inbox: InboxCount;
+  className: (state: { isActive: boolean }) => string;
+}) {
   const donor = isDonorAccount(role);
   return (
     <>
@@ -233,41 +241,25 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
 export function DonorInboxNote() {
   const { user } = useAuth();
   const inbox = useInbox(user?.role);
-  if (inbox.alerts === 0 && inbox.invitations === 0) return null;
+  // Each is one line of the "waiting for you" panel on the donor's first screen.
+  const row = 'flex flex-wrap items-center justify-between gap-3 px-5 py-4';
   return (
-    <div className="mb-6 space-y-3">
+    <>
       {inbox.alerts > 0 && (
-        <Alert>
-          <strong>Blood of a group you can give is needed near you.</strong>{' '}
-          <Link to="/alerts" className="font-semibold underline">
-            See the {inbox.alerts === 1 ? 'alert' : `${inbox.alerts} alerts`} and answer
-          </Link>
-        </Alert>
+        <div role="alert" className={row}>
+          <p className="font-medium text-brand-900">Blood of a group you can give is needed near you.</p>
+          <ButtonLink to="/alerts">See the {inbox.alerts === 1 ? 'alert' : `${inbox.alerts} alerts`} and answer</ButtonLink>
+        </div>
       )}
       {inbox.invitations > 0 && (
-        <Alert kind="info">
-          <strong>You have been matched with a patient who needs blood regularly.</strong>{' '}
-          <Link to="/thalassaemia" className="font-semibold underline">
+        <div role="status" className={row}>
+          <p className="font-medium text-slate-800">You have been matched with a patient who needs blood regularly.</p>
+          <ButtonLink to="/thalassaemia" variant="secondary">
             Read the invitation
-          </Link>
-        </Alert>
+          </ButtonLink>
+        </div>
       )}
-    </div>
-  );
-}
-
-function Tile({ to, count, label, alert = false }: { to: string; count: number; label: string; alert?: boolean }) {
-  const urgent = alert && count > 0;
-  return (
-    <li>
-      <Link
-        to={to}
-        className={`block h-full rounded-xl border bg-white p-4 hover:border-brand-600 ${urgent ? 'border-red-300 border-l-4 border-l-red-700' : 'border-slate-200'}`}
-      >
-        <span className={`block text-3xl font-bold tabular-nums ${urgent ? 'text-red-800' : count > 0 ? 'text-slate-900' : 'text-slate-500'}`}>{count}</span>
-        <span className="mt-1 block text-sm font-medium text-slate-800">{label}</span>
-      </Link>
-    </li>
+    </>
   );
 }
 
@@ -278,19 +270,19 @@ export function MatchingTiles({ role }: { role: Role }) {
   if (!alerts.data && !plans.data) return null;
   return (
     <section aria-labelledby="matching-title">
-      <h2 id="matching-title" className="mb-3 text-lg font-semibold">
+      <h2 id="matching-title" className="mb-3 font-display text-xl font-bold tracking-tight text-slate-950">
         Donors and regular patients
       </h2>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {alerts.data && <Tile to="/alerts" count={alerts.data.open} label="Alerts asking donors now" />}
+      <Figures wide={4}>
+        {alerts.data && <Figure to="/alerts" count={alerts.data.open} label="Alerts asking donors now" />}
         {plans.data && (
           <>
-            <Tile to="/thalassaemia" count={plans.data.active} label="Thalassaemia patients on a plan" />
-            <Tile to="/thalassaemia" count={plans.data.dueSoon} label="Transfusions due within 7 days" />
-            <Tile to="/thalassaemia" count={plans.data.shortOfDonors} label="Patients short of regular donors" alert />
+            <Figure to="/thalassaemia" count={plans.data.active} label="Thalassaemia patients on a plan" />
+            <Figure to="/thalassaemia" count={plans.data.dueSoon} label="Transfusions due within 7 days" />
+            <Figure to="/thalassaemia" count={plans.data.shortOfDonors} label="Patients short of regular donors" alert />
           </>
         )}
-      </ul>
+      </Figures>
     </section>
   );
 }

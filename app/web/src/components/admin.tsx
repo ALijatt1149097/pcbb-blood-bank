@@ -299,7 +299,8 @@ export function ActivityTable({ lines, who = true, linkPeople = false, empty }: 
   lines: AuditLine[]; who?: boolean; linkPeople?: boolean; empty: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+    // On a phone the table scrolls sideways. A keyboard user can only scroll it if it can take the focus, so it can.
+    <div tabIndex={0} role="region" aria-label="Activity" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-100 text-slate-700">
           <tr>

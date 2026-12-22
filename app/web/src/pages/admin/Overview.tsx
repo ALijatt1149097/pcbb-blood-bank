@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { ROLE_LABELS, type Role } from '../../api';
 import { ActivityTable, AdminNav, HealthChip } from '../../components/admin';
 import { Chip } from '../../components/supply';
-import { Alert, Button, Card, PageTitle } from '../../components/ui';
+import { Alert, Button, Card, Figure, Figures, PageTitle } from '../../components/ui';
 import { CircleCheck, CirclePause, Megaphone } from 'lucide-react';
 import { durationText, sizeText, type AdminOverview } from '../../lib/admin';
 import { REPO_URL } from '../../lib/brand';
@@ -17,7 +17,8 @@ const ROLE_ORDER: Role[] = ['SUPER_ADMIN', 'BANK_STAFF', 'LAB_TECH', 'HOSPITAL_S
 /** One part of the system: its name, whether it answers, and a few facts. */
 function Part({ name, ok, problem, facts }: { name: string; ok: boolean; problem?: string | null; facts: [string, ReactNode][] }) {
   return (
-    <li className={`rounded-xl border bg-white p-4 ${ok ? 'border-slate-200' : 'border-red-300 border-l-4 border-l-red-700'}`}>
+    // One cell of the health panel. A part that is not answering says so with its chip and a line of words.
+    <li className="bg-white px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{name}</h3>
         <HealthChip ok={ok} />
@@ -31,23 +32,6 @@ function Part({ name, ok, problem, facts }: { name: string; ok: boolean; problem
           </div>
         ))}
       </dl>
-    </li>
-  );
-}
-
-/** A number with what it counts, linking to the list behind it. `alert` marks a number that should be zero. */
-function Count({ to, value, label, note, alert = false }: { to: string; value: number; label: string; note?: string; alert?: boolean }) {
-  const raised = alert && value > 0;
-  return (
-    <li>
-      <Link
-        to={to}
-        className={`block h-full rounded-xl border bg-white p-4 hover:border-brand-600 ${raised ? 'border-amber-400 border-l-4 border-l-amber-600' : 'border-slate-200'}`}
-      >
-        <span className={`block text-3xl font-bold ${value > 0 ? 'text-slate-900' : 'text-slate-500'}`}>{value.toLocaleString('en-GB')}</span>
-        <span className="mt-1 block text-sm font-medium text-slate-800">{label}</span>
-        {note && <span className="mt-0.5 block text-sm text-slate-600">{note}</span>}
-      </Link>
     </li>
   );
 }
@@ -77,7 +61,7 @@ export function AdminOverviewPage() {
               Checked {formatDateTime(data.health.checkedAt)}.{' '}
               {data.health.database.ok && data.health.idService.ok ? 'Every part is answering.' : 'One part needs attention.'}
             </p>
-            <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 md:grid-cols-3">
               <Part
                 name="Website and API"
                 ok={data.health.api.ok}
@@ -118,8 +102,8 @@ export function AdminOverviewPage() {
             <h2 id="site-title" className="mb-3 text-lg font-semibold">
               The public site right now
             </h2>
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4">
+            <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-2">
+              <li className="flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-4">
                 <span className="font-medium">Announcement on every page</span>
                 {data.site.announcementOn ? (
                   <Chip tone="blue" icon={Megaphone}>Showing</Chip>
@@ -127,7 +111,7 @@ export function AdminOverviewPage() {
                   <Chip tone="grey" icon={CirclePause}>Off</Chip>
                 )}
               </li>
-              <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4">
+              <li className="flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-4">
                 <span className="font-medium">New accounts (sign-up)</span>
                 {data.site.registrationOpen ? (
                   <Chip tone="green" icon={CircleCheck}>Open</Chip>
@@ -148,19 +132,19 @@ export function AdminOverviewPage() {
               The last 24 hours
             </h2>
             <p className="mb-3 text-sm text-slate-600">Each number opens the lines behind it in the activity log.</p>
-            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-              <Count to="/activity?group=SIGN_IN" value={data.lastDay.signIns} label="Sign-ins" />
-              <Count
+            <Figures wide={5}>
+              <Figure to="/activity?group=SIGN_IN" count={data.lastDay.signIns} label="Sign-ins" />
+              <Figure
                 to="/activity?group=SIGN_IN&problems=1"
-                value={data.lastDay.failedSignIns + data.lastDay.refusedSignIns}
+                count={data.lastDay.failedSignIns + data.lastDay.refusedSignIns}
                 label="Sign-ins refused"
                 note="Wrong password, or account off"
                 alert
               />
-              <Count to="/activity?q=identity+check" value={data.lastDay.identityFailures} label="Identity checks failed" note="Card details that did not match" alert />
-              <Count to="/activity?q=REGISTER" value={data.lastDay.newAccounts} label="New accounts" />
-              <Count to="/activity?group=ADMIN" value={data.lastDay.adminChanges} label="Admin changes" />
-            </ul>
+              <Figure to="/activity?q=identity+check" count={data.lastDay.identityFailures} label="Identity checks failed" note="Card details that did not match" alert />
+              <Figure to="/activity?q=REGISTER" count={data.lastDay.newAccounts} label="New accounts" />
+              <Figure to="/activity?group=ADMIN" count={data.lastDay.adminChanges} label="Admin changes" />
+            </Figures>
           </section>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -236,14 +220,14 @@ export function AdminOverviewPage() {
             <h2 id="records-title" className="mb-3 text-lg font-semibold">
               What PCBB holds
             </h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <Count to="/admin/hospitals" value={data.records.hospitals} label="Hospitals" />
-              <Count to="/donors" value={data.records.donors} label="Donors" />
-              <Count to="/donors" value={data.records.donations} label="Donations" />
-              <Count to="/stock?view=all" value={data.records.bags} label="Blood bags" />
-              <Count to="/requests?view=all" value={data.records.requests} label="Hospital requests" />
-              <Count to="/activity" value={data.records.auditLines} label="Activity log lines" />
-            </ul>
+            <Figures wide={6}>
+              <Figure to="/admin/hospitals" count={data.records.hospitals} label="Hospitals" />
+              <Figure to="/donors" count={data.records.donors} label="Donors" />
+              <Figure to="/donors" count={data.records.donations} label="Donations" />
+              <Figure to="/stock?view=all" count={data.records.bags} label="Blood bags" />
+              <Figure to="/requests?view=all" count={data.records.requests} label="Hospital requests" />
+              <Figure to="/activity" count={data.records.auditLines} label="Activity log lines" />
+            </Figures>
           </section>
 
           <section aria-labelledby="changes-title">

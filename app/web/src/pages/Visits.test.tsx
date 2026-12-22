@@ -205,6 +205,43 @@ describe('who gets which screens', () => {
     expect(lines()).not.toContain('POST /card/scan');
   });
 
+  it('sorts a donor\'s menu into a few named groups, so nobody reads fourteen links in a row', async () => {
+    open('/appointments', sara, { 'GET /appointments/mine': mine() });
+    await title('My appointments');
+    const menu = within(screen.getByRole('navigation', { name: 'Main' }));
+    const groups = menu.getAllByRole('group');
+    expect(groups.map((group) => group.getAttribute('aria-labelledby')).map((id) => document.getElementById(id!)!.textContent)).toEqual(['Give blood', 'Help someone', 'Yours']);
+    expect(within(menu.getByRole('group', { name: 'Give blood' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Appointments', 'Drives', 'Rides', 'Map']);
+    expect(within(menu.getByRole('group', { name: 'Yours' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['My card', 'Rewards', 'Gifts', 'Community']);
+    // No group holds more than six links.
+    for (const group of groups) expect(within(group).getAllByRole('link').length).toBeLessThanOrEqual(6);
+  });
+
+  it('gives staff their own groups, with the blood itself first', async () => {
+    open('/appointments', bank, { 'GET /appointments/centres': centres, 'GET /appointments?centre=LHE': dayList });
+    await title('Appointments');
+    const menu = within(screen.getByRole('navigation', { name: 'Main' }));
+    expect(within(menu.getByRole('group', { name: 'Blood' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Donors', 'Stock', 'Requests', 'Forecast']);
+    expect(menu.getByRole('group', { name: 'Donor visits' })).toBeInTheDocument();
+    expect(menu.getByRole('group', { name: 'Urgent needs' })).toBeInTheDocument();
+    expect(menu.queryByRole('group', { name: 'Yours' })).not.toBeInTheDocument();
+  });
+
+  it('folds the menu behind a Menu button on a phone, and Escape or choosing a link folds it again', async () => {
+    open('/appointments', sara, { 'GET /appointments/mine': mine() });
+    await title('My appointments');
+    const button = screen.getByRole('button', { name: /Menu/ });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveAttribute('aria-controls', screen.getByRole('navigation', { name: 'Main' }).id);
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(button);
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'My card' }));
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'));
+  });
+
   it('gives the lab none of it', async () => {
     const { lines } = open('/card', lab, {});
     await screen.findByRole('navigation', { name: 'Main' });

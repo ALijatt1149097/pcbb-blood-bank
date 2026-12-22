@@ -156,7 +156,7 @@ export function ShareAppeal({ appeal }: { appeal: Appeal }) {
  * One line on the dashboard about the public appeals: whatever concerns the
  * person who is signed in. It shows nothing when there is nothing to say.
  */
-export function AppealsNote() {
+export function AppealsNote({ row = false }: { row?: boolean } = {}) {
   const { user } = useAuth();
   const wanted = user ? hasOwnAppeals(user.role) || canOverseeAppeals(user.role) : false;
   const counts = useLoad<AppealCounts>(wanted ? '/appeals/summary' : null).data;
@@ -189,7 +189,12 @@ export function AppealsNote() {
   return (
     <aside
       aria-label="Public appeals"
-      className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 ${line.alert ? 'border-l-4 border-brand-300 border-l-brand-700' : 'border-slate-200'}`}
+      // As a `row` it is one line of the panel the dashboard draws around it, so it brings no frame of its own.
+      className={
+        row
+          ? 'flex flex-wrap items-center justify-between gap-3 px-5 py-4'
+          : `mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 ${line.alert ? 'border-l-4 border-brand-300 border-l-brand-700' : 'border-slate-200'}`
+      }
     >
       <p className={`font-medium ${line.alert ? 'text-brand-900' : 'text-slate-800'}`}>{line.text}</p>
       <ButtonLink to={line.to} variant={line.alert ? 'primary' : 'secondary'}>

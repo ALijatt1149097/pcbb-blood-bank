@@ -40,7 +40,7 @@ export function MyCare() {
       <h2 id="care-title" className="sr-only">
         Rides and gifts
       </h2>
-      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
         {ride ? (
           <Row
             to={`/rides/${ride.id}`}
