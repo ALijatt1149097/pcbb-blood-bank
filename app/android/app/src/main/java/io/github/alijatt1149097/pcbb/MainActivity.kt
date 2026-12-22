@@ -289,7 +289,6 @@ class MainActivity : AppCompatActivity() {
         if (forgetHistoryOnArrival) {
             forgetHistoryOnArrival = false
             web.clearHistory()
-            goBackInPage.isEnabled = false
         }
         cover.isVisible = false
         refresh.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
@@ -388,14 +387,12 @@ class MainActivity : AppCompatActivity() {
         /** The server has answered and the page is being put in place. */
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             if (belongsToSite(url)) main.removeCallbacks(giveUpWaiting)
-            goBackInPage.isEnabled = view.canGoBack()
         }
 
         override fun onPageCommitVisible(view: WebView, url: String?) = pageArrived(url)
 
         override fun onPageFinished(view: WebView, url: String?) {
             refresh.isRefreshing = false
-            goBackInPage.isEnabled = view.canGoBack()
             // Older web engines cannot add the helpers before the page starts. Add them now.
             if (bridgeInstalled && helperScript == null && belongsToSite(url)) view.evaluateJavascript(helperSource, null)
             pageArrived(url)
@@ -429,7 +426,6 @@ class MainActivity : AppCompatActivity() {
             webAlive = false
             (web.parent as? ViewGroup)?.removeView(web)
             web.destroy()
-            goBackInPage.isEnabled = false
             // Killed to free memory: simply start again. A real crash: say so, and let the person decide.
             if (detail.didCrash()) showProblem(Problem.ENGINE_STOPPED) else main.post { if (!isDestroyed) recreate() }
             return true
@@ -447,15 +443,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Back goes to the previous PCBB page. On the first page it leaves the app, as usual. */
-    private val goBackInPage = object : OnBackPressedCallback(false) {
+    /**
+     * Back goes to the previous PCBB page. On the first page it leaves the app, as usual.
+     * The question "is there a page to go back to?" is asked at the moment Back is
+     * pressed, because the site changes screens without loading a new page.
+     */
+    private val goBackInPage = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             if (webAlive && web.canGoBack()) {
                 if (screen == Screen.PROBLEM) showLoading()
                 web.goBack()
             } else {
-                isEnabled = false
-                onBackPressedDispatcher.onBackPressed()
+                finish()
             }
         }
     }

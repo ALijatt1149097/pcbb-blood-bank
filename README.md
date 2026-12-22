@@ -21,6 +21,7 @@ A blood bank management system: a web app that connects hospitals, a central blo
 | --- | --- |
 | `app/web` | React + TypeScript front end |
 | `app/api` | Node.js + Express API, Prisma, PostgreSQL |
+| `app/android` | The Android app (Kotlin). It shows the live site, see `docs/ANDROID-APP.md` |
 | `services/fake-nadra` | Simulated national ID lookup service (fake data) |
 | `services/fake-pay` | Simulated payment gateway (test cards only) |
 | `infra/prod` | The live Docker setup: HTTPS, deploy, backup and check scripts |

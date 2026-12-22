@@ -135,9 +135,6 @@ tap "Sign in"
 wait_for "Password" 30
 shot 02-sign-in-page
 adb shell input keyevent KEYCODE_BACK
-sleep 4
-# If the on-screen keyboard was open, the first Back only closed it.
-if screen_text | grep -qiF "Password"; then adb shell input keyevent KEYCODE_BACK; fi
 wait_for "Become a donor" 30
 running "$DEBUG_ID" || fail "Back closed the app instead of going back one page"
 
