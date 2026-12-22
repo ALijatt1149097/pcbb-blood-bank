@@ -51,13 +51,14 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Hospital requests: a ward asks for blood for a patient, the blood bank approves and reserves the oldest suitable bags, sends them, and the ward confirms delivery. A hospital sees only its own requests
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request
-- 126 automated API tests and 84 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
+- Donor rides and thank-you gifts: a donor books a free ride to the donation centre and home and follows it on screen, and gets a fruit basket voucher after donating, which a partner shop checks and marks as collected. The ride companies and shops are simulated
+- 176 automated API tests and 135 web tests (including accessibility checks of the home page, the donor guide and the stock, request, ride and gift screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: simulated payment, screens to manage staff accounts. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Donor rides and thank-you gifts are in [`docs/software-engineering/RIDES-AND-GIFTS.md`](docs/software-engineering/RIDES-AND-GIFTS.md).
 
 ## Run it with Docker (easiest)
 

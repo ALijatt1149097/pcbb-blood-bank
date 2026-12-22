@@ -7,8 +7,9 @@
 # the security headers are on, the home page gets its totals, data is locked
 # without a login, a made-up person cannot create an account, and (when you
 # give the demo password) that signing in, reading donors, a donor's own
-# record, the blood stock and hospital requests work, and that one hospital
-# is not shown another hospital's requests.
+# record, the blood stock and hospital requests work, that one hospital
+# is not shown another hospital's requests, and that donor rides, thank-you
+# gifts and the partner shop till answer to the right people only.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -93,6 +94,10 @@ code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/stock/s
 check "Blood stock needs a login (got $code, want 401)" same "$code" 401
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/requests" || true)"
 check "Hospital requests need a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/rides" || true)"
+check "Donor rides need a login (got $code, want 401)" same "$code" 401
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/gifts" || true)"
+check "Thank-you gifts need a login (got $code, want 401)" same "$code" 401
 
 # Nobody holds this CNIC. The API has to ask the ID service and then refuse.
 # (429 means the guess limit for this CNIC is already reached, which is also a refusal.)
@@ -126,6 +131,16 @@ if [[ -n "$password" ]]; then
   body="$(request --cookie "$jar" "$base/api/requests?view=all" || true)"
   check "The blood bank sees the requests of every hospital" contains "$body" '"hospital":"Rehman Medical Centre"'
 
+  # Donor rides and thank-you gifts, as the blood bank sees them: every ride,
+  # every gift, and never the code that collects a gift.
+  body="$(request --cookie "$jar" "$base/api/rides?view=all" || true)"
+  check "The blood bank sees donor rides" contains "$body" '"number":"RIDE-'
+  body="$(request --cookie "$jar" "$base/api/gifts?view=all" || true)"
+  check "The blood bank sees thank-you gifts" contains "$body" '"number":"GIFT-'
+  check "The blood bank is not shown gift codes" lacks "$body" 'FRUIT-'
+  code="$(status /api/gifts/till)"
+  check "The blood bank cannot use a shop till (got $code, want 403)" same "$code" 403
+
   # The demo donor signs in and sees their own donation history, and
   # nothing of the stock or the requests.
   sign_in donor@pcbb.test
@@ -135,6 +150,12 @@ if [[ -n "$password" ]]; then
   check "A donor is refused the blood stock (got $code, want 403)" same "$code" 403
   code="$(status /api/requests)"
   check "A donor is refused the hospital requests (got $code, want 403)" same "$code" 403
+  body="$(request --cookie "$jar" "$base/api/rides/options" || true)"
+  check "A donor is told which free rides they can book" contains "$body" '"partners":[{'
+  body="$(request --cookie "$jar" "$base/api/gifts" || true)"
+  check "A donor is told where to collect a thank-you gift" contains "$body" '"shops":[{'
+  code="$(status /api/gifts/till)"
+  check "A donor cannot use a shop till (got $code, want 403)" same "$code" 403
 
   # A hospital sees its own requests and not those of another hospital. It
   # is told how much blood there is, but not about single bags.
@@ -144,6 +165,17 @@ if [[ -n "$password" ]]; then
   check "A hospital is not shown another hospital's requests" lacks "$body" 'Rehman Medical Centre'
   code="$(status /api/stock/units)"
   check "A hospital cannot look at single bags (got $code, want 403)" same "$code" 403
+
+  # A partner fruit shop gets its till and nothing else.
+  sign_in shop@pcbb.test
+  body="$(request --cookie "$jar" "$base/api/gifts/till" || true)"
+  check "A partner shop opens its gift till" contains "$body" '"shop":{'
+  code="$(status /api/donors)"
+  check "A partner shop is refused donor data (got $code, want 403)" same "$code" 403
+  code="$(status /api/rides)"
+  check "A partner shop is refused donor rides (got $code, want 403)" same "$code" 403
+  code="$(status /api/gifts)"
+  check "A partner shop is refused the list of gifts (got $code, want 403)" same "$code" 403
 else
   echo "  skip  Sign-in checks (no demo password given)"
 fi

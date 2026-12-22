@@ -151,6 +151,8 @@ A hospital sees only its own requests. The API adds "and the hospital is yours" 
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](software-engineering/STOCK-AND-REQUESTS.md).
 
+A donor can also book a free ride to the donation centre and home, and gets a thank-you gift after donating, which a partner fruit shop hands over against a one-time code. The ride companies and the shops are simulated inside the app. See [`docs/software-engineering/RIDES-AND-GIFTS.md`](software-engineering/RIDES-AND-GIFTS.md).
+
 ## How personal data is protected
 
 A CNIC, a phone number and an address are personal data. If the database were copied by an attacker, we do not want them readable. So before saving, the API **encrypts** them: it scrambles them with a secret key that is kept outside the database. In the tables these columns end in `Enc`, and they look like `v1.vQRy_H-CcJ…`.
@@ -215,7 +217,7 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts`, `seed-supply.ts` | Create the demo data: accounts and donors, then stock and requests |
-| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts` | Automated tests of the API |
+| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts`, `rides.test.ts`, `gifts.test.ts` | Automated tests of the API |
 | `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including accessibility checks of the home page, the donor guide and the stock and request screens |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
 | `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |
