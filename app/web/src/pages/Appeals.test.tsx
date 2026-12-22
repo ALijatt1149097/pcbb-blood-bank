@@ -134,8 +134,9 @@ describe('The public board of appeals', () => {
     // A bag was already given for the second one: the row says what is still missing.
     expect(screen.getByRole('link', { name: /1 bag of B\+ at Rehman Medical Centre/ })).toBeVisible();
     expect(screen.getByText('12')).toBeVisible();
-    // Reading the board asks for nothing that needs a login.
-    expect(lines().filter((line) => line !== 'GET /auth/session' && line !== 'GET /appeals')).toEqual([]);
+    // Reading the board asks for nothing that needs a login. (/public/site is
+    // the site-wide announcement, which every visitor may read.)
+    expect(lines().filter((line) => !['GET /auth/session', 'GET /appeals', 'GET /public/site'].includes(line))).toEqual([]);
   });
 
   it('is in the public menu, marked as the page you are on', async () => {

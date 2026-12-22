@@ -448,6 +448,27 @@ describe('turning an account off and on', () => {
     expect((await call(admin, 'post', `/api/admin/users/${person.id}/enable`)).status).toBe(409);
   });
 
+  it('lists and counts a partner shop account, and can turn it off, but never re-assigns it', async () => {
+    const shop = await prisma.partnerShop.create({ data: { name: 'Test Fruit Shop', city: 'Lahore', area: 'Model Town', address: '1 Test Road' } });
+    const keeper = await prisma.user.create({
+      data: { email: 'shop@test.local', fullName: 'Sami Shop', role: 'PARTNER_SHOP', passwordHash: await bcrypt.hash(PASSWORD, 4), shopId: shop.id },
+    });
+    expect((await call(admin, 'get', '/api/admin/overview')).body.accounts.byRole.PARTNER_SHOP).toBe(1);
+    const list = await call(admin, 'get', '/api/admin/users?role=PARTNER_SHOP');
+    expect(list.body.items.map((u: { email: string }) => u.email)).toEqual(['shop@test.local']);
+
+    for (const body of [{ role: 'BANK_STAFF' }, { fullName: 'Someone Else' }]) {
+      const res = await call(admin, 'patch', `/api/admin/users/${keeper.id}`, body);
+      expect(res.status).toBe(422);
+      expect(res.body.error).toMatch(/partner shop/);
+    }
+    expect((await call(admin, 'post', '/api/admin/users', { fullName: 'New Shop', email: 'shop2@test.local', role: 'PARTNER_SHOP' })).status).toBe(400);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: keeper.id } })).toMatchObject({ role: 'PARTNER_SHOP', shopId: shop.id });
+
+    expect((await call(admin, 'post', `/api/admin/users/${keeper.id}/disable`, { reason: 'Shop closed' })).status).toBe(200);
+    expect((await call(request(app), 'post', '/api/auth/login', { email: 'shop@test.local', password: PASSWORD })).status).toBe(403);
+  });
+
   it('can turn a donor account off', async () => {
     const donor = await prisma.user.findUniqueOrThrow({ where: { email: 'donor@test.local' } });
     const agent = await signIn('donor@test.local');

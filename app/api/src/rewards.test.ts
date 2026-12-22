@@ -37,7 +37,7 @@ describe('points and levels', () => {
   });
 
   it('gives 100 points for a donation and 20 more when the visit was booked', () => {
-    expect(POINTS).toEqual({ DONATION: 100, KEPT_VISIT: 20 });
+    expect(POINTS).toMatchObject({ DONATION: 100, KEPT_VISIT: 20 });
     expect(rewardsFrom(facts(['2026-01-10'])).points).toBe(100);
     expect(rewardsFrom(facts(['2026-01-10+'])).points).toBe(120);
     expect(rewardsFrom(facts(['2025-01-10', '2025-06-10+', '2026-01-10#'])).points).toBe(340);
@@ -178,6 +178,28 @@ describe('a donor looks at their rewards', () => {
     for (const path of ['/api/rewards/all', '/api/rewards/top', `/api/rewards/${bilal.donor.id}`]) {
       expect((await donor.get(path)).status, path).toBe(404);
     }
+  });
+
+  it('counts invite points towards the level, in date order', () => {
+    const invited = { on: '2026-02-01', points: 50, why: 'A friend you invited gave blood' };
+    const rewards = rewardsFrom({ ...facts(['2026-01-10', '2026-06-10']), extras: [invited, { ...invited, on: '2026-03-01' }] });
+    expect(rewards.points).toBe(300);
+    expect(rewards.donations).toBe(2);
+    // 100 + 50 + 50 + 100: Silver (300) is reached with the second donation, not before.
+    expect(rewards.level).toMatchObject({ id: 'SILVER', reachedOn: '2026-06-10' });
+    expect(rewards.history.map((line) => line.points)).toEqual([100, 50, 50, 100]);
+  });
+
+  it('gives a donor the points for a friend they invited who gave blood', async () => {
+    await giveBlood(sana.donor.id, 200);
+    await prisma.referral.create({ data: { inviterId: sana.donor.id, inviteeId: bilal.donor.id, createdAt: new Date(Date.now() - 100 * 86400000) } });
+    await giveBlood(bilal.donor.id, 30);
+    expect((await rewardsFor(sana.donor.id))?.points).toBe(150);
+    // Bilal joined through the invite: 100 for the donation and 50 as a welcome.
+    expect((await rewardsFor(bilal.donor.id))?.points).toBe(150);
+    const shown = (await (await signIn(sana.email)).get('/api/rewards')).body;
+    expect(shown).toMatchObject({ points: 150, pointRules: { invitedFriend: 50, joinedByInvite: 50 } });
+    await prisma.referral.deleteMany();
   });
 
   it('answers "no such donor" for other code that asks about someone unknown', async () => {

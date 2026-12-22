@@ -31,6 +31,7 @@ vi.mock('./lib/nadra.js', async (original) => {
 const { createApp } = await import('./app.js');
 const { prisma } = await import('./lib/prisma.js');
 const { forgetGoogleKeys } = await import('./lib/google.js');
+const { siteSettings } = await import('./lib/settings.js');
 const { card, people } = await import('./test-support/fakeNadra.js');
 const { emptyDatabase } = await import('./test-support/db.js');
 const app = createApp();
@@ -777,5 +778,44 @@ describe('limits', () => {
     }
     expect(statuses.slice(0, 30).every((s) => s === 302)).toBe(true);
     expect(statuses.slice(30)).toEqual([429, 429]);
+  });
+});
+
+describe('together with the admin control panel', () => {
+  afterAll(async () => {
+    await prisma.setting.deleteMany();
+    siteSettings.forget();
+  });
+
+  it('does not open an account that an administrator turned off', async () => {
+    // Bilal's account is connected to Google (see above). An administrator turns it off.
+    await prisma.user.update({ where: { email: 'bilal@example.test' }, data: { disabledAt: new Date(), disabledReason: 'test' } });
+    const agent = request.agent(app);
+    const res = await throughGoogle(agent, bilal);
+    expect(res.headers.location).toBe('/login?google=turned_off');
+    expect(await whoAmI(agent)).toBeNull();
+    expect((await lastAudit('LOGIN_REFUSED'))?.detail).toMatch(/turned off/);
+    await prisma.user.update({ where: { email: 'bilal@example.test' }, data: { disabledAt: null, disabledReason: null } });
+    expect((await throughGoogle(request.agent(app), bilal)).headers.location).toBe('/dashboard');
+  });
+
+  it('does not connect Google to an account that is turned off', async () => {
+    await prisma.user.update({ where: { email: 'hira.g@gmail.com' }, data: { disabledAt: new Date() } });
+    const agent = await arriveNew({ ...stranger, sub: 'google-sub-for-the-off-test' });
+    const res = await post(agent, '/api/auth/google/connect', { email: 'hira.g@gmail.com', password: GOOD_PASSWORD });
+    expect(res.status).toBe(403);
+    expect(await whoAmI(agent)).toBeNull();
+    await prisma.user.update({ where: { email: 'hira.g@gmail.com' }, data: { disabledAt: null } });
+  });
+
+  it('creates no account through Google while sign-up is paused', async () => {
+    await prisma.setting.create({ data: { key: 'registration', value: JSON.stringify({ open: false, message: 'Back on Monday' }) } });
+    siteSettings.forget();
+    const agent = await arriveNew({ ...stranger, sub: 'google-sub-for-the-paused-test', email: 'paused.tester@gmail.com' });
+    const before = await prisma.user.count();
+    const res = await post(agent, '/api/auth/google/register', newPerson(people.usman));
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ code: 'REGISTRATION_PAUSED', error: 'Back on Monday' });
+    expect(await prisma.user.count()).toBe(before);
   });
 });
