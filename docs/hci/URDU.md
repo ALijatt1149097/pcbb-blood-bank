@@ -32,7 +32,9 @@ PCBB can be read in English or in Urdu. This page explains how that works, what 
 | Admin panel and activity log | The admin control panel (overview and system health, accounts, one account, adding a staff account, hospitals, site settings) and the activity log with its filters and the names of what happened |
 | Messages | Mistakes in forms, and the server's sign-in, sign-up and account messages |
 
-**Every screen is in Urdu now**, for visitors, donors, staff, hospitals, the lab, partner shops, auditors and admins. A few small things are still in English: the alert message each donor gets and some error sentences on staff screens (both are written by the server), the detail column of the activity log, the ready-made WhatsApp share messages, and names typed by people.
+**Every screen is in Urdu now**, for visitors, donors, staff, hospitals, the lab, partner shops, auditors and admins. The sentences the server sends (mistakes, refusals and the alert message each donor gets) and the ready-made WhatsApp messages are in Urdu too. A few small things are still in English: the detail column of the activity log, four server sentences that name a form field ("Enter the ..."), and names typed by people.
+
+Server sentences are written in English on the server. A sentence with no changing part is looked up as it is. One with a changing part (a number, a date, a blood group) is matched by its shape in `app/web/src/lib/serverWords.ts`. A sentence added to the server later shows in English until its Urdu is added.
 
 A screen added later, and not translated yet, is not shown half and half. It stays wholly in English and left to right, inside the Urdu menu, with one line in Urdu at the top that says so. Mixing the two would mirror English sentences and tables, which is harder to read than plain English.
 

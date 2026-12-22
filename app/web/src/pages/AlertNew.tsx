@@ -2,6 +2,7 @@
 // an urgent hospital request, which fills it in), sees how many donors it
 // would reach and the exact words they would get, and only then sends.
 import { rich, t } from '../lib/i18n';
+import { serverText } from '../lib/serverWords';
 import { ltr } from '../lib/compatibility';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -62,7 +63,7 @@ function Reach({ preview }: { preview: AlertPreview }) {
       </ul>
       <div>
         <h3 className="font-semibold">{t('The words each donor gets')}</h3>
-        <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800"><bdi className="block">{preview.message}</bdi></p>
+        <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{serverText(preview.message) === preview.message ? <bdi className="block">{preview.message}</bdi> : serverText(preview.message)}</p>
         <p className="mt-1 text-slate-600">{t('Nothing about the patient is in it.')}</p>
       </div>
     </div>

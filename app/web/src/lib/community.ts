@@ -149,11 +149,11 @@ export function dropInvite(): void {
 export const whatsAppLink = (text: string): string => `https://wa.me/?text=${encodeURIComponent(text)}`;
 
 export const inviteMessage = (code: string, friendPoints: number): string =>
-  `I give blood with PCBB. Join me: it takes a few minutes to sign up, and we each earn ${friendPoints} points when you first give blood. ${inviteLink(code)}`;
+  t('I give blood with PCBB. Join me: it takes a few minutes to sign up, and we each earn {points} points when you first give blood. {link}', { points: friendPoints, link: inviteLink(code) });
 
 /** The city only: the message is going out to other people, so it says less than the donor's own screen. */
 export const impactMessage = (update: Pick<ImpactUpdate, 'city'>, code: string): string =>
-  `Blood I gave has reached a hospital in ${update.city}. If you can give blood too, join me on PCBB: ${inviteLink(code)}`;
+  t('Blood I gave has reached a hospital in {city}. If you can give blood too, join me on PCBB: {link}', { city: update.city, link: inviteLink(code) });
 
 // ------------------------------------------------------------- Small helpers
 
