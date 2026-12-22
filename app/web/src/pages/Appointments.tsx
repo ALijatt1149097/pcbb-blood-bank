@@ -1,6 +1,8 @@
 // Appointments. A donor sees their own visits here: the one ahead and the
 // ones behind. Blood bank staff see the day's list for a centre and check
 // people in. Auditors may read that list.
+import { rich, t } from '../lib/i18n';
+import { reasonText } from '../components/DonorRecord';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { CalendarPlus, MapPin, ScanLine } from 'lucide-react';
@@ -10,7 +12,7 @@ import { Alert, BloodBadge, Button, ButtonLink, Card, Field, PageTitle, Select }
 import { BeforeYouCome, VisitChip } from '../components/visits';
 import { formatDate } from '../lib/format';
 import { useLoad } from '../lib/hooks';
-import { calendarFile, clockText, dayLong, dayShort, saveFile, shiftDay, timeText } from '../lib/visits';
+import { bookingReason, calendarFile, clockText, dayLong, dayShort, saveFile, shiftDay, timeText } from '../lib/visits';
 
 // ------------------------------------------------------- A donor's own visits
 
@@ -35,10 +37,10 @@ function NextVisit({ visit, onChanged }: { visit: Visit; onChanged: () => void }
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Your next visit</h2>
+          <h2 className="text-lg font-semibold">{t('Your next visit')}</h2>
           <p className="mt-2 font-display text-3xl font-bold tracking-tight">{dayLong(visit.day)}</p>
           <p className="mt-1 text-xl font-semibold text-brand-700">
-            {timeText(visit.slot)} to {timeText(visit.slotEnds)}
+            {t('{from} to {to}', { from: timeText(visit.slot), to: timeText(visit.slotEnds) })}
           </p>
         </div>
         <VisitChip status={visit.status} />
@@ -46,13 +48,13 @@ function NextVisit({ visit, onChanged }: { visit: Visit; onChanged: () => void }
       <p className="mt-4 flex items-start gap-2">
         <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-slate-600" aria-hidden="true" />
         <span>
-          <span className="block font-semibold">{visit.centre.name}</span>
-          <span className="block text-slate-700">{visit.centre.address}</span>
+          <span className="block font-semibold"><bdi>{visit.centre.name}</bdi></span>
+          <span className="block text-slate-700"><bdi>{visit.centre.address}</bdi></span>
         </span>
       </p>
       <p className="mt-3 text-sm text-slate-600">
-        Appointment <span className="font-medium tabular-nums text-slate-800">{visit.number}</span>
-        {visit.bookedByStaff && '. Booked for you by the blood bank staff.'}
+        {rich('Appointment {number}', { number: <bdi className="font-medium tabular-nums text-slate-800">{visit.number}</bdi> })}
+        {visit.bookedByStaff && <>. {t('Booked for you by the blood bank staff.')}</>}
       </p>
 
       {error && (
@@ -62,36 +64,36 @@ function NextVisit({ visit, onChanged }: { visit: Visit; onChanged: () => void }
       )}
 
       {visit.status === 'ARRIVED' ? (
-        <p className="mt-4 text-sm text-slate-700">You are checked in. The staff will call you when a chair is free.</p>
+        <p className="mt-4 text-sm text-slate-700">{t('You are checked in. The staff will call you when a chair is free.')}</p>
       ) : confirming ? (
         // The question is asked in place, next to the visit it is about, with the safe answer as easy to reach as the other.
-        <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4" role="group" aria-label="Cancel this visit?">
-          <p className="font-semibold text-amber-950">Cancel this visit?</p>
-          <p className="mt-1 text-sm text-amber-950">Your place goes back to other donors. You can book a new visit at any time.</p>
+        <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4" role="group" aria-label={t('Cancel this visit?')}>
+          <p className="font-semibold text-amber-950">{t('Cancel this visit?')}</p>
+          <p className="mt-1 text-sm text-amber-950">{t('Your place goes back to other donors. You can book a new visit at any time.')}</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Button type="button" onClick={cancel} disabled={busy}>
-              {busy ? 'Cancelling…' : 'Yes, cancel it'}
+              {busy ? t('Cancelling…') : t('Yes, cancel it')}
             </Button>
             <Button type="button" variant="secondary" onClick={() => setConfirming(false)} disabled={busy}>
-              Keep my visit
+              {t('Keep my visit')}
             </Button>
           </div>
         </div>
       ) : (
         <div className="mt-5 flex flex-wrap gap-3">
-          <ButtonLink to="/card">Show my donor card</ButtonLink>
+          <ButtonLink to="/card">{t('Show my donor card')}</ButtonLink>
           {visit.can.move && (
             <ButtonLink to={`/appointments/new?move=${visit.id}`} variant="secondary">
-              Change day or time
+              {t('Change day or time')}
             </ButtonLink>
           )}
           <Button type="button" variant="secondary" onClick={() => saveFile(`pcbb-${visit.number}.ics`, calendarFile(visit), 'text/calendar')}>
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-            Add to my calendar
+            {t('Add to my calendar')}
           </Button>
           {visit.can.cancel && (
             <Button type="button" variant="secondary" onClick={() => setConfirming(true)}>
-              Cancel visit
+              {t('Cancel visit')}
             </Button>
           )}
         </div>
@@ -109,19 +111,19 @@ function MyAppointments() {
 
   return (
     <>
-      <PageTitle title="My appointments">{data?.booking.allowed && <ButtonLink to="/appointments/new">Book a visit</ButtonLink>}</PageTitle>
+      <PageTitle title={t('My appointments')}>{data?.booking.allowed && <ButtonLink to="/appointments/new">{t('Book a visit')}</ButtonLink>}</PageTitle>
       {visits.error && <Alert>{visits.error}</Alert>}
-      {!data && !visits.error && <p className="text-slate-600">Loading your appointments…</p>}
+      {!data && !visits.error && <p className="text-slate-600">{t('Loading your appointments…')}</p>}
       {data && (
         <div className="space-y-6">
           <div role="status" className="space-y-3 empty:hidden">
             {data.upcoming && (done.booked === data.upcoming.id || done.moved === data.upcoming.id) && (
               <Alert kind="success">
-                <strong>{done.moved ? 'Your visit was changed.' : 'Your visit is booked.'}</strong> {dayLong(data.upcoming.day)} at {timeText(data.upcoming.slot)},{' '}
-                {data.upcoming.centre.name}. We look forward to seeing you.
+                <strong>{done.moved ? t('Your visit was changed.') : t('Your visit is booked.')}</strong>{' '}
+                {t('{day} at {time}, {centre}. We look forward to seeing you.', { day: dayLong(data.upcoming.day), time: timeText(data.upcoming.slot), centre: data.upcoming.centre.name })}
               </Alert>
             )}
-            {cancelled && !data.upcoming && <Alert kind="success">Your visit was cancelled. Thank you for telling us in time.</Alert>}
+            {cancelled && !data.upcoming && <Alert kind="success">{t('Your visit was cancelled. Thank you for telling us in time.')}</Alert>}
           </div>
 
           {data.upcoming ? (
@@ -133,41 +135,41 @@ function MyAppointments() {
                   visits.reload();
                 }}
               />
-              <Card title="Before you come">
+              <Card title={t('Before you come')}>
                 <BeforeYouCome />
               </Card>
             </div>
           ) : (
             <Card>
-              <h2 className="text-lg font-semibold">You have no visit booked</h2>
+              <h2 className="text-lg font-semibold">{t('You have no visit booked')}</h2>
               {data.booking.allowed ? (
                 <>
-                  <p className="mt-1 text-slate-700">Choose a centre, a day and a time. It takes about a minute, and you can change or cancel it later.</p>
+                  <p className="mt-1 text-slate-700">{t('Choose a centre, a day and a time. It takes about a minute, and you can change or cancel it later.')}</p>
                   <div className="mt-4">
-                    <ButtonLink to="/appointments/new">Book a visit</ButtonLink>
+                    <ButtonLink to="/appointments/new">{t('Book a visit')}</ButtonLink>
                   </div>
                 </>
               ) : (
-                <p className="mt-1 text-slate-700">{(data.booking.reason ?? '').replace(/\d{4}-\d{2}-\d{2}/g, (d) => formatDate(d))}.</p>
+                <p className="mt-1 text-slate-700">{bookingReason(data.booking.reason, reasonText)}.</p>
               )}
             </Card>
           )}
 
           <section aria-labelledby="past-visits">
             <h2 id="past-visits" className="mb-3 text-lg font-semibold">
-              Earlier visits
+              {t('Earlier visits')}
             </h2>
             {data.past.length === 0 ? (
-              <p className="text-sm text-slate-600">None yet. Visits you have finished, missed or cancelled are listed here.</p>
+              <p className="text-sm text-slate-600">{t('None yet. Visits you have finished, missed or cancelled are listed here.')}</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-left text-sm">
+                <table className="w-full text-start text-sm">
                   <thead className="bg-slate-100 text-slate-700">
                     <tr>
-                      <th scope="col" className="px-4 py-2">Day</th>
-                      <th scope="col" className="px-4 py-2">Time</th>
-                      <th scope="col" className="px-4 py-2">Centre</th>
-                      <th scope="col" className="px-4 py-2">What happened</th>
+                      <th scope="col" className="px-4 py-2">{t('Day')}</th>
+                      <th scope="col" className="px-4 py-2">{t('Time')}</th>
+                      <th scope="col" className="px-4 py-2">{t('Centre')}</th>
+                      <th scope="col" className="px-4 py-2">{t('What happened')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -175,7 +177,7 @@ function MyAppointments() {
                       <tr key={visit.id} className="border-t border-slate-200">
                         <td className="whitespace-nowrap px-4 py-2 font-medium">{formatDate(visit.day)}</td>
                         <td className="whitespace-nowrap px-4 py-2 tabular-nums">{timeText(visit.slot)}</td>
-                        <td className="px-4 py-2">{visit.centre.name}</td>
+                        <td className="px-4 py-2"><bdi>{visit.centre.name}</bdi></td>
                         <td className="px-4 py-2">
                           <VisitChip status={visit.status} />
                         </td>
@@ -252,7 +254,7 @@ function VisitRow({ visit, onDone }: { visit: Visit; onDone: (message: string) =
           {visit.can.arrive && action('arrive', 'Check in', `${name} is checked in.`, true)}
           {visit.can.undoArrive && visit.donor && (
             <Link to={`/donors/${visit.donor.id}`} className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
-              Record donation
+              {t('Record donation')}
             </Link>
           )}
           {visit.can.defer && action('defer', 'Did not give', `Noted: ${name} came but did not give blood today.`)}
@@ -287,15 +289,15 @@ function DayAppointments() {
   const counts = data?.counts;
   return (
     <>
-      <PageTitle title="Appointments">
+      <PageTitle title={t('Appointments')}>
         {desk && (
           <div className="flex flex-wrap gap-3">
             <ButtonLink to="/desk">
               <ScanLine className="h-4 w-4" aria-hidden="true" />
-              Scan a donor card
+              {t('Scan a donor card')}
             </ButtonLink>
             <ButtonLink to="/appointments/new" variant="secondary">
-              Book for a donor
+              {t('Book for a donor')}
             </ButtonLink>
           </div>
         )}
@@ -303,7 +305,7 @@ function DayAppointments() {
 
       <div className="flex flex-wrap items-end gap-4">
         <div className="w-full sm:w-72">
-          <Select id="centre" label="Donation centre" value={centre} onChange={(e) => show({ centre: e.target.value })}>
+          <Select id="centre" label={t('Donation centre')} value={centre} onChange={(e) => show({ centre: e.target.value })}>
             {(centres.data?.centres ?? (data ? [data.centre] : [])).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -312,10 +314,10 @@ function DayAppointments() {
           </Select>
         </div>
         <div className="w-full sm:w-48">
-          <Field id="day" label="Day" type="date" value={shown} onChange={(e) => e.target.value && show({ day: e.target.value })} />
+          <Field id="day" label={t('Day')} type="date" value={shown} onChange={(e) => e.target.value && show({ day: e.target.value })} />
         </div>
         {data && (
-          <div role="group" aria-label="Move to another day" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t('Move to another day')} className="flex flex-wrap gap-2">
             <Button type="button" variant="secondary" onClick={() => show({ day: shiftDay(data.day, -1) })}>
               <span aria-hidden="true">←&nbsp;</span>Day before
             </Button>
@@ -338,7 +340,7 @@ function DayAppointments() {
               {dayLong(data.day)}
               {data.day === data.today && <span className="font-normal text-slate-600"> (today)</span>}
             </h2>
-            {!data.open && <Alert kind="info">The centres are closed on Sundays.</Alert>}
+            {!data.open && <Alert kind="info">{t('The centres are closed on Sundays.')}</Alert>}
             <p className="text-sm text-slate-700">
               {counts.booked} still to come, {counts.arrived} checked in, {counts.donated} gave blood, {counts.deferred} came and did not give, {counts.missed}{' '}
               missed, {counts.cancelled} cancelled.
@@ -352,12 +354,12 @@ function DayAppointments() {
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-100 text-slate-700">
                     <tr>
-                      <th scope="col" className="px-4 py-2">Time</th>
-                      <th scope="col" className="px-4 py-2">Donor</th>
-                      <th scope="col" className="px-4 py-2">Group</th>
-                      <th scope="col" className="px-4 py-2">Status</th>
+                      <th scope="col" className="px-4 py-2">{t('Time')}</th>
+                      <th scope="col" className="px-4 py-2">{t('Donor')}</th>
+                      <th scope="col" className="px-4 py-2">{t('Group')}</th>
+                      <th scope="col" className="px-4 py-2">{t('Status')}</th>
                       {/* Auditors read the list and have nothing to press, so their last column has no title. */}
-                      {desk ? <th scope="col" className="px-4 py-2">What to do</th> : <td />}
+                      {desk ? <th scope="col" className="px-4 py-2">{t('What to do')}</th> : <td />}
                     </tr>
                   </thead>
                   <tbody>
@@ -375,7 +377,7 @@ function DayAppointments() {
                 </table>
               </div>
             )}
-            {!desk && <p className="text-sm text-slate-600">You can read this list. Checking donors in is for the blood bank staff.</p>}
+            {!desk && <p className="text-sm text-slate-600">{t('You can read this list. Checking donors in is for the blood bank staff.')}</p>}
           </>
         )}
       </div>

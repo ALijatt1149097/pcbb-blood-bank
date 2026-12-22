@@ -248,12 +248,12 @@ export interface Centre {
 export type VisitStatus = 'BOOKED' | 'ARRIVED' | 'DONATED' | 'DEFERRED' | 'CANCELLED' | 'MISSED';
 
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
-  BOOKED: 'Booked',
-  ARRIVED: 'Checked in',
-  DONATED: 'Gave blood',
-  DEFERRED: 'Came, did not give',
-  CANCELLED: 'Cancelled',
-  MISSED: 'Missed',
+  BOOKED: msg('Booked'),
+  ARRIVED: msg('Checked in'),
+  DONATED: msg('Gave blood'),
+  DEFERRED: msg('Came, did not give'),
+  CANCELLED: msg('Cancelled'),
+  MISSED: msg('Missed'),
 };
 
 export interface Visit {

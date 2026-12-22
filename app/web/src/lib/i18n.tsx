@@ -140,12 +140,14 @@ export const hasUrdu = (english: string): boolean => Boolean(urdu && english in 
 // Urdu saying so. This list is the screens that are done. Add an address
 // here when its screen (and everything drawn on it) uses t().
 const URDU_PAGES = new Set(['/', '/donate', '/login', '/register', '/recover', '/set-password', '/account', '/appeals', '/appeals/mine', '/appeals/new']);
+// Addresses with a changing part, such as the page of one appeal. ("/appeals/manage" is a staff screen, still in English.)
+const URDU_PAGE_SHAPES = [/^\/appeals\/(?!manage$)[^/]+$/];
 // Done for a donor only: staff dashboards are still in English.
-const URDU_PAGES_FOR_DONORS = new Set(['/dashboard']);
+const URDU_PAGES_FOR_DONORS = new Set(['/dashboard', '/appointments', '/appointments/new', '/card', '/rewards']);
 
 export function isUrduReady(pathname: string, role?: string | null): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return URDU_PAGES.has(path) || (role === 'DONOR' && URDU_PAGES_FOR_DONORS.has(path));
+  return URDU_PAGES.has(path) || URDU_PAGE_SHAPES.some((shape) => shape.test(path)) || (role === 'DONOR' && URDU_PAGES_FOR_DONORS.has(path));
 }
 
 /**

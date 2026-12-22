@@ -36,7 +36,7 @@ export function EligibilityNote({ donor, plain = false }: { donor: DonorDetail; 
  * Its three sentences are recognised here, so they can be shown in Urdu too.
  * Anything else is shown as it came.
  */
-function reasonText(reason: string): string {
+export function reasonText(reason: string): string {
   const soon = /^Too soon after the last donation\. Eligible again on (\d{4}-\d{2}-\d{2})$/.exec(reason);
   if (soon) return t('Too soon after the last donation. Eligible again on {date}', { date: formatDate(soon[1]) });
   const young = /^Donors must be at least (\d+) years old$/.exec(reason);

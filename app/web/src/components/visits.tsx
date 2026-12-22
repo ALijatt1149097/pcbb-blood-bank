@@ -20,7 +20,7 @@ const VISIT_LOOK: Record<VisitStatus, { tone: 'green' | 'amber' | 'red' | 'blue'
 export function VisitChip({ status }: { status: VisitStatus }) {
   return (
     <Chip tone={VISIT_LOOK[status].tone} icon={VISIT_LOOK[status].icon}>
-      {VISIT_STATUS_LABELS[status]}
+      {t(VISIT_STATUS_LABELS[status])}
     </Chip>
   );
 }
@@ -28,11 +28,11 @@ export function VisitChip({ status }: { status: VisitStatus }) {
 /** What to do before giving blood. Shown wherever a visit is booked or looked at. */
 export function BeforeYouCome() {
   return (
-    <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-      <li>Bring your CNIC card.</li>
-      <li>Eat a meal and drink plenty of water before you come.</li>
-      <li>Sleep well the night before.</li>
-      <li>Feeling unwell on the day? Cancel or move the visit. It costs nothing.</li>
+    <ul className="list-disc space-y-1 ps-5 text-sm text-slate-700">
+      <li>{t('Bring your CNIC card.')}</li>
+      <li>{t('Eat a meal and drink plenty of water before you come.')}</li>
+      <li>{t('Sleep well the night before.')}</li>
+      <li>{t('Feeling unwell on the day? Cancel or move the visit. It costs nothing.')}</li>
     </ul>
   );
 }
