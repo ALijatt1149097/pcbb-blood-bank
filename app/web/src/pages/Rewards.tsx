@@ -102,7 +102,7 @@ export function Rewards() {
                 <p className="text-sm text-slate-600">Your level</p>
                 <h2 className="font-display text-3xl font-bold">{data.level.name}</h2>
                 <p className="text-slate-700">
-                  <strong className="tabular-nums">{data.points}</strong> points from <strong className="tabular-nums">{data.donations}</strong>{' '}
+                  <strong className="tabular-nums">{data.points}</strong> points, <strong className="tabular-nums">{data.donations}</strong>{' '}
                   {data.donations === 1 ? 'donation' : 'donations'}
                 </p>
               </div>
@@ -146,6 +146,13 @@ export function Rewards() {
                 <strong className="tabular-nums">{data.pointRules.keptVisit}</strong> more when you booked the visit ahead and came on the day.{' '}
                 <Link to="/appointments" className="font-medium text-blue-800 underline">
                   Book a visit
+                </Link>
+              </li>
+              <li>
+                <strong className="tabular-nums">{data.pointRules.invitedFriend}</strong> for each friend you invited who gives blood, and{' '}
+                <strong className="tabular-nums">{data.pointRules.joinedByInvite}</strong> for your own first donation if a friend invited you.{' '}
+                <Link to="/community" className="font-medium text-blue-800 underline">
+                  Invite a friend
                 </Link>
               </li>
             </ul>

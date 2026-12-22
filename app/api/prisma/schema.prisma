@@ -96,14 +96,14 @@ model Hospital {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
+  id           String       @id @default(cuid())
+  email        String       @unique
   // Empty for a person who only signs in with Google and has not added a
   // password. Nobody can sign in with a password to such an account.
   passwordHash String?
   fullName     String
   role         Role
-  hospital     Hospital? @relation(fields: [hospitalId], references: [id])
+  hospital     Hospital?    @relation(fields: [hospitalId], references: [id])
   hospitalId   String?
   // Set for a partner shop's account: the shop it redeems gift codes for.
   shop         PartnerShop? @relation(fields: [shopId], references: [id])
@@ -151,17 +151,17 @@ model User {
   resetCodeFailures Int       @default(0)
   lastLoginAt       DateTime?
 
-  donor          Donor?         @relation("DonorAccount")
-  ridesBooked    Ride[]         @relation("RideBookedBy")
-  giftsRedeemed  GiftVoucher[]  @relation("GiftRedeemedBy")
-  donors         Donor[]        @relation("DonorCreatedBy")
+  donor          Donor?          @relation("DonorAccount")
+  ridesBooked    Ride[]          @relation("RideBookedBy")
+  giftsRedeemed  GiftVoucher[]   @relation("GiftRedeemedBy")
+  donors         Donor[]         @relation("DonorCreatedBy")
   donations      Donation[]
   unitsTested    BloodUnit[]     @relation("UnitTestedBy")
   unitsDiscarded BloodUnit[]     @relation("UnitDiscardedBy")
   requests       BloodRequest[]
   requestEvents  RequestEvent[]
-  appeals        Appeal[]       @relation("AppealPostedBy")
-  appealsRemoved Appeal[]       @relation("AppealRemovedBy")
+  appeals        Appeal[]        @relation("AppealPostedBy")
+  appealsRemoved Appeal[]        @relation("AppealRemovedBy")
   appealOffers   AppealOffer[]
   appealReports  AppealReport[]
   auditLogs      AuditLog[]
@@ -204,8 +204,8 @@ model Donor {
   openToRequests Boolean   @default(false)
 
   // The free rides this person took to donate, and their thank-you gifts.
-  rides          Ride[]
-  gifts          GiftVoucher[]
+  rides Ride[]
+  gifts GiftVoucher[]
 
   // The person's own login, when they have one.
   user        User?            @relation("DonorAccount", fields: [userId], references: [id])
@@ -236,12 +236,12 @@ model Donor {
 
 // One row per blood donation, always tied to a donor and so to one CNIC.
 model Donation {
-  id           String     @id @default(cuid())
+  id           String       @id @default(cuid())
   // Counts 1, 2, 3... and becomes the number printed on the blood bag.
-  serial       Int        @unique @default(autoincrement())
-  donor        Donor      @relation(fields: [donorId], references: [id])
+  serial       Int          @unique @default(autoincrement())
+  donor        Donor        @relation(fields: [donorId], references: [id])
   donorId      String
-  donatedAt    DateTime   @db.Date
+  donatedAt    DateTime     @db.Date
   volumeMl     Int
   // Haemoglobin measured before the donation, in g/dL.
   hemoglobin   Float?
@@ -249,12 +249,12 @@ model Donation {
   notes        String?
   // The thank-you gift this donation earned, if it earned one.
   gift         GiftVoucher?
-  recordedBy   User?      @relation(fields: [recordedById], references: [id])
+  recordedBy   User?        @relation(fields: [recordedById], references: [id])
   recordedById String?
   // The bag this donation filled. Donations recorded before stock tracking
   // existed, and already past their shelf life by then, have none.
   unit         BloodUnit?
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime     @default(now())
 
   // The booked visit this donation was given at, when there was one.
   appointment Appointment?

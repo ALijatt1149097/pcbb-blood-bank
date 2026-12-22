@@ -13,6 +13,8 @@
 //   - There are no streaks to lose and nothing expires. Waiting costs nothing.
 //   - There is no ranking of donors against each other. A donor sees only
 //     their own progress.
+import { invitePointsFor, type PointsLine } from './community.js';
+import { INVITE_POINTS_FRIEND, INVITE_POINTS_INVITER } from './communityRules.js';
 import { prisma } from './prisma.js';
 
 export const POINTS = {
@@ -20,6 +22,10 @@ export const POINTS = {
   DONATION: 100,
   /** Extra, when the donation was given at a visit the donor had booked. */
   KEPT_VISIT: 20,
+  /** For each friend the donor invited who has given blood (see lib/community.ts). */
+  INVITED_FRIEND: INVITE_POINTS_INVITER,
+  /** Once, for the first donation of a donor who joined through an invite. */
+  JOINED_BY_INVITE: INVITE_POINTS_FRIEND,
 } as const;
 
 export const LEVELS = [
@@ -42,6 +48,8 @@ export interface DonorFacts {
     /** Checked in at the desk by scanning the donor card. */
     byCard: boolean;
   }[];
+  /** Points that do not come from the donor's own donations: today, the invite points. */
+  extras?: PointsLine[];
 }
 
 const YEAR_MS = 365 * 24 * 3600 * 1000;
@@ -69,16 +77,21 @@ export function rewardsFrom(facts: DonorFacts) {
 
   // Walk through the donations in date order, adding up the points, and
   // note the day each level was reached.
+  // Invite points take their place by date. On the same day the donation
+  // comes first: an invite is only rewarded because of a donation.
+  const lines: PointsLine[] = donations.map((donation) => ({
+    on: day(donation.donatedAt),
+    points: POINTS.DONATION + (donation.booked ? POINTS.KEPT_VISIT : 0),
+    why: donation.booked ? 'Donation at a booked visit' : 'Donation',
+  }));
+  const history = [...lines, ...(facts.extras ?? [])].sort((a, b) => a.on.localeCompare(b.on));
   let points = 0;
   const reached = new Map<LevelId, string | null>([['NEW', null]]);
-  const history: { on: string; points: number; why: string }[] = [];
-  for (const donation of donations) {
-    const earned = POINTS.DONATION + (donation.booked ? POINTS.KEPT_VISIT : 0);
-    points += earned;
-    history.push({ on: day(donation.donatedAt), points: earned, why: donation.booked ? 'Donation at a booked visit' : 'Donation' });
+  for (const line of history) {
+    points += line.points;
     const level = levelFor(points);
     for (const earlier of LEVELS) {
-      if (earlier.points <= level.points && !reached.has(earlier.id)) reached.set(earlier.id, day(donation.donatedAt));
+      if (earlier.points <= level.points && !reached.has(earlier.id)) reached.set(earlier.id, line.on);
     }
   }
 
@@ -133,7 +146,9 @@ export async function rewardsFor(donorId: string): Promise<Rewards | null> {
     },
   });
   if (!donor) return null;
+  const invites = await invitePointsFor(prisma, donorId);
   return rewardsFrom({
+    extras: invites.history,
     bloodGroup: donor.bloodGroup,
     donations: donor.donations.map((donation) => ({
       donatedAt: donation.donatedAt,

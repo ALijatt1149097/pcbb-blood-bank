@@ -10,7 +10,7 @@ import { STAFF_ROLES, type AccountStatus, type AdminUser } from '../../lib/admin
 import { formatDateTime } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 
-const ROLE_CHOICES = ['STAFF', ...STAFF_ROLES, 'DONOR', 'ALL'] as const;
+const ROLE_CHOICES = ['STAFF', ...STAFF_ROLES, 'PARTNER_SHOP', 'DONOR', 'ALL'] as const;
 type RoleChoice = (typeof ROLE_CHOICES)[number];
 const ROLE_CHOICE_LABELS: Record<RoleChoice, string> = {
   STAFF: 'All staff',

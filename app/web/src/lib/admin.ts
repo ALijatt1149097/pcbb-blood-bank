@@ -95,6 +95,7 @@ export const ROLE_HINTS: Record<Role, string> = {
   HOSPITAL_STAFF: 'Requests blood for patients of one hospital and confirms delivery.',
   AUDITOR: 'Reads records and the activity log. Cannot change anything.',
   SUPER_ADMIN: 'Runs PCBB: everything above, plus this admin panel.',
+  PARTNER_SHOP: 'A partner fruit shop. Checks thank-you gift codes at its own till and nothing else.',
   DONOR: 'A member of the public with a verified CNIC. Sees only their own record.',
 };
 

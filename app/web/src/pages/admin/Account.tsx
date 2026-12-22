@@ -152,7 +152,14 @@ export function AdminAccountPage() {
             )}
           </Card>
 
-          {isDonor ? (
+          {user.role === 'PARTNER_SHOP' ? (
+            <Card title="Name and role">
+              <p className="text-sm text-slate-700">
+                This is a partner shop account. It belongs to its shop and can only use that shop's gift till, so its name
+                and role cannot be changed here. If the shop should no longer have access, turn the account off.
+              </p>
+            </Card>
+          ) : isDonor ? (
             <Card title="Name and role">
               <p className="text-sm text-slate-700">
                 This is a donor account. Its name comes from the ID service and it belongs to one verified CNIC, so its name

@@ -78,7 +78,7 @@ const record: DonorDetail = {
   dateOfBirth: '1998-04-02', address: 'House 14, Street 3, Model Town, Lahore', nextEligibleOn: null,
   eligibility: { eligible: true, reason: 'Can donate today' }, accountEmail: 's***@example.com', donations: [],
 };
-const account: AccountInfo = { user: { ...donor, cnic: '35202-*******-4', passwordChangedAt: null, hasRecoveryCode: true }, donor: record, donations: [] };
+const account: AccountInfo = { user: { ...donor, cnic: '35202-*******-4', passwordChangedAt: null, hasRecoveryCode: true, hasPassword: true, google: null }, donor: record, donations: [] };
 
 // ------------------------------------------------------- A stand-in for the API
 

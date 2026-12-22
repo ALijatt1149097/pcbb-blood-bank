@@ -41,6 +41,9 @@ import { clearFailedChecks } from '../lib/throttle.js';
 import { bloodGroupField, emailField, identityFields, passwordField, phoneField } from '../lib/validation.js';
 import { optionalAuth, requireAuth, setSessionCookie } from '../middleware/auth.js';
 import { publicUser } from './auth.js';
+import { DEFAULT_PAUSED_MESSAGE, siteSettings } from '../lib/settings.js';
+
+const ACCOUNT_OFF = 'This account has been turned off. Ask an administrator to turn it back on';
 
 export const googleRouter = Router();
 
@@ -158,10 +161,16 @@ googleRouter.get('/start', startLimiter, handle(async (req, res) => {
 async function welcome(req: Request, res: Response, identity: GoogleIdentity) {
   const user = await prisma.user.findUnique({ where: { googleSub: identity.sub }, include: { hospital: true } });
   if (user) {
-    setSessionCookie(res, user);
     req.user = { id: user.id, role: user.role, hospitalId: user.hospitalId };
+    // An administrator turned this account off: Google does not open it either.
+    if (user.disabledAt) {
+      await audit(req, 'LOGIN_REFUSED', 'User', user.id, 'account is turned off (with Google)');
+      return { known: true as const, off: true as const, user };
+    }
+    setSessionCookie(res, user);
+    await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     await audit(req, 'LOGIN', 'User', user.id, 'with Google');
-    return { known: true as const, user };
+    return { known: true as const, off: false as const, user };
   }
   // PCBB does not know this Google account. Remember it for the one more
   // step: prove who you are (new person) or which account is yours.
@@ -225,6 +234,7 @@ googleRouter.get('/callback', startLimiter, optionalAuth, handle(async (req, res
   }
 
   const result = await welcome(req, res, identity);
+  if (result.known && result.off) return back('turned_off');
   res.redirect(result.known ? flow.next : '/register/google');
 }));
 
@@ -259,6 +269,13 @@ googleRouter.post('/register', registerLimiter, handle(async (req, res) => {
     return;
   }
   const { cnic, dateOfBirth, cnicIssueDate, phone, bloodGroup } = parsed.data;
+
+  // Sign-up paused in the admin control panel is paused for Google too.
+  const { registration } = await siteSettings();
+  if (!registration.open) {
+    res.status(403).json({ error: registration.message || DEFAULT_PAUSED_MESSAGE, code: 'REGISTRATION_PAUSED' });
+    return;
+  }
 
   const proof = await proveIdentity(req, { cnic, dateOfBirth, cnicIssueDate }, 'REGISTER', NOT_VERIFIED);
   if (!proof.ok) {
@@ -322,6 +339,12 @@ googleRouter.post('/connect', passwordLimiter, handle(async (req, res) => {
     res.status(401).json({ error: 'Wrong email or password' });
     return;
   }
+  if (user.disabledAt) {
+    req.user = { id: user.id, role: user.role, hospitalId: user.hospitalId };
+    await audit(req, 'LOGIN_REFUSED', 'User', user.id, 'account is turned off (connecting Google)');
+    res.status(403).json({ error: ACCOUNT_OFF });
+    return;
+  }
   if (user.googleSub && user.googleSub !== pending.sub) {
     res.status(409).json({
       error: 'This PCBB account is already connected to a different Google account. Sign in with your password and change it in My account',
@@ -336,6 +359,7 @@ googleRouter.post('/connect', passwordLimiter, handle(async (req, res) => {
   }
   clearShortCookie(res, PENDING_COOKIE);
   setSessionCookie(res, user);
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await audit(req, 'LOGIN', 'User', user.id, 'with password, Google connected');
   res.json(publicUser(user));
 }));
@@ -443,6 +467,10 @@ googleRouter.post('/app/finish', startLimiter, handle(async (req, res) => {
     return;
   }
   const result = await welcome(req, res, identity);
+  if (result.known && result.off) {
+    res.status(403).json({ error: ACCOUNT_OFF });
+    return;
+  }
   // "new_here": show the page at `continueAt` for the one more step.
   res.json(result.known ? { status: 'signed_in', user: publicUser(result.user) } : { status: 'new_here', continueAt: '/register/google' });
 }));

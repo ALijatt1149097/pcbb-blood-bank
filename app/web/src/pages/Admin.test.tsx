@@ -45,7 +45,7 @@ const overview: AdminOverview = {
     database: { ...part, sizeBytes: 9_750_000 },
     idService: part,
   },
-  accounts: { total: 8, off: 1, waiting: 2, staff: 7, byRole: { SUPER_ADMIN: 1, BANK_STAFF: 1, LAB_TECH: 1, HOSPITAL_STAFF: 3, AUDITOR: 1, DONOR: 1 } },
+  accounts: { total: 8, off: 1, waiting: 2, staff: 7, byRole: { SUPER_ADMIN: 1, BANK_STAFF: 1, LAB_TECH: 1, HOSPITAL_STAFF: 3, AUDITOR: 1, PARTNER_SHOP: 0, DONOR: 1 } },
   records: { hospitals: 4, donors: 301, donations: 714, bags: 121, requests: 9, auditLines: 12 },
   lastDay: { since: '2026-12-21T09:00:00.000Z', signIns: 2, failedSignIns: 1, refusedSignIns: 0, identityFailures: 0, newAccounts: 0, adminChanges: 8, problems: 1 },
   signInsByDay: [{ day: '2026-12-22', ok: 2, failed: 1 }],

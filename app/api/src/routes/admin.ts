@@ -52,7 +52,9 @@ const change = [changeLimiter, confirmLimiter];
 
 /** The roles an admin can hand out. A donor account is only ever made by its owner, with their CNIC. */
 export const STAFF_ROLES = ['SUPER_ADMIN', 'BANK_STAFF', 'LAB_TECH', 'HOSPITAL_STAFF', 'AUDITOR'] as const;
-const ALL_ROLES: Role[] = [...STAFF_ROLES, 'DONOR'];
+// A partner shop account is tied to its shop and comes with the shop, so it is
+// listed, turned off and given a new code here, but not made or re-assigned.
+const ALL_ROLES: Role[] = [...STAFF_ROLES, 'PARTNER_SHOP', 'DONOR'];
 
 // ------------------------------------------------------------------ Helpers
 
@@ -346,6 +348,12 @@ adminRouter.patch('/users/:id', ...change, handle(async (req, res) => {
   if (user.role === 'DONOR') {
     res.status(422).json({
       error: 'A donor account belongs to the person whose CNIC was verified. Its name and role cannot be changed here',
+    });
+    return;
+  }
+  if (user.role === 'PARTNER_SHOP') {
+    res.status(422).json({
+      error: 'A partner shop account belongs to its shop. Its name and role cannot be changed here. Turn it off instead',
     });
     return;
   }

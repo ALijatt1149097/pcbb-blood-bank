@@ -113,7 +113,7 @@ const rewards = (over: Partial<Rewards> = {}): Rewards => ({
     { on: '2026-08-01', points: 20, why: 'Came to a booked visit' },
     { on: '2026-03-10', points: 100, why: 'Donation' },
   ],
-  levels, pointRules: { donation: 100, keptVisit: 20 }, ...over,
+  levels, pointRules: { donation: 100, keptVisit: 20, invitedFriend: 50, joinedByInvite: 50 }, ...over,
 });
 
 // ------------------------------------------------------- A stand-in for the API

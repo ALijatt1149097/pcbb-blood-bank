@@ -25,6 +25,6 @@ rewardsRouter.get('/', requireRole('DONOR'), handle(async (req, res) => {
     ...rewards,
     // The ladder and the price list, so the screen can explain itself.
     levels: LEVELS,
-    pointRules: { donation: POINTS.DONATION, keptVisit: POINTS.KEPT_VISIT },
+    pointRules: { donation: POINTS.DONATION, keptVisit: POINTS.KEPT_VISIT, invitedFriend: POINTS.INVITED_FRIEND, joinedByInvite: POINTS.JOINED_BY_INVITE },
   });
 }));

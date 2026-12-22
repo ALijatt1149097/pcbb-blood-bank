@@ -375,7 +375,7 @@ export interface Rewards {
   badges: Badge[];
   history: { on: string; points: number; why: string }[];
   levels: { id: string; name: string; points: number }[];
-  pointRules: { donation: number; keptVisit: number };
+  pointRules: { donation: number; keptVisit: number; invitedFriend: number; joinedByInvite: number };
 }
 
 /** One page of a longer list, as the API sends it. */

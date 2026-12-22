@@ -52,6 +52,7 @@ export const googleStartUrl = (next?: string): string =>
  */
 export const GOOGLE_NOTES: Record<string, { kind: 'error' | 'success' | 'info'; text: string }> = {
   off: { kind: 'info', text: 'Google sign-in is not available on this site. Sign in with your login ID and password.' },
+  turned_off: { kind: 'error', text: 'This account has been turned off. Ask an administrator to turn it back on.' },
   cancelled: { kind: 'info', text: 'You cancelled the Google sign-in. Nothing was changed.' },
   expired: { kind: 'error', text: 'That Google sign-in ran out of time or was started somewhere else. Please try again.' },
   failed: { kind: 'error', text: 'Google sign-in did not work this time. Try again, or use your login ID and password.' },
