@@ -1,5 +1,7 @@
 // Blood stock for the blood bank, the lab and auditors: how much of each
 // group is usable, what needs doing today, and every bag one by one.
+import { msg, rich, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BLOOD_GROUPS, type Page, type StockSummary, type UnitSummary } from '../api';
@@ -12,24 +14,24 @@ import { useLoad } from '../lib/hooks';
 const VIEWS = ['available', 'expiring', 'awaiting-tests', 'expired', 'reserved', 'issued', 'discarded', 'all'] as const;
 type View = (typeof VIEWS)[number];
 const VIEW_LABELS: Record<View, string> = {
-  available: 'In stock',
-  expiring: 'Use first',
-  'awaiting-tests': 'Waiting for tests',
-  expired: 'Expired',
-  reserved: 'Reserved',
-  issued: 'Sent to hospitals',
-  discarded: 'Removed',
-  all: 'All bags',
+  available: msg('In stock'),
+  expiring: msg('Use first'),
+  'awaiting-tests': msg('Waiting for tests'),
+  expired: msg('Expired'),
+  reserved: msg('Reserved'),
+  issued: msg('Sent to hospitals'),
+  discarded: msg('Removed'),
+  all: msg('All bags'),
 };
 const EMPTY: Record<View, string> = {
-  available: 'No usable bags match.',
-  expiring: 'No bags are close to their expiry date.',
-  'awaiting-tests': 'No bags are waiting for tests.',
-  expired: 'No expired bags are on the shelf.',
-  reserved: 'No bags are reserved for a request.',
-  issued: 'No bags have been sent to a hospital yet.',
-  discarded: 'No bags have been removed.',
-  all: 'No bags match.',
+  available: msg('No usable bags match.'),
+  expiring: msg('No bags are close to their expiry date.'),
+  'awaiting-tests': msg('No bags are waiting for tests.'),
+  expired: msg('No expired bags are on the shelf.'),
+  reserved: msg('No bags are reserved for a request.'),
+  issued: msg('No bags have been sent to a hospital yet.'),
+  discarded: msg('No bags have been removed.'),
+  all: msg('No bags match.'),
 };
 
 export function Stock() {
@@ -66,7 +68,7 @@ export function Stock() {
 
   return (
     <>
-      <PageTitle title="Blood stock" />
+      <PageTitle title={t('Blood stock')} />
 
       {summary.error && <Alert>{summary.error}</Alert>}
 
@@ -75,18 +77,17 @@ export function Stock() {
         <div className="mb-6 space-y-3">
           {canTestBags(user.role) && totals.awaitingTests > 0 && (
             <Alert kind="info">
-              <strong>{bags(totals.awaitingTests)}</strong> {totals.awaitingTests === 1 ? 'is' : 'are'} waiting for screening tests.{' '}
+              {rich(totals.awaitingTests === 1 ? '{bags} is waiting for screening tests.' : '{bags} are waiting for screening tests.', { bags: <strong>{bags(totals.awaitingTests)}</strong> })}{' '}
               <button type="button" className="font-semibold underline" onClick={() => update({ view: 'awaiting-tests', bloodGroup: '', search: '' })}>
-                Show them
+                {t('Show them')}
               </button>
             </Alert>
           )}
           {canRemoveBags(user.role) && totals.expired > 0 && (
             <Alert>
-              <strong>{bags(totals.expired)}</strong> on the shelf {totals.expired === 1 ? 'is' : 'are'} past the expiry date and must be
-              removed.{' '}
+              {rich(totals.expired === 1 ? '{bags} on the shelf is past the expiry date and must be removed.' : '{bags} on the shelf are past the expiry date and must be removed.', { bags: <strong>{bags(totals.expired)}</strong> })}{' '}
               <button type="button" className="font-semibold underline" onClick={() => update({ view: 'expired', bloodGroup: '', search: '' })}>
-                Show them
+                {t('Show them')}
               </button>
             </Alert>
           )}
@@ -96,16 +97,16 @@ export function Stock() {
       {summary.data && (
         <section aria-labelledby="by-group" className="mb-8">
           <h2 id="by-group" className="mb-1 text-lg font-semibold">
-            Usable bags by blood group <span className="font-normal text-slate-600">({totals?.available ?? 0} in total)</span>
+            {t('Usable bags by blood group')} <span className="font-normal text-slate-600">({t('{n} in total', { n: totals?.available ?? 0 })})</span>
           </h2>
           <p className="mb-3 text-sm text-slate-600">
-            Tested, not reserved and in date. A group with fewer than {rules?.lowStockUnits} bags is marked as running low.
+            {t('Tested, not reserved and in date. A group with fewer than {n} bags is marked as running low.', { n: rules?.lowStockUnits ?? '' })}
           </p>
           <StockGrid
             groups={summary.data.groups}
             linkFor={(group) => (
               <Link to={`/stock?view=available&bloodGroup=${encodeURIComponent(group)}`} className="absolute inset-0 rounded-lg">
-                <span className="sr-only">Show the {group} bags in stock</span>
+                <span className="sr-only">{t('Show the {group} bags in stock', { group })}</span>
               </Link>
             )}
           />
@@ -114,11 +115,11 @@ export function Stock() {
 
       <section aria-labelledby="bags-title">
         <h2 id="bags-title" className="mb-3 text-lg font-semibold">
-          Bags
+          {t('Bags')}
         </h2>
         <FilterLinks
-          label="Which bags to show"
-          options={VIEWS.map((value) => ({ value, label: VIEW_LABELS[value], count: counts[value], alert: value === 'expired' }))}
+          label={t('Which bags to show')}
+          options={VIEWS.map((value) => ({ value, label: t(VIEW_LABELS[value]), count: counts[value], alert: value === 'expired' }))}
           current={view}
           onChange={(value) => update({ view: value })}
         />
@@ -133,7 +134,7 @@ export function Stock() {
         >
           <div className="min-w-60 flex-1">
             <label htmlFor="bag-search" className="block text-sm font-medium">
-              Find a bag by its number
+              {t('Find a bag by its number')}
             </label>
             <input
               id="bag-search"
@@ -146,7 +147,7 @@ export function Stock() {
           </div>
           <div>
             <label htmlFor="bag-group" className="block text-sm font-medium">
-              Blood group
+              {t('Blood group')}
             </label>
             <select
               id="bag-group"
@@ -154,13 +155,13 @@ export function Stock() {
               onChange={(e) => update({ bloodGroup: e.target.value })}
               className="mt-1 block min-h-11 rounded-lg border border-slate-500 bg-white px-3"
             >
-              <option value="">All groups</option>
+              <option value="">{t('All groups')}</option>
               {BLOOD_GROUPS.map((g) => (
                 <option key={g}>{g}</option>
               ))}
             </select>
           </div>
-          <Button type="submit">Search</Button>
+          <Button type="submit">{t('Search')}</Button>
         </form>
 
         {list.error && <Alert>{list.error}</Alert>}
@@ -168,22 +169,23 @@ export function Stock() {
         {list.data && (
           <>
             <p className="mb-2 text-sm text-slate-700" role="status">
-              {bags(list.data.total)} in “{VIEW_LABELS[view]}”
-              {bloodGroup ? `, group ${bloodGroup}` : ''}
-              {search ? `, number containing “${search}”` : ''}.
-              {view === 'expiring' && rules ? ` These have ${rules.expiryWarningDays} days or fewer left.` : ''}
-              {view === 'available' || view === 'expiring' ? ' The bag closest to its expiry date is listed first.' : ''}
+              {t('{bags} in “{view}”', { bags: bags(list.data.total), view: t(VIEW_LABELS[view]) })}
+              {bloodGroup ? t(', group {group}', { group: ltr(bloodGroup) }) : ''}
+              {search ? t(', number containing “{text}”', { text: ltr(search) }) : ''}
+              {t('.')}
+              {view === 'expiring' && rules ? ` ${t('These have {n} days or fewer left.', { n: rules.expiryWarningDays })}` : ''}
+              {view === 'available' || view === 'expiring' ? ` ${t('The bag closest to its expiry date is listed first.')}` : ''}
             </p>
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead className="bg-slate-100 text-slate-700">
                   <tr>
-                    <th scope="col" className="px-4 py-3">Bag number</th>
-                    <th scope="col" className="px-4 py-3">Group</th>
-                    <th scope="col" className="px-4 py-3">Use by</th>
-                    <th scope="col" className="px-4 py-3">State</th>
-                    <th scope="col" className="px-4 py-3">Given on</th>
-                    <th scope="col" className="px-4 py-3">Request</th>
+                    <th scope="col" className="px-4 py-3">{t('Bag number')}</th>
+                    <th scope="col" className="px-4 py-3">{t('Group')}</th>
+                    <th scope="col" className="px-4 py-3">{t('Use by')}</th>
+                    <th scope="col" className="px-4 py-3">{t('State')}</th>
+                    <th scope="col" className="px-4 py-3">{t('Given on')}</th>
+                    <th scope="col" className="px-4 py-3">{t('Request')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -214,7 +216,7 @@ export function Stock() {
                             ) : (
                               <span className="whitespace-nowrap tabular-nums">{unit.request.number}</span>
                             )}
-                            {unit.request.hospital && <span className="block text-xs text-slate-600">{unit.request.hospital}</span>}
+                            {unit.request.hospital && <bdi className="block text-xs text-slate-600">{unit.request.hospital}</bdi>}
                           </>
                         ) : (
                           <span aria-hidden="true">–</span>
@@ -225,7 +227,7 @@ export function Stock() {
                   {list.data.items.length === 0 && (
                     <tr>
                       <td colSpan={6} className="px-4 py-8 text-center text-slate-600">
-                        {EMPTY[view]}
+                        {t(EMPTY[view])}
                       </td>
                     </tr>
                   )}

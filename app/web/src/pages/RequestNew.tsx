@@ -1,4 +1,6 @@
 // The form a ward fills in to ask the blood bank for blood for one patient.
+import { rich, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -47,12 +49,12 @@ export function RequestNew() {
   /** The same checks the server makes, so mistakes show up next to the box they are in. */
   function check() {
     const found: typeof problems = {};
-    if (!PATIENT_NUMBER.test(form.patientRef.trim())) found.patientRef = '3 to 30 letters, digits, dashes or slashes, for example MR-2026-00123';
-    if (!form.bloodGroup) found.bloodGroup = "Choose the patient's blood group";
-    if (!Number.isInteger(wanted) || wanted < 1 || wanted > MAX_BAGS) found.unitsRequested = `Enter a whole number from 1 to ${MAX_BAGS}`;
-    if (!form.reason) found.reason = 'Choose what the blood is needed for';
+    if (!PATIENT_NUMBER.test(form.patientRef.trim())) found.patientRef = t('3 to 30 letters, digits, dashes or slashes, for example {example}', { example: ltr('MR-2026-00123') });
+    if (!form.bloodGroup) found.bloodGroup = t("Choose the patient's blood group");
+    if (!Number.isInteger(wanted) || wanted < 1 || wanted > MAX_BAGS) found.unitsRequested = t('Enter a whole number from 1 to {n}', { n: MAX_BAGS });
+    if (!form.reason) found.reason = t('Choose what the blood is needed for');
     if (!form.neededBy || form.neededBy < today() || form.neededBy > addDays(today(), MAX_DAYS_AHEAD)) {
-      found.neededBy = `Choose a date from today up to ${MAX_DAYS_AHEAD} days ahead`;
+      found.neededBy = t('Choose a date from today up to {n} days ahead', { n: MAX_DAYS_AHEAD });
     }
     return found;
   }
@@ -88,10 +90,12 @@ export function RequestNew() {
     <>
       <p className="mb-2 text-sm">
         <Link to="/requests" className="font-medium text-blue-800 underline">
-          ← Blood requests
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('Blood requests')}
         </Link>
       </p>
-      <PageTitle title="Request blood" />
+      <PageTitle title={t('Request blood')} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
           <form onSubmit={submit} className="space-y-5" noValidate>
@@ -101,19 +105,19 @@ export function RequestNew() {
                 {existing && '. '}
                 {existing && (
                   <Link to={`/requests/${existing}`} className="font-semibold underline">
-                    Open that request
+                    {t('Open that request')}
                   </Link>
                 )}
               </Alert>
             )}
             <p className="text-sm text-slate-700">
-              For <strong>{user?.hospital ?? 'your hospital'}</strong>. One request is for one patient.
+              {rich('For {hospital}. One request is for one patient.', { hospital: <strong><bdi>{user?.hospital ?? t('your hospital')}</bdi></strong> })}
             </p>
 
             <Field
               id="patientRef"
-              label="Patient's hospital number"
-              hint="Your hospital's own number for the patient, for example MR-2026-00123. Do not type the patient's name: the blood bank does not need it."
+              label={t('Patient\'s hospital number')}
+              hint={t('Your hospital\'s own number for the patient, for example MR-2026-00123. Do not type the patient\'s name: the blood bank does not need it.')}
               autoComplete="off"
               maxLength={30}
               value={form.patientRef}
@@ -122,16 +126,16 @@ export function RequestNew() {
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Select id="bloodGroup" label="Patient's blood group" value={form.bloodGroup} onChange={set('bloodGroup')} error={problems.bloodGroup}>
-                <option value="">Choose…</option>
+              <Select id="bloodGroup" label={t('Patient\'s blood group')} value={form.bloodGroup} onChange={set('bloodGroup')} error={problems.bloodGroup}>
+                <option value="">{t('Choose…')}</option>
                 {BLOOD_GROUPS.map((g) => (
                   <option key={g}>{g}</option>
                 ))}
               </Select>
               <Field
                 id="unitsRequested"
-                label="Number of bags"
-                hint={`1 to ${MAX_BAGS}. One bag is about 450 ml.`}
+                label={t('Number of bags')}
+                hint={t('1 to {n}. One bag is about 450 ml.', { n: MAX_BAGS })}
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -146,15 +150,18 @@ export function RequestNew() {
             <div role="status">
               {inStock && wanted > 0 && inStock.available < wanted && (
                 <Alert kind="info">
-                  The blood bank has {inStock.available === 0 ? 'no' : `only ${inStock.available}`} {inStock.available === 1 ? 'bag' : 'bags'} of{' '}
-                  {form.bloodGroup} in stock. You can still send the request: the blood bank may send fewer bags, or a group that is safe for
-                  the patient.
+                  {inStock.available === 0
+                    ? t('The blood bank has no bags of {group} in stock.', { group: ltr(form.bloodGroup) })
+                    : inStock.available === 1
+                      ? t('The blood bank has only 1 bag of {group} in stock.', { group: ltr(form.bloodGroup) })
+                      : t('The blood bank has only {n} bags of {group} in stock.', { n: inStock.available, group: ltr(form.bloodGroup) })}{' '}
+                  {t('You can still send the request: the blood bank may send fewer bags, or a group that is safe for the patient.')}
                 </Alert>
               )}
             </div>
 
             <fieldset>
-              <legend className="block text-sm font-medium text-slate-800">How urgent is it?</legend>
+              <legend className="block text-sm font-medium text-slate-800">{t('How urgent is it?')}</legend>
               <div className="mt-1 grid gap-2 sm:grid-cols-3">
                 {URGENCIES.map((urgency) => (
                   <label
@@ -165,29 +172,29 @@ export function RequestNew() {
                   >
                     <input type="radio" className="mt-0.5 h-5 w-5" name="urgency" checked={form.urgency === urgency} onChange={() => setForm({ ...form, urgency })} />
                     <span>
-                      <span className="block font-semibold">{URGENCY_LABELS[urgency]}</span>
-                      <span className="block text-sm text-slate-700">{URGENCY_HINTS[urgency]}</span>
+                      <span className="block font-semibold">{t(URGENCY_LABELS[urgency])}</span>
+                      <span className="block text-sm text-slate-700">{t(URGENCY_HINTS[urgency])}</span>
                     </span>
                   </label>
                 ))}
               </div>
             </fieldset>
             {form.urgency === 'EMERGENCY' && (
-              <Alert kind="info">For an emergency, send this request and also phone the blood bank, so nobody waits for a screen to be checked.</Alert>
+              <Alert kind="info">{t('For an emergency, send this request and also phone the blood bank, so nobody waits for a screen to be checked.')}</Alert>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Select id="reason" label="What is the blood needed for?" value={form.reason} onChange={set('reason')} error={problems.reason}>
-                <option value="">Choose…</option>
+              <Select id="reason" label={t('What is the blood needed for?')} value={form.reason} onChange={set('reason')} error={problems.reason}>
+                <option value="">{t('Choose…')}</option>
                 {Object.entries(REQUEST_REASONS).map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </Select>
               <Field
                 id="neededBy"
-                label="Needed by"
+                label={t('Needed by')}
                 type="date"
                 min={today()}
                 max={addDays(today(), MAX_DAYS_AHEAD)}
@@ -197,36 +204,36 @@ export function RequestNew() {
               />
             </div>
 
-            <Field id="ward" label="Ward or department (optional)" hint="Where the blood should be delivered." maxLength={80} value={form.ward} onChange={set('ward')} />
-            <Field id="notes" label="Notes for the blood bank (optional)" hint="No names or other personal details." maxLength={500} value={form.notes} onChange={set('notes')} />
+            <Field id="ward" label={t('Ward or department (optional)')} hint={t('Where the blood should be delivered.')} maxLength={80} value={form.ward} onChange={set('ward')} />
+            <Field id="notes" label={t('Notes for the blood bank (optional)')} hint={t('No names or other personal details.')} maxLength={500} value={form.notes} onChange={set('notes')} />
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={busy}>
-                {busy ? 'Sending…' : 'Send request'}
+                {busy ? t('Sending…') : t('Send request')}
               </Button>
               <ButtonLink to="/requests" variant="secondary">
-                Cancel
+                {t('Cancel')}
               </ButtonLink>
             </div>
           </form>
         </Card>
 
-        <Card title="In stock at the blood bank">
-          {stock.error && <p className="text-sm text-slate-600">The stock levels cannot be loaded right now. You can still send a request.</p>}
+        <Card title={t('In stock at the blood bank')}>
+          {stock.error && <p className="text-sm text-slate-600">{t('The stock levels cannot be loaded right now. You can still send a request.')}</p>}
           {stock.data && (
             <>
               <ul className="divide-y divide-slate-200 text-sm">
                 {stock.data.groups.map((group) => (
                   <li key={group.bloodGroup} className={`flex items-center justify-between gap-3 py-2 ${group.bloodGroup === form.bloodGroup ? 'font-bold' : ''}`}>
-                    <span className="w-12 font-bold text-brand-700">{group.bloodGroup}</span>
+                    <bdi dir="ltr" className="w-12 font-bold text-brand-700 rtl:text-end">{group.bloodGroup}</bdi>
                     <span className="flex-1 tabular-nums">{bags(group.available)}</span>
                     <span className={group.level === 'OK' ? 'text-slate-600' : 'font-semibold text-amber-900'}>
-                      {group.level === 'OK' ? '' : group.level === 'LOW' ? 'Running low' : 'None'}
+                      {group.level === 'OK' ? '' : group.level === 'LOW' ? t('Running low') : t('None')}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-sm text-slate-600">Tested bags that are in date and not promised to another patient.</p>
+              <p className="mt-3 text-sm text-slate-600">{t('Tested bags that are in date and not promised to another patient.')}</p>
             </>
           )}
         </Card>

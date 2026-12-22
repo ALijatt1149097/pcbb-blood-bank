@@ -194,9 +194,9 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
   if (data.alerts.length === 0 && !maySend) return null;
 
   return (
-    <Card title="Donors alerted">
+    <Card title={t('Donors alerted')}>
       {data.alerts.length === 0 ? (
-        <p className="text-sm text-slate-700">No donors have been alerted for this request.</p>
+        <p className="text-sm text-slate-700">{t('No donors have been alerted for this request.')}</p>
       ) : (
         <ul className="space-y-3 text-sm">
           {data.alerts.map((alert) => (
@@ -212,9 +212,12 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
                 <AlertStateChip open={alert.open} endedBecause={alert.endedBecause} />
               </div>
               <p className="mt-1 text-slate-700">
-                {donors(alert.counts.alerted)} asked on {formatDateTime(alert.sentAt)}
-                {alert.automatic ? ', automatically' : ''}. {answersText(alert.counts)}
-                {alert.counts.donated > 0 ? `, ${alert.counts.donated} gave blood since` : ''}.
+                {alert.automatic
+                  ? t('{donors} asked on {when}, automatically.', { donors: donors(alert.counts.alerted), when: formatDateTime(alert.sentAt) })
+                  : t('{donors} asked on {when}.', { donors: donors(alert.counts.alerted), when: formatDateTime(alert.sentAt) })}{' '}
+                {answersText(alert.counts)}
+                {alert.counts.donated > 0 ? t(', {n} gave blood since', { n: alert.counts.donated }) : ''}
+                {t('.')}
               </p>
             </li>
           ))}
@@ -222,15 +225,15 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
       )}
       {maySend && (
         <div className="mt-4">
-          <p className="mb-3 text-sm text-slate-700">Ask donors nearby whose blood is safe for this patient to come in.</p>
+          <p className="mb-3 text-sm text-slate-700">{t('Ask donors nearby whose blood is safe for this patient to come in.')}</p>
           <ButtonLink to={`/alerts/new?request=${request.id}`} variant="secondary">
             <BellRing className="h-4 w-4" aria-hidden="true" />
-            Alert donors
+            {t('Alert donors')}
           </ButtonLink>
         </div>
       )}
       {!canSendAlerts(user.role) && data.alerts.length > 0 && (
-        <p className="mt-3 text-sm text-slate-600">Donors give at the blood bank, and their blood is tested before it is sent to you.</p>
+        <p className="mt-3 text-sm text-slate-600">{t('Donors give at the blood bank, and their blood is tested before it is sent to you.')}</p>
       )}
     </Card>
   );
@@ -272,15 +275,15 @@ export function MatchingTiles({ role }: { role: Role }) {
   return (
     <section aria-labelledby="matching-title">
       <h2 id="matching-title" className="mb-3 font-display text-xl font-bold tracking-tight text-slate-950">
-        Donors and regular patients
+        {t('Donors and regular patients')}
       </h2>
       <Figures wide={4}>
-        {alerts.data && <Figure to="/alerts" count={alerts.data.open} label="Alerts asking donors now" />}
+        {alerts.data && <Figure to="/alerts" count={alerts.data.open} label={t('Alerts asking donors now')} />}
         {plans.data && (
           <>
-            <Figure to="/thalassaemia" count={plans.data.active} label="Thalassaemia patients on a plan" />
-            <Figure to="/thalassaemia" count={plans.data.dueSoon} label="Transfusions due within 7 days" />
-            <Figure to="/thalassaemia" count={plans.data.shortOfDonors} label="Patients short of regular donors" alert />
+            <Figure to="/thalassaemia" count={plans.data.active} label={t('Thalassaemia patients on a plan')} />
+            <Figure to="/thalassaemia" count={plans.data.dueSoon} label={t('Transfusions due within 7 days')} />
+            <Figure to="/thalassaemia" count={plans.data.shortOfDonors} label={t('Patients short of regular donors')} alert />
           </>
         )}
       </Figures>

@@ -6,6 +6,7 @@
 // was read or the person leaves the screen.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff } from 'lucide-react';
+import { t } from '../lib/i18n';
 import { Button } from './ui';
 
 type CameraState = 'off' | 'starting' | 'on' | 'blocked' | 'none';
@@ -119,7 +120,7 @@ export function CardScanner({ onRead }: { onRead: (text: string) => boolean }) {
     <div>
       <div className={`relative overflow-hidden rounded-xl fixed-colours bg-slate-900 ${live ? 'block' : 'hidden'}`}>
         {/* Muted and inline, or phones refuse to play it without a tap. There is no sound in it anyway. */}
-        <video ref={video} muted playsInline className="aspect-[4/3] w-full object-cover" aria-label="Camera picture. Hold the donor card's code inside the frame." />
+        <video ref={video} muted playsInline className="aspect-[4/3] w-full object-cover" aria-label={t("Camera picture. Hold the donor card's code inside the frame.")} />
         {/* A frame to aim at. */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
           <div className="h-3/5 w-1/2 max-w-64 rounded-2xl border-4 border-white/90 shadow-[0_0_0_100vmax_rgb(15_23_42/0.35)]" />
@@ -130,19 +131,19 @@ export function CardScanner({ onRead }: { onRead: (text: string) => boolean }) {
         {live ? (
           <Button type="button" variant="secondary" onClick={switchOff}>
             <CameraOff className="h-4 w-4" aria-hidden="true" />
-            Switch camera off
+            {t('Switch camera off')}
           </Button>
         ) : (
           <Button type="button" onClick={start}>
             <Camera className="h-4 w-4" aria-hidden="true" />
-            Scan with the camera
+            {t('Scan with the camera')}
           </Button>
         )}
         <p className="text-sm text-slate-700" role="status">
-          {state === 'starting' && 'Starting the camera…'}
-          {state === 'on' && 'Hold the code on the donor card inside the frame.'}
-          {state === 'blocked' && 'The browser is not allowed to use the camera. Allow it in the address bar, or use the box below.'}
-          {state === 'none' && 'This device has no camera the browser can use. Use the box below.'}
+          {state === 'starting' && t('Starting the camera…')}
+          {state === 'on' && t('Hold the code on the donor card inside the frame.')}
+          {state === 'blocked' && t('The browser is not allowed to use the camera. Allow it in the address bar, or use the box below.')}
+          {state === 'none' && t('This device has no camera the browser can use. Use the box below.')}
         </p>
       </div>
     </div>

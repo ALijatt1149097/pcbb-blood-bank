@@ -72,37 +72,37 @@ export function DonorCareCard({ donorId, role }: { donorId: string; role: Role }
   const ride = rides.data?.items[0];
   const gift = gifts.data?.items[0];
   return (
-    <Card title="Rides and gifts">
+    <Card title={t('Rides and gifts')}>
       <dl className="space-y-3 text-sm">
         <div>
-          <dt className="text-slate-600">Latest ride</dt>
+          <dt className="text-slate-600">{t('Latest ride')}</dt>
           <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium">
             {ride ? (
               <>
                 <Link to={`/rides/${ride.id}`} className="tabular-nums text-blue-800 underline">
                   {ride.number}
                 </Link>
-                <span>{DIRECTION_LABELS[ride.direction].toLowerCase()}</span>
+                <span>{t(DIRECTION_LABELS[ride.direction]).toLowerCase()}</span>
                 <RideChip status={ride.status} />
               </>
             ) : (
-              'None yet'
+              t('None yet')
             )}
           </dd>
         </div>
         <div>
-          <dt className="text-slate-600">Latest thank-you gift</dt>
+          <dt className="text-slate-600">{t('Latest thank-you gift')}</dt>
           <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium">
             {gift ? (
               <>
                 <span className="tabular-nums">{gift.number}</span>
                 <GiftChip state={gift.state} />
                 <span className="font-normal text-slate-700">
-                  {gift.state === 'READY' ? `collect by ${formatDate(gift.expiresOn)}` : gift.state === 'COLLECTED' ? formatDate(gift.collectedAt) : ''}
+                  {gift.state === 'READY' ? t('collect by {date}', { date: formatDate(gift.expiresOn) }) : gift.state === 'COLLECTED' ? formatDate(gift.collectedAt) : ''}
                 </span>
               </>
             ) : (
-              'None yet'
+              t('None yet')
             )}
           </dd>
         </div>
@@ -110,7 +110,7 @@ export function DonorCareCard({ donorId, role }: { donorId: string; role: Role }
       {canBookRides(role) && (
         <div className="mt-4">
           <ButtonLink to={`/rides/new?donor=${encodeURIComponent(donorId)}`} variant="secondary">
-            Book a ride
+            {t('Book a ride')}
           </ButtonLink>
         </div>
       )}
@@ -128,20 +128,22 @@ export function IssuedGiftNote({ gift }: { gift: IssuedGift }) {
   if (!gift.code) {
     return (
       <div className="rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-900" role="status">
-        <strong>Thank-you gift issued.</strong> A {gift.label.toLowerCase()} is waiting in the donor's account under “Gifts”, to collect by{' '}
-        {formatDate(gift.expiresOn)}.
+        <strong>{t('Thank-you gift issued.')}</strong>{' '}
+        {t('A {gift} is waiting in the donor\'s account under “Gifts”, to collect by {date}.', { gift: t(gift.label).toLowerCase(), date: formatDate(gift.expiresOn) })}
       </div>
     );
   }
   return (
     <div className="rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 p-4" role="status">
-      <p className="text-sm font-semibold text-amber-950">Thank-you gift code for the donor</p>
+      <p className="text-sm font-semibold text-amber-950">{t('Thank-you gift code for the donor')}</p>
       <p className="my-2 select-all break-words font-mono text-xl font-bold tracking-wider text-slate-900" data-testid="issued-gift-code">
         {gift.code}
       </p>
       <p className="text-sm text-amber-950">
-        Write it on the thank-you card now. It is shown only this once. The donor collects a {gift.label.toLowerCase()} with it at a partner
-        fruit shop by {formatDate(gift.expiresOn)}.
+        {t('Write it on the thank-you card now. It is shown only this once. The donor collects a {gift} with it at a partner fruit shop by {date}.', {
+          gift: t(gift.label).toLowerCase(),
+          date: formatDate(gift.expiresOn),
+        })}
       </p>
     </div>
   );

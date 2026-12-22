@@ -25,9 +25,12 @@ PCBB can be read in English or in Urdu. This page explains how that works, what 
 | Care | A donor's thank-you gifts, emergency alerts, family circle, and the regular donor (thalassaemia) screen |
 | Community | A donor's Community screen (where the blood went, invites, university), the public university leaderboard, and the page a friend's invite link opens |
 | Drives and map | Blood drives (the list, one drive for a visitor, a donor, its host and staff, hosting a drive, my drives), the map of centres, and the sign-up step after Google |
+| Staff dashboard and donors | The first screen of blood bank staff, hospital staff, the lab and admins, and for staff the donor list, one donor's record (with recording a donation and the one-time code) and registering a donor |
+| Stock and requests | Blood stock, one blood bag (lab results, removing a bag), the list of hospital requests, one request (decision, hand-over, delivery, history) and the form a hospital uses to ask for blood |
+| Desk, forecast and managing | The donation desk with the card scanner, the shortage forecast with its charts, managing blood drives, and managing public appeals |
 | Messages | Mistakes in forms, and the server's sign-in, sign-up and account messages |
 
-Every other screen is **still in English**. Those are the screens of staff, hospitals, the lab, partner shops and admins (for example the staff dashboard, stock, requests, the desk, managing drives, and the control panel). Every screen a visitor or a donor uses is in Urdu.
+Every other screen is **still in English**. Those are the other screens of staff, hospitals, the lab, partner shops and admins (for example the gift till, sending an alert, thalassaemia plans, and the control panel). Every screen a visitor or a donor uses is in Urdu.
 
 A screen that is not translated yet is not shown half and half. It stays wholly in English and left to right, inside the Urdu menu, with one line in Urdu at the top that says so. Mixing the two would mirror English sentences and tables, which is harder to read than plain English.
 
