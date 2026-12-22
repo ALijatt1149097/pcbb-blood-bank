@@ -85,7 +85,12 @@ export function SiteFooter({ page = 'home' }: { page?: PublicPage }) {
           <p>
             © {new Date().getFullYear()} {SHORT_NAME}. {tc('A demonstration: the organisation, people and records are all made up.')}
           </p>
-          <p>{tc('PCBB cannot supply blood. In an emergency, go to your nearest hospital.')}</p>
+          <p>
+            {tc('PCBB cannot supply blood. In an emergency, go to your nearest hospital.')}{' '}
+            <Link to="/privacy" className="underline underline-offset-4 hover:text-brand-700">
+              {tc('Privacy')}
+            </Link>
+          </p>
         </Container>
       </div>
     </footer>

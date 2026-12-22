@@ -281,6 +281,7 @@ export const UR: Words = {
   "I don't know yet": 'ابھی معلوم نہیں',
   'These are my own details. I agree that PCBB keeps them to manage my blood donations. My CNIC, phone and address are stored encrypted.':
     'یہ میری اپنی معلومات ہیں۔ میں راضی ہوں کہ PCBB انہیں میرے خون کے عطیات کے انتظام کے لیے رکھے۔ میرا شناختی کارڈ نمبر، فون اور پتہ خفیہ کاری کے ساتھ محفوظ ہوتے ہیں۔',
+  'Privacy': 'رازداری',
   'Checking with NADRA…': 'نادرا سے تصدیق ہو رہی ہے…',
   // Open sign-up: the person types their own name, gender and city.
   'Creating your account…': 'آپ کا اکاؤنٹ بن رہا ہے…',
