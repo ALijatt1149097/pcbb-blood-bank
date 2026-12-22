@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
 import { canReadDonors, canSeeRequests, canSeeStock, useAuth } from '../auth';
+import { canSeeGifts, canSeeRides, isPartnerShop } from '../lib/care';
 import { Button } from './ui';
 
 export function Layout() {
@@ -19,14 +20,25 @@ export function Layout() {
       </a>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/dashboard" className="flex items-center gap-2 rounded-lg font-display text-lg font-extrabold tracking-tight text-brand-700" aria-label="PCBB, your dashboard">
+          <Link
+            to={isPartnerShop(user.role) ? '/gifts/till' : '/dashboard'}
+            className="flex items-center gap-2 rounded-lg font-display text-lg font-extrabold tracking-tight text-brand-700"
+            aria-label={isPartnerShop(user.role) ? 'PCBB, your till' : 'PCBB, your dashboard'}
+          >
             <img src="/drop.svg" alt="" className="h-6 w-6" />
             PCBB
           </Link>
           <nav aria-label="Main" className="flex flex-wrap gap-1">
-            <NavLink to="/dashboard" end className={link}>
-              {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
-            </NavLink>
+            {/* A partner shop has one screen, its till, so that is its first entry. */}
+            {isPartnerShop(user.role) ? (
+              <NavLink to="/gifts/till" className={link}>
+                Gift till
+              </NavLink>
+            ) : (
+              <NavLink to="/dashboard" end className={link}>
+                {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
+              </NavLink>
+            )}
             {canReadDonors(user.role) && (
               <NavLink to="/donors" className={link}>
                 Donors
@@ -40,6 +52,16 @@ export function Layout() {
             {canSeeRequests(user.role) && (
               <NavLink to="/requests" className={link}>
                 Requests
+              </NavLink>
+            )}
+            {canSeeRides(user.role) && (
+              <NavLink to="/rides" className={link}>
+                Rides
+              </NavLink>
+            )}
+            {canSeeGifts(user.role) && (
+              <NavLink to="/gifts" className={link}>
+                Gifts
               </NavLink>
             )}
             <NavLink to="/account" className={link}>

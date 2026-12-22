@@ -4,6 +4,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
 import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, useAuth } from './auth';
 import { Layout } from './components/Layout';
+import { canBookRides, canSeeGifts, canSeeRides, isPartnerShop } from './lib/care';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
 import { Home } from './pages/Home';
@@ -18,12 +19,17 @@ const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashb
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
 const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNew));
+const Gifts = lazyPage(() => import('./pages/Gifts').then((m) => m.Gifts));
+const GiftTill = lazyPage(() => import('./pages/GiftTill').then((m) => m.GiftTill));
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
 const RequestDetail = lazyPage(() => import('./pages/RequestDetail').then((m) => m.RequestDetail));
 const RequestNew = lazyPage(() => import('./pages/RequestNew').then((m) => m.RequestNew));
 const Requests = lazyPage(() => import('./pages/Requests').then((m) => m.Requests));
+const RideDetail = lazyPage(() => import('./pages/RideDetail').then((m) => m.RideDetail));
+const RideNew = lazyPage(() => import('./pages/RideNew').then((m) => m.RideNew));
+const Rides = lazyPage(() => import('./pages/Rides').then((m) => m.Rides));
 const Stock = lazyPage(() => import('./pages/Stock').then((m) => m.Stock));
 const UnitDetail = lazyPage(() => import('./pages/UnitDetail').then((m) => m.UnitDetail));
 
@@ -64,6 +70,20 @@ export function App() {
             <Route element={<Protected allow={canReadDonors} />}>
               <Route path="/donors" element={<Donors />} />
               <Route path="/donors/:id" element={<DonorDetail />} />
+            </Route>
+            {/* Free rides for donors and their thank-you gifts. */}
+            <Route element={<Protected allow={canBookRides} />}>
+              <Route path="/rides/new" element={<RideNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeRides} />}>
+              <Route path="/rides" element={<Rides />} />
+              <Route path="/rides/:id" element={<RideDetail />} />
+            </Route>
+            <Route element={<Protected allow={canSeeGifts} />}>
+              <Route path="/gifts" element={<Gifts />} />
+            </Route>
+            <Route element={<Protected allow={isPartnerShop} />}>
+              <Route path="/gifts/till" element={<GiftTill />} />
             </Route>
             <Route element={<Protected allow={canSeeStock} />}>
               <Route path="/stock" element={<Stock />} />

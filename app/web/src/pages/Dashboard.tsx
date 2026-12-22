@@ -1,12 +1,14 @@
 // The first screen after signing in. It shows each role its own work: what
 // is waiting for them, and how much blood there is.
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { api, BLOOD_GROUPS, errorMessage, type AccountInfo, type RequestCounts, type StockSummary } from '../api';
 import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSeeRequests, canSeeStock, canTestBags, useAuth } from '../auth';
+import { MyCare } from '../components/DonorCare';
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
 import { StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
+import { isPartnerShop } from '../lib/care';
 import { useLoad } from '../lib/hooks';
 
 interface Stats {
@@ -34,6 +36,8 @@ function MyRecord() {
   return (
     <div className="space-y-6">
       <EligibilityNote donor={info.donor} />
+      {/* A free ride to donate, and the thank-you gift after. */}
+      <MyCare />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card title="Your donor record">
           <DonorFacts donor={info.donor} />
@@ -83,6 +87,8 @@ export function Dashboard() {
   const requests = useLoad<RequestCounts>(showRequests ? '/requests/summary' : null);
 
   if (!user || !role) return null;
+  // A partner shop has one screen: its till.
+  if (isPartnerShop(role)) return <Navigate to="/gifts/till" replace />;
   const totals = stock.data?.totals;
   const counts = requests.data;
   const error = stats.error || stock.error || requests.error;
