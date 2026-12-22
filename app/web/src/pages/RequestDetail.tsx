@@ -7,6 +7,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { api, errorMessage, REQUEST_REASONS, ROLE_LABELS, type RequestDetail as Request, type RequestEvent } from '../api';
+import { RequestAlerts } from '../components/matching';
 import { Facts, RequestChip, UnitChip, UrgencyChip } from '../components/supply';
 import { Alert, BloodBadge, Button, Card, Field, PageTitle } from '../components/ui';
 import { bags, formatDate, formatDateTime } from '../lib/format';
@@ -452,6 +453,9 @@ export function RequestDetail() {
           </div>
 
           <div className="space-y-6">
+            {/* Donors asked to come in for this request. Asked again when the request changes state. */}
+            <RequestAlerts key={request.status} request={request} />
+
             <Card title="History">
               <History events={request.events} />
             </Card>

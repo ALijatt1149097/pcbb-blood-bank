@@ -6,6 +6,7 @@ import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canS
 import { Layout } from './components/Layout';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
+import { canRegisterPatients, canSeeAlerts, canSeeCarePlans, canSendAlerts, isDonorAccount } from './lib/matching';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { NotFound } from './pages/NotFound';
@@ -14,11 +15,18 @@ import { NotFound } from './pages/NotFound';
 // of the first download. Every other screen is fetched when it is first
 // opened (see lib/lazyPage.ts).
 const Account = lazyPage(() => import('./pages/Account').then((m) => m.Account));
+const AlertDetail = lazyPage(() => import('./pages/AlertDetail').then((m) => m.AlertDetail));
+const AlertNew = lazyPage(() => import('./pages/AlertNew').then((m) => m.AlertNew));
+const Alerts = lazyPage(() => import('./pages/Alerts').then((m) => m.Alerts));
+const CarePlanDetail = lazyPage(() => import('./pages/CarePlanDetail').then((m) => m.CarePlanDetail));
+const CarePlanNew = lazyPage(() => import('./pages/CarePlanNew').then((m) => m.CarePlanNew));
+const CarePlans = lazyPage(() => import('./pages/CarePlans').then((m) => m.CarePlans));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
 const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNew));
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
+const Family = lazyPage(() => import('./pages/Family').then((m) => m.Family));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
 const RequestDetail = lazyPage(() => import('./pages/RequestDetail').then((m) => m.RequestDetail));
@@ -75,6 +83,29 @@ export function App() {
             <Route element={<Protected allow={canSeeRequests} />}>
               <Route path="/requests" element={<Requests />} />
               <Route path="/requests/:id" element={<RequestDetail />} />
+            </Route>
+            {/* Emergency alerts: a donor sees the ones sent to them, the blood bank sees them all. */}
+            <Route element={<Protected allow={(role) => isDonorAccount(role) || canSeeAlerts(role)} />}>
+              <Route path="/alerts" element={<Alerts />} />
+            </Route>
+            <Route element={<Protected allow={canSendAlerts} />}>
+              <Route path="/alerts/new" element={<AlertNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeAlerts} />}>
+              <Route path="/alerts/:id" element={<AlertDetail />} />
+            </Route>
+            <Route element={<Protected allow={isDonorAccount} />}>
+              <Route path="/family" element={<Family />} />
+            </Route>
+            {/* Thalassaemia: a donor sees the regular donor programme, staff see the care plans. */}
+            <Route element={<Protected allow={(role) => isDonorAccount(role) || canSeeCarePlans(role)} />}>
+              <Route path="/thalassaemia" element={<CarePlans />} />
+            </Route>
+            <Route element={<Protected allow={canRegisterPatients} />}>
+              <Route path="/thalassaemia/new" element={<CarePlanNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeCarePlans} />}>
+              <Route path="/thalassaemia/:id" element={<CarePlanDetail />} />
             </Route>
           </Route>
         </Route>

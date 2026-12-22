@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { api, BLOOD_GROUPS, errorMessage, type AccountInfo, type RequestCounts, type StockSummary } from '../api';
 import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSeeRequests, canSeeStock, canTestBags, useAuth } from '../auth';
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
+import { DonorInboxNote, MatchingTiles } from '../components/matching';
 import { StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
 import { useLoad } from '../lib/hooks';
@@ -94,6 +95,7 @@ export function Dashboard() {
         {isHospital && <ButtonLink to="/requests/new">Request blood</ButtonLink>}
       </PageTitle>
 
+      {role === 'DONOR' && <DonorInboxNote />}
       {role === 'DONOR' && <MyRecord />}
       {error && <Alert>{error}</Alert>}
 
@@ -141,6 +143,9 @@ export function Dashboard() {
             </ul>
           </section>
         )}
+
+        {/* Open donor alerts and the thalassaemia patients who need attention. */}
+        {role !== 'DONOR' && <MatchingTiles role={role} />}
 
         {stock.data && (
           <section aria-labelledby="stock-title">

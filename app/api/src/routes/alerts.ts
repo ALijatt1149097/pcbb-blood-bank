@@ -19,8 +19,9 @@ import {
 } from '../lib/alerts.js';
 import { audit } from '../lib/audit.js';
 import { openInvitations } from '../lib/carePlans.js';
+import { KNOWN_CITIES } from '../lib/cities.js';
 import { firstProblem, handle, limiter, Refusal } from '../lib/http.js';
-import { ALERT_MAX_DONORS, ALERT_QUIET_HOURS, ALERT_URGENCIES, NEARBY_KM } from '../lib/matchRules.js';
+import { ALERT_MAX_DONORS, ALERT_OPEN_HOURS, ALERT_QUIET_HOURS, ALERT_URGENCIES, NEARBY_KM } from '../lib/matchRules.js';
 import { prisma } from '../lib/prisma.js';
 import { bloodGroupField } from '../lib/validation.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
@@ -157,6 +158,15 @@ alertsRouter.get('/', canRead, handle(async (req, res) => {
     prisma.donorAlert.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize, include: alertInclude }),
   ]);
   res.json({ total, page, pageSize, view, open, items: rows.map((row) => alertSummary(row, now)) });
+}));
+
+// What the "Alert donors" form offers and the rules it explains.
+alertsRouter.get('/options', canRead, handle(async (_req, res) => {
+  res.json({
+    cities: KNOWN_CITIES,
+    urgencies: ALERT_URGENCIES,
+    rules: { nearbyKm: NEARBY_KM, maxDonors: ALERT_MAX_DONORS, quietHours: ALERT_QUIET_HOURS, openHours: ALERT_OPEN_HOURS },
+  });
 }));
 
 const needSchema = z.object({

@@ -461,6 +461,14 @@ describe('the blood bank and its alerts', () => {
     for (const path of ['/api/alerts', '/api/alerts/mine', `/api/alerts/${alert.id}`]) expect((await request(app).get(path)).status).toBe(401);
     expect((await (await signIn('bank@test.local')).get('/api/alerts/no-such-alert')).status).toBe(404);
   });
+
+  it('tells the form which cities and rules there are', async () => {
+    const options = await (await signIn('bank@test.local')).get('/api/alerts/options');
+    expect(options.body.cities).toEqual(expect.arrayContaining(['Lahore', 'Islamabad', 'Rawalpindi']));
+    expect([...options.body.urgencies].sort()).toEqual(['EMERGENCY', 'URGENT']);
+    expect(options.body.rules).toMatchObject({ maxDonors: ALERT_MAX_DONORS, quietHours: ALERT_QUIET_HOURS });
+    expect((await (await signIn('ward-a@test.local')).get('/api/alerts/options')).status).toBe(403);
+  });
 });
 
 describe('what a hospital learns about the alerts for its request', () => {

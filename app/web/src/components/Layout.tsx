@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
 import { canReadDonors, canSeeRequests, canSeeStock, useAuth } from '../auth';
+import { MatchingLinks } from './matching';
 import { Button } from './ui';
 
 export function Layout() {
@@ -42,6 +43,7 @@ export function Layout() {
                 Requests
               </NavLink>
             )}
+            <MatchingLinks role={user.role} className={link} />
             <NavLink to="/account" className={link}>
               My account
             </NavLink>
