@@ -175,3 +175,6 @@ export function shareText(appeal: Appeal): string {
   const bagsWord = appeal.unitsStillNeeded === 1 ? 'bag' : 'bags';
   return `${appeal.bloodGroup} blood needed: ${appeal.unitsStillNeeded} ${bagsWord} at ${appeal.hospitalName}, ${appeal.city}. Can you donate, or pass this on?`;
 }
+
+/** "an A+" but "a B+": the right little word in front of a blood group. */
+export const aGroup = (group: string): string => `${/^[AO]/.test(group) ? 'an' : 'a'} ${group}`;

@@ -85,7 +85,8 @@ export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' | 'appea
           <img src="/drop.svg" alt="" className="h-8 w-8" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-xl font-extrabold tracking-tight text-slate-950">{SHORT_NAME}</span>{' '}
-            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block">{FULL_NAME}</span>
+            {/* On a small laptop the menu needs the room, so the full name steps aside there. */}
+            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-slate-600 sm:block lg:hidden xl:block">{FULL_NAME}</span>
             <span className="sr-only">, home</span>
           </span>
         </Link>
@@ -98,7 +99,7 @@ export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' | 'appea
                 <li key={item.key}>
                   <MenuLink
                     item={item}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium transition-colors xl:px-3 ${
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-colors xl:px-3 ${
                       item.current ? 'bg-brand-50 text-brand-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                     }`}
                   />

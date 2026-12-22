@@ -10,7 +10,7 @@ import { Container } from '../components/home/parts';
 import { PublicShell } from '../components/home/PublicShell';
 import { Pager } from '../components/supply';
 import { Alert, ButtonLink } from '../components/ui';
-import type { AppealBoard } from '../lib/appeals';
+import { aGroup, type AppealBoard } from '../lib/appeals';
 import { useDocumentTitle, useLoad } from '../lib/hooks';
 
 const URGENCIES: Urgency[] = ['EMERGENCY', 'URGENT', 'ROUTINE'];
@@ -143,7 +143,7 @@ export function Appeals() {
                 <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700" role="status">
                   <span>
                     {board.data.total} {board.data.total === 1 ? 'appeal' : 'appeals'}
-                    {give ? ` a ${give} donor can help with` : ''}
+                    {give ? ` ${aGroup(give)} donor can help with` : ''}
                     {city ? ` in ${city}` : ''}. The most urgent is first.
                   </span>
                   {filtered && (

@@ -12,6 +12,7 @@ import { newDonorData } from './lib/donorRecord.js';
 import type { Citizen } from './lib/nadra.js';
 import { cnicFingerprint, encrypt } from './lib/pii.js';
 import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
+import { seedAppeals } from './seed-appeals.js';
 import { seedSupply } from './seed-supply.js';
 
 const prisma = new PrismaClient();
@@ -154,9 +155,14 @@ async function main() {
   // Blood stock and hospital requests, built on the donors above.
   const supply = await seedSupply(prisma, chosen);
 
+  // Public appeals for donors, and accounts for a few donors so that there
+  // are people to offer. After the requests: one appeal goes with a request.
+  const appeals = await seedAppeals(prisma, chosen, passwordHash);
+
   console.log(
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
-      `${supply.bags} new blood bags, ${supply.requests} new hospital requests.`,
+      `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ${appeals.people} demo people with an account, ` +
+      `${appeals.appeals} new public appeals.`,
   );
 }
 

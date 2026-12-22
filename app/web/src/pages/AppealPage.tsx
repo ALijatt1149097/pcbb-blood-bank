@@ -18,6 +18,7 @@ import { PublicShell } from '../components/home/PublicShell';
 import { Facts, UrgencyChip } from '../components/supply';
 import { Alert, BloodBadge, Button, buttonClass, ButtonLink, Field, Select } from '../components/ui';
 import {
+  aGroup,
   EXPERIENCE_LABELS, neededByText, REPORT_REASONS, timeAgo, type AppealDetail, type AppealOffer, type AppealViewer, type MatchingDonors,
 } from '../lib/appeals';
 import { donorsFor, type BloodGroup } from '../lib/compatibility';
@@ -213,7 +214,8 @@ function Donors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: Appe
           {offers.map((offer) => (
             <li key={offer.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
               <BloodBadge group={offer.bloodGroup} />
-              <div className="min-w-0 flex-1">
+              {/* The words keep a readable width, so on a phone the buttons move to a line of their own. */}
+              <div className="min-w-48 flex-1">
                 <p className="font-semibold text-slate-950">{offer.name ?? `A donor in ${offer.city}`}</p>
                 <p className="text-sm text-slate-700">
                   {OFFER_WORDS[offer.status]}
@@ -253,10 +255,17 @@ function Donors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: Appe
   );
 }
 
+/** How many matching donors are listed before "Show more". */
+const FIRST_DONORS = 5;
+
 /** Matching donors the owner may ask directly. They are shown without a name. */
 function AskDonors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: AppealViewer; onDone: Done }) {
   const step = useStep(appeal, onDone);
   const list = useLoad<MatchingDonors>(`/appeals/${appeal.id}/donors`);
+  // The best few first. The rest are one press away, so the page stays short.
+  const [showAll, setShowAll] = useState(false);
+  const donors = list.data?.donors ?? [];
+  const shown = showAll ? donors : donors.slice(0, FIRST_DONORS);
 
   async function ask(handle: string) {
     if (await step.run('/donors/ask', { handle }, 'Your request was sent. The donor will find it in their account, and you will see their answer here.')) list.reload();
@@ -272,15 +281,15 @@ function AskDonors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: A
           <p className="flex items-start gap-2 text-sm text-slate-700">
             <UserRoundSearch className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
             <span>
-              Donors who can give to a {appeal.bloodGroup} patient today and have agreed to be asked. You see a name and a number only when a
+              Donors who can give to {aGroup(appeal.bloodGroup)} patient today and have agreed to be asked. You see a name and a number only when a
               donor says yes. You can ask {viewer.directRequestsLeft} more.
             </span>
           </p>
-          {list.data.donors.length === 0 ? (
+          {donors.length === 0 ? (
             <p className="mt-3 text-slate-700">No matching donor is available to ask right now.</p>
           ) : (
             <ul className="mt-3 divide-y divide-slate-200">
-              {list.data.donors.map((donor) => (
+              {shown.map((donor) => (
                 <li key={donor.handle} className="flex items-center gap-4 py-3 last:pb-0">
                   <BloodBadge group={donor.bloodGroup} />
                   <div className="min-w-0 flex-1">
@@ -294,14 +303,22 @@ function AskDonors({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: A
                     </p>
                   </div>
                   <Button variant="secondary" disabled={step.busy} onClick={() => void ask(donor.handle)}>
-                    Ask<span className="sr-only"> this {donor.bloodGroup} donor in {donor.city}</span>
+                    Ask{' '}
+                    <span className="sr-only">this {donor.bloodGroup} donor in {donor.city}</span>
                   </Button>
                 </li>
               ))}
             </ul>
           )}
-          {list.data.total > list.data.donors.length && (
-            <p className="mt-3 text-sm text-slate-600">Showing the {list.data.donors.length} best matches of {list.data.total}.</p>
+          {donors.length > shown.length && (
+            <div className="mt-3">
+              <Button variant="secondary" onClick={() => setShowAll(true)}>
+                Show {donors.length - shown.length} more
+              </Button>
+            </div>
+          )}
+          {showAll && list.data.total > donors.length && (
+            <p className="mt-3 text-sm text-slate-600">Showing the {donors.length} best matches of {list.data.total}.</p>
           )}
         </>
       )}
@@ -550,27 +567,29 @@ export function AppealPage() {
               </div>
             </header>
 
-            <dl className="grid grid-cols-1 gap-x-8 gap-y-5 border-y border-slate-200 py-6 sm:grid-cols-2">
-              <div className="flex gap-3">
-                <Hospital className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
-                <div>
-                  <dt className="text-sm text-slate-600">Where</dt>
+            <div className="space-y-5 border-y border-slate-200 py-6">
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                <div className="relative pl-8">
+                  <dt className="text-sm text-slate-600">
+                    <Hospital className="absolute left-0 top-0.5 h-5 w-5 text-brand-700" aria-hidden="true" />
+                    Where
+                  </dt>
                   <dd className="font-semibold text-slate-950">{appeal.hospitalName}</dd>
                   <dd className="text-slate-700">{appeal.city}</dd>
                 </div>
-              </div>
-              <div className="flex gap-3">
-                <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
-                <div>
-                  <dt className="text-sm text-slate-600">Needed by</dt>
+                <div className="relative pl-8">
+                  <dt className="text-sm text-slate-600">
+                    <CalendarClock className="absolute left-0 top-0.5 h-5 w-5 text-brand-700" aria-hidden="true" />
+                    Needed by
+                  </dt>
                   <dd className="font-semibold text-slate-950">
                     {formatDate(appeal.neededBy)}
                     {nearDay ? ` (${when})` : ''}
                   </dd>
-                  <dd className="text-slate-700">For {(REQUEST_REASONS[appeal.reason] ?? appeal.reason).toLowerCase()}</dd>
+                  {appeal.reason !== 'OTHER' && <dd className="text-slate-700">For {(REQUEST_REASONS[appeal.reason] ?? appeal.reason).toLowerCase()}</dd>}
                 </div>
-              </div>
-              <div className="sm:col-span-2">
+              </dl>
+              <div>
                 <BagsFound appeal={appeal} />
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
                   <PostedBy appeal={appeal} />
@@ -582,13 +601,13 @@ export function AppealPage() {
                   )}
                 </p>
               </div>
-            </dl>
+            </div>
 
             {givers.length > 0 && (
               <div>
                 <h2 className="text-lg font-semibold text-slate-950">Who can give</h2>
-                <p className="mt-1 text-slate-700">A {appeal.bloodGroup} patient can be given blood of these groups:</p>
-                <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Blood groups that suit a ${appeal.bloodGroup} patient`}>
+                <p className="mt-1 text-slate-700">Blood of these groups suits {aGroup(appeal.bloodGroup)} patient:</p>
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Blood groups that suit ${aGroup(appeal.bloodGroup)} patient`}>
                   {givers.map((group) => (
                     <li key={group}>
                       <BloodBadge group={group} />

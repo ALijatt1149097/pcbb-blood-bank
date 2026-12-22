@@ -77,13 +77,15 @@ export function AppealLine({ appeal, extra }: { appeal: Appeal; extra?: React.Re
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Link to={`/appeals/${appeal.id}`} className="text-lg font-semibold text-slate-950 after:absolute after:inset-0 after:content-['']">
-            {open ? bags(appeal.unitsStillNeeded) : bags(appeal.unitsNeeded)} of {appeal.bloodGroup}
-            <span className="font-normal text-slate-700"> at {appeal.hospitalName}</span>
+            {open ? bags(appeal.unitsStillNeeded) : bags(appeal.unitsNeeded)} of {appeal.bloodGroup}{' '}
+            <span className="font-normal text-slate-700">at {appeal.hospitalName}</span>
           </Link>
           {open ? <UrgencyChip urgency={appeal.urgency} /> : <AppealStateChip state={appeal.state} />}
         </p>
         <p className="mt-1 text-sm text-slate-700">
-          {appeal.city} · {REQUEST_REASONS[appeal.reason] ?? appeal.reason} · needed by {neededByText(appeal.neededBy, today())}
+          {appeal.city}
+          {/* "Other" says nothing, so it is left out. */}
+          {appeal.reason !== 'OTHER' && ` · ${REQUEST_REASONS[appeal.reason] ?? appeal.reason}`} · needed by {neededByText(appeal.neededBy, today())}
           {open && appeal.donorsOffered > 0 && ` · ${appeal.donorsOffered} ${appeal.donorsOffered === 1 ? 'donor has' : 'donors have'} offered`}
         </p>
         {extra}
