@@ -70,6 +70,7 @@ This is a **test build**: see [the signing key](#the-signing-key) below.
 | Share | A page can open the phone's share sheet (WhatsApp, messages, ...) | the same two files |
 | Turning the phone | The page is kept. A half-filled form is not lost | `AndroidManifest.xml` |
 | Text size and zoom | Text follows the phone's font size setting. Pinch to zoom works | `setUpWeb` |
+| Location and camera | A PCBB page can ask where the phone is (the live map) or use the camera (scanning a donor card). Android asks the person first, once | `onGeolocationPermissionsShowPrompt`, `onPermissionRequest` |
 | Password managers | Android's autofill works in the sign-in form | built into WebView |
 
 The app tells the website that it is the app: it adds `PCBBAndroid/<version>` to the browser name it sends (the User-Agent). The website uses this to hide things that cannot work inside an app, such as the "Continue with Google" button.
@@ -134,7 +135,7 @@ Because those parts are plain Kotlin, their tests run on the build computer in s
 | The sign-in copied off the phone | Kept in the app's private storage, in an HttpOnly cookie. Left out of cloud backups and phone-to-phone transfers | `AndroidManifest.xml`, `data_extraction_rules.xml` |
 | A page misusing the app | A page can send only two kinds of message (save a file, share). Only pages from the PCBB server can send them. Each is checked for size and shape, file names are made harmless, and the person confirms on a system screen | `PageRequests.kt` |
 | A wrong server address reaching the app | It must be a bare `https://host` and comes only from the project's own GitHub page | `SiteAddress.kt`, `ServerLookup.kt` |
-| Too many permissions | Two: internet, and "is the phone online". No contacts, files, camera or location | `AndroidManifest.xml` |
+| Too many permissions | Internet and "is the phone online" always. Location and camera only when a PCBB page asks and the person agrees; pages from anywhere else are refused, and the microphone is never given. No contacts or files | `AndroidManifest.xml`, `MainActivity` |
 
 The debug build relaxes two of these on purpose, for lab work on your own devices: it allows a plain-HTTP server on your laptop, and it trusts a testing proxy's certificate so you can watch the app's traffic in Burp or mitmproxy. Trying the same against the release build, and seeing it refuse, is a good demonstration.
 
@@ -175,7 +176,8 @@ Each build gets a higher version number than the last (the run number), so it in
 
 - **Sign in with Google.** Google does not allow its sign-in inside a WebView. The website hides the button in the app. The server already has routes for a native Google sign-in; the app side needs a Google "Android client" registered with the app id and SHA-1 in `keys/README.md`.
 - **Notifications** when the app is closed (for emergency alerts). This needs Firebase Cloud Messaging.
-- **Location, camera, picking a file to upload.** Each needs a permission and a few lines in `MainActivity`. They are off until a page needs them.
+- **Location with the app closed.** The live map gets the phone's position only while the app is open on screen.
+- **Picking a file to upload**, and the microphone.
 - **Downloading a file sent by the server**, and **printing**. Files a page makes itself (the recovery code) do work.
 - **Working offline.** The app needs the internet, as the website does.
 - It needs Android 8 or newer with an up-to-date "Android System WebView".

@@ -5,10 +5,18 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Reach the PCBB server, and notice when the phone goes offline or comes back.
-         The app asks for nothing else: no contacts, files, camera or location. -->
+    <!-- Reach the PCBB server, and notice when the phone goes offline or comes back. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Asked for only at the moment a PCBB page needs them, and the person can say no:
+         location for the live map of a request, the camera to scan a donor card.
+         The app works without either. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <!--
       allowBackup / dataExtractionRules: the sign-in is never copied to a cloud

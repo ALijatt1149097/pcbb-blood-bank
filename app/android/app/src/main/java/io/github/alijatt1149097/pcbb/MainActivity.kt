@@ -1,5 +1,6 @@
 package io.github.alijatt1149097.pcbb
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -18,6 +19,8 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
@@ -191,7 +194,8 @@ class MainActivity : AppCompatActivity() {
             // An https page may not pull in anything over plain http.
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             safeBrowsingEnabled = true
-            setGeolocationEnabled(false)
+            // A page may ask where the phone is (the live map). The person is asked first: see PagePermissions below.
+            setGeolocationEnabled(true)
             setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = false
             // Follow the page's own "fit the screen" instruction, as a phone browser does.
@@ -214,6 +218,30 @@ class MainActivity : AppCompatActivity() {
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 progress.setProgressCompat(newProgress, true)
                 progress.isVisible = newProgress < 100
+            }
+
+            /** A page wants the phone's location, for the live map of a request. */
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback) {
+                if (!belongsToSite(origin)) {
+                    callback.invoke(origin, false, false)
+                    return
+                }
+                askAndroid(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) { granted ->
+                    // "false" at the end: do not remember the answer for ever inside the web engine.
+                    callback.invoke(origin, granted, false)
+                }
+            }
+
+            /** A page wants the camera, to scan the code on a donor card. Nothing else is ever granted. */
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val wantsCamera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                if (!wantsCamera || !belongsToSite(request.origin?.toString())) {
+                    request.deny()
+                    return
+                }
+                askAndroid(arrayOf(Manifest.permission.CAMERA)) { granted ->
+                    if (granted) request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else request.deny()
+                }
             }
         }
         // A file sent by the server (not made by the page) cannot be saved yet. Say so.
@@ -457,6 +485,28 @@ class MainActivity : AppCompatActivity() {
                 finish()
             }
         }
+    }
+
+    // --------------------------------------------- Location and camera
+
+    /** What to do once the person has answered Android's permission question. */
+    private var afterPermission: ((Boolean) -> Unit)? = null
+
+    private val permissionDialog = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
+        val then = afterPermission
+        afterPermission = null
+        // For location, either "precise" or "approximate" is enough.
+        then?.invoke(answers.values.any { it })
+    }
+
+    /**
+     * Shows Android's own "Allow PCBB to ...?" question. Android remembers the
+     * answer, so it is asked once. Only PCBB's own pages can get this far.
+     */
+    private fun askAndroid(permissions: Array<String>, then: (Boolean) -> Unit) {
+        afterPermission?.invoke(false) // an earlier question that was never answered
+        afterPermission = then
+        permissionDialog.launch(permissions)
     }
 
     // ------------------------------------- Saving a file and sharing a link
