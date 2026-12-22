@@ -54,13 +54,14 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Continue with Google: an optional second way to sign in (off until the two Google values are added). A new person still passes the NADRA check once. See [`docs/network-security/GOOGLE-SIGN-IN.md`](docs/network-security/GOOGLE-SIGN-IN.md)
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request and of an appeal
 - Donor rides and thank-you gifts: a donor books a free ride to the donation centre and home and follows it on screen, and gets a fruit basket voucher after donating, which a partner shop checks and marks as collected. The ride companies and shops are simulated
+- Emergency alerts to matching donors nearby, a private family circle, and thalassaemia care plans with a panel of regular donors for each patient
 - NNN automated API tests and NNN web tests (including accessibility checks of the home page, the donor guide and the stock, request, appeal, ride and gift screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: simulated payment, screens to manage staff accounts. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md). Donor rides and thank-you gifts are in [`docs/software-engineering/RIDES-AND-GIFTS.md`](docs/software-engineering/RIDES-AND-GIFTS.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md). Donor rides and thank-you gifts are in [`docs/software-engineering/RIDES-AND-GIFTS.md`](docs/software-engineering/RIDES-AND-GIFTS.md). Emergency alerts, the family circle and thalassaemia care plans are in [`docs/software-engineering/ALERTS-FAMILY-THALASSAEMIA.md`](docs/software-engineering/ALERTS-FAMILY-THALASSAEMIA.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
 
 ## Run it with Docker (easiest)
 
@@ -87,6 +88,7 @@ The simulated ID service knows 500 made-up people. They are in `services/fake-na
 | `lab@pcbb.test` | Lab technician |
 | `hospital@pcbb.test` | Hospital staff (City General Hospital) |
 | `hospital2@pcbb.test` | Hospital staff (Rehman Medical Centre) |
+| `hospital3@pcbb.test` | Hospital staff (Seaview Teaching Hospital) |
 | `donor@pcbb.test` | Donor |
 | `auditor@pcbb.test` | Auditor |
 | `person1@pcbb.test` to `person30@pcbb.test` | Thirty more donors with an account, so that there are people to offer for a public appeal |

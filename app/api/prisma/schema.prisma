@@ -91,6 +91,7 @@ model Hospital {
   users     User[]
   requests  BloodRequest[]
   appeals   Appeal[]
+  carePlans CarePlan[]
   createdAt DateTime       @default(now())
 }
 
@@ -143,8 +144,8 @@ model User {
   giftsRedeemed  GiftVoucher[]  @relation("GiftRedeemedBy")
   donors         Donor[]        @relation("DonorCreatedBy")
   donations      Donation[]
-  unitsTested    BloodUnit[]    @relation("UnitTestedBy")
-  unitsDiscarded BloodUnit[]    @relation("UnitDiscardedBy")
+  unitsTested    BloodUnit[]     @relation("UnitTestedBy")
+  unitsDiscarded BloodUnit[]     @relation("UnitDiscardedBy")
   requests       BloodRequest[]
   requestEvents  RequestEvent[]
   appeals        Appeal[]       @relation("AppealPostedBy")
@@ -152,7 +153,11 @@ model User {
   appealOffers   AppealOffer[]
   appealReports  AppealReport[]
   auditLogs      AuditLog[]
-  createdAt      DateTime       @default(now())
+  alertsSent     DonorAlert[]
+  familyMembers  FamilyMember[]
+  carePlans      CarePlan[]
+  panelInvites   CarePlanDonor[]
+  createdAt      DateTime        @default(now())
 }
 
 // One row per person, found by their CNIC. Everything about that person's
@@ -187,14 +192,17 @@ model Donor {
   gifts          GiftVoucher[]
 
   // The person's own login, when they have one.
-  user        User?         @relation("DonorAccount", fields: [userId], references: [id])
-  userId      String?       @unique
+  user        User?            @relation("DonorAccount", fields: [userId], references: [id])
+  userId      String?          @unique
   // The staff member who added the record, when staff did.
-  createdBy   User?         @relation("DonorCreatedBy", fields: [createdById], references: [id])
+  createdBy   User?            @relation("DonorCreatedBy", fields: [createdById], references: [id])
   createdById String?
   donations   Donation[]
   offers      AppealOffer[]
-  createdAt   DateTime      @default(now())
+  preference  DonorPreference?
+  alerts      AlertDelivery[]
+  carePanels  CarePlanDonor[]
+  createdAt   DateTime         @default(now())
 
   // Invites, university and updates: see the Community models at the end.
   community   CommunityProfile?
@@ -302,6 +310,7 @@ model BloodRequest {
   events    RequestEvent[]
   // The public appeal for donors that the hospital posted for this request, if it did.
   appeal    Appeal?
+  alerts    DonorAlert[]
   createdAt DateTime       @default(now())
 
   @@index([hospitalId, status])
@@ -575,6 +584,186 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Emergency alerts, the family circle and thalassaemia care plans.
+// The numbers behind them (how near is "nearby", how many donors a patient
+// needs) are in src/lib/matchRules.ts.
+
+// What a donor chose about being contacted. No row means the defaults: yes
+// to emergency alerts (being asked for blood is what the donor registry is
+// for), no to the regular donor programme (that is a standing promise, so
+// the donor has to say yes first).
+model DonorPreference {
+  donor           Donor    @relation(fields: [donorId], references: [id])
+  donorId         String   @id
+  emergencyAlerts Boolean  @default(true)
+  regularDonor    Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+enum AlertStatus {
+  OPEN
+  CLOSED
+}
+
+// What a donor answered to an alert.
+enum AlertResponse {
+  NONE
+  COMING
+  DECLINED
+}
+
+// A call for donors: "B- blood is needed urgently at this hospital". It is
+// sent to donors whose blood is safe for the patient, who live in or near
+// that city and who may donate today.
+//
+// It carries the blood group, the place and how urgent it is, and nothing
+// about the patient: no number, no reason, no ward.
+model DonorAlert {
+  id          String        @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the alert number, for example ALT-2026-000003.
+  serial      Int           @unique @default(autoincrement())
+  // The hospital request behind the alert, when there is one.
+  request     BloodRequest? @relation(fields: [requestId], references: [id])
+  requestId   String?
+  // The group the patient needs. Donors of other safe groups may be alerted too.
+  bloodGroup  String
+  unitsNeeded Int
+  urgency     Urgency
+  city        String
+  // Where donors are asked to come.
+  place       String
+  // The words every donor on the list received.
+  message     String
+  status      AlertStatus   @default(OPEN)
+  closeReason String?
+  closedAt    DateTime?
+  // After this moment the alert no longer asks anyone for anything.
+  expiresAt   DateTime
+  // Who sent it. Empty when the system sent it by itself for an emergency.
+  createdBy   User?         @relation(fields: [createdById], references: [id])
+  createdById String?
+
+  deliveries AlertDelivery[]
+  createdAt  DateTime        @default(now())
+
+  @@index([status, expiresAt])
+  @@index([requestId])
+}
+
+// One row per donor an alert went to, with that donor's answer.
+model AlertDelivery {
+  id          String        @id @default(cuid())
+  alert       DonorAlert    @relation(fields: [alertId], references: [id])
+  alertId     String
+  donor       Donor         @relation(fields: [donorId], references: [id])
+  donorId     String
+  response    AlertResponse @default(NONE)
+  respondedAt DateTime?
+  // True when staff typed the answer in for the donor, after a phone call.
+  byStaff     Boolean       @default(false)
+  seenAt      DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@unique([alertId, donorId])
+  @@index([donorId, createdAt])
+}
+
+// A relative or friend whose blood group someone keeps at hand, so that a
+// match can be found quickly when that person needs blood. It belongs to
+// the account that saved it, and nobody else can read it: not staff, not
+// the administrator. The name is encrypted like the other personal data.
+model FamilyMember {
+  id         String   @id @default(cuid())
+  owner      User     @relation(fields: [ownerId], references: [id])
+  ownerId    String
+  nameEnc    String
+  // One of FAMILY_RELATIONS in matchRules.ts.
+  relation   String
+  // Empty until the person knows it.
+  bloodGroup String?
+  city       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+enum CarePlanStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+// Where a donor stands on a patient's panel.
+//   INVITED   the blood bank proposed the match; the donor has not answered.
+//   ACTIVE    the donor said yes and gives for this patient in turn.
+//   DECLINED  the donor said no.
+//   LEFT      the donor was on the panel and stepped down.
+//   REMOVED   the blood bank took the donor off the panel.
+enum PanelStatus {
+  INVITED
+  ACTIVE
+  DECLINED
+  LEFT
+  REMOVED
+}
+
+// A patient who needs blood again and again, such as a child with
+// thalassaemia who is transfused every three or four weeks. The plan says
+// how much blood, how often, and when the next transfusion is due. A small
+// panel of regular donors is matched to it, so the blood is promised ahead
+// of time instead of being looked for each month.
+//
+// As with requests, the patient is known only by the hospital's own number.
+model CarePlan {
+  id            String         @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the plan number, for example PLAN-2026-000004.
+  serial        Int            @unique @default(autoincrement())
+  hospital      Hospital       @relation(fields: [hospitalId], references: [id])
+  hospitalId    String
+  createdBy     User           @relation(fields: [createdById], references: [id])
+  createdById   String
+  patientRef    String
+  bloodGroup    String
+  unitsPerVisit Int
+  // Days from one transfusion to the next.
+  intervalDays  Int
+  nextVisitOn   DateTime       @db.Date
+  lastVisitOn   DateTime?      @db.Date
+  visitsDone    Int            @default(0)
+  status        CarePlanStatus @default(ACTIVE)
+  notes         String?
+
+  panel     CarePlanDonor[]
+  createdAt DateTime        @default(now())
+
+  // One plan per patient per hospital. A plan that ended can be started again.
+  @@unique([hospitalId, patientRef])
+  @@index([status, nextVisitOn])
+}
+
+// One donor on one patient's panel. The donor never learns who the patient
+// is, and the hospital never learns who the donors are: the blood bank
+// stands between them.
+model CarePlanDonor {
+  id          String      @id @default(cuid())
+  plan        CarePlan    @relation(fields: [planId], references: [id])
+  planId      String
+  donor       Donor       @relation(fields: [donorId], references: [id])
+  donorId     String
+  status      PanelStatus @default(INVITED)
+  invitedBy   User        @relation(fields: [invitedById], references: [id])
+  invitedById String
+  respondedAt DateTime?
+  // True when staff typed the answer in for the donor, at the counter or after a phone call.
+  byStaff     Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  @@unique([planId, donorId])
+  @@index([donorId, status])
 }
 
 // ---------------------------------------------------------------- Community

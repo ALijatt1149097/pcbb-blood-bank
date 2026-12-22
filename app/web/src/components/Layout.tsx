@@ -5,6 +5,7 @@ import { ROLE_LABELS } from '../api';
 import { canOverseeAppeals, canReadDonors, canSeeRequests, canSeeStock, hasCommunity, hasOwnAppeals, useAuth } from '../auth';
 import { canSeeGifts, canSeeRides, isPartnerShop } from '../lib/care';
 import { InviteCarryOver, useUnseenUpdates } from './community';
+import { MatchingLinks } from './matching';
 import { Button } from './ui';
 
 export function Layout() {
@@ -77,6 +78,7 @@ export function Layout() {
                 Gifts
               </NavLink>
             )}
+            <MatchingLinks role={user.role} className={link} />
             {hasCommunity(user.role) && (
               <NavLink to="/community" className={link}>
                 Community

@@ -8,6 +8,7 @@ import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSe
 import { MyCare } from '../components/DonorCare';
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
 import { AppealsNote } from '../components/appeals';
+import { DonorInboxNote, MatchingTiles } from '../components/matching';
 import { GroupBars, StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
 import { isPartnerShop } from '../lib/care';
@@ -129,6 +130,7 @@ export function Dashboard() {
       </PageTitle>
 
       <AppealsNote />
+      {role === 'DONOR' && <DonorInboxNote />}
       {role === 'DONOR' && <MyRecord />}
       {error && <Alert>{error}</Alert>}
 
@@ -176,6 +178,9 @@ export function Dashboard() {
             </Figures>
           </section>
         )}
+
+        {/* Open donor alerts and the thalassaemia patients who need attention. */}
+        {role !== 'DONOR' && <MatchingTiles role={role} />}
 
         {/* Stock and donors by blood group sit side by side on a large screen: two lists of bars, one panel each. */}
         <div className={`grid grid-cols-1 gap-8 ${stock.data && showDonors && stats.data ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''}`}>

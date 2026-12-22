@@ -6,11 +6,14 @@ import helmet from 'helmet';
 import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { appealsRouter } from './routes/appeals.js';
+import { alertsRouter } from './routes/alerts.js';
 import { authRouter } from './routes/auth.js';
+import { carePlansRouter } from './routes/carePlans.js';
 import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
 import { giftsRouter } from './routes/gifts.js';
 import { googleRouter } from './routes/google.js';
+import { familyRouter } from './routes/family.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
 import { ridesRouter } from './routes/rides.js';
@@ -42,6 +45,9 @@ export function createApp() {
   app.use('/api/requests', requestsRouter);
   // The public board of appeals for donors. Reading it needs no account; each route says who may do more.
   app.use('/api/appeals', appealsRouter);
+  app.use('/api/alerts', alertsRouter);
+  app.use('/api/family', familyRouter);
+  app.use('/api/care-plans', carePlansRouter);
   // Invites, the university leaderboard and "reached a hospital" updates.
   app.use('/api/community', communityRouter);
   app.use('/api/invites', invitesRouter);

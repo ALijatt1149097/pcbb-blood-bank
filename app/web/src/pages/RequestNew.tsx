@@ -1,6 +1,6 @@
 // The form a ward fills in to ask the blood bank for blood for one patient.
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   api, ApiError, BLOOD_GROUPS, errorMessage, REQUEST_REASONS, URGENCY_HINTS, URGENCY_LABELS, type RequestDetail, type StockSummary, type Urgency,
 } from '../api';
@@ -19,8 +19,21 @@ export function RequestNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const stock = useLoad<StockSummary>('/stock/summary');
-  const [form, setForm] = useState({
-    patientRef: '', bloodGroup: '', unitsRequested: '1', urgency: 'ROUTINE' as Urgency, reason: '', neededBy: today(), ward: '', notes: '',
+  // A thalassaemia care plan opens this form with its patient already filled in.
+  const [asked] = useSearchParams();
+  const [form, setForm] = useState(() => {
+    const group = asked.get('group') ?? '';
+    const reason = asked.get('reason') ?? '';
+    return {
+      patientRef: (asked.get('patient') ?? '').slice(0, 30),
+      bloodGroup: (BLOOD_GROUPS as readonly string[]).includes(group) ? group : '',
+      unitsRequested: /^([1-9]|10)$/.test(asked.get('bags') ?? '') ? asked.get('bags')! : '1',
+      urgency: 'ROUTINE' as Urgency,
+      reason: reason in REQUEST_REASONS ? reason : '',
+      neededBy: today(),
+      ward: '',
+      notes: '',
+    };
   });
   const [problems, setProblems] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [error, setError] = useState('');

@@ -16,6 +16,7 @@ import { Router, type Request } from 'express';
 import type { Prisma, RequestStatus } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
+import { alertForEmergency } from '../lib/alerts.js';
 import { audit } from '../lib/audit.js';
 import { addDays, bankToday, dayString, parseDay } from '../lib/dates.js';
 import { firstProblem, handle, limiter, Refusal } from '../lib/http.js';
@@ -175,6 +176,10 @@ requestsRouter.post('/', hospitalOnly, createLimiter, handle(async (req, res) =>
     include: requestInclude,
   });
   await audit(req, 'CREATE', 'BloodRequest', created.id, `${rest.unitsRequested} x ${rest.bloodGroup}, ${rest.urgency}`);
+  // An emergency that the shelf cannot cover with the patient's own group:
+  // matching donors nearby are alerted straight away (see lib/alerts.ts).
+  const alerted = await alertForEmergency(created);
+  if (alerted) await audit(req, 'ALERT_SENT', 'DonorAlert', alerted.id, `automatic, ${alerted.donors} donors`);
   res.status(201).json(requestDetail(created, req.user!));
 }));
 

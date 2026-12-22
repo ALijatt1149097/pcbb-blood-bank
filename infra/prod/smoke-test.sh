@@ -10,8 +10,10 @@
 # a made-up person cannot create an account, and (when you give the
 # demo password) that signing in, reading donors, a donor's own record, the
 # blood stock, hospital requests and appeals work, that one hospital is
-# not shown another hospital's requests, and that donor rides, thank-you
-# gifts and the partner shop till answer to the right people only.
+# not shown another hospital's requests, that donor rides, thank-you
+# gifts and the partner shop till answer to the right people only, and that
+# donor alerts, the family circle and thalassaemia care plans reach only the
+# people they are for.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -182,6 +184,13 @@ if [[ -n "$password" ]]; then
   check "The blood bank is not shown gift codes" lacks "$body" 'FRUIT-'
   code="$(status /api/gifts/till)"
   check "The blood bank cannot use a shop till (got $code, want 403)" same "$code" 403
+  # Donor alerts and thalassaemia care plans, as the blood bank sees them.
+  body="$(request --cookie "$jar" "$base/api/alerts?view=all" || true)"
+  check "The blood bank sees the donor alerts" contains "$body" '"number":"ALT-'
+  body="$(request --cookie "$jar" "$base/api/care-plans" || true)"
+  check "The blood bank sees the thalassaemia care plans" contains "$body" '"number":"PLAN-'
+  code="$(status /api/family)"
+  check "Blood bank staff cannot open anyone's family circle (got $code, want 403)" same "$code" 403
 
   # The demo donor signs in and sees their own donation history, and
   # nothing of the stock or the requests.
@@ -202,6 +211,14 @@ if [[ -n "$password" ]]; then
   check "A donor is told where to collect a thank-you gift" contains "$body" '"shops":[{'
   code="$(status /api/gifts/till)"
   check "A donor cannot use a shop till (got $code, want 403)" same "$code" 403
+  body="$(request --cookie "$jar" "$base/api/alerts/mine" || true)"
+  check "A donor sees the alerts sent to them" contains "$body" '"emergencyAlerts":'
+  body="$(request --cookie "$jar" "$base/api/family" || true)"
+  check "A donor sees their own family circle" contains "$body" '"members":['
+  code="$(status /api/alerts)"
+  check "A donor is refused the list of all alerts (got $code, want 403)" same "$code" 403
+  code="$(status /api/care-plans)"
+  check "A donor is refused the patients' care plans (got $code, want 403)" same "$code" 403
   body="$(request --cookie "$jar" "$base/api/community" || true)"
   check "A donor gets their invite code" contains "$body" '"invite":{"code":"'
   check "A donor is told when their blood reached a hospital" contains "$body" '"reachedOn":"'
@@ -215,6 +232,12 @@ if [[ -n "$password" ]]; then
   check "A hospital is not shown another hospital's requests" lacks "$body" 'Rehman Medical Centre'
   code="$(status /api/stock/units)"
   check "A hospital cannot look at single bags (got $code, want 403)" same "$code" 403
+  body="$(request --cookie "$jar" "$base/api/care-plans" || true)"
+  check "A hospital sees its own thalassaemia patients" contains "$body" '"hospital":"City General Hospital"'
+  check "A hospital is not shown another hospital's patients" lacks "$body" 'Rehman Medical Centre'
+  check "A hospital is never sent the names of the donors" lacks "$body" '"fullName"'
+  code="$(status /api/alerts)"
+  check "A hospital is refused the list of donors who were alerted (got $code, want 403)" same "$code" 403
 
   # A partner fruit shop gets its till and nothing else.
   sign_in shop@pcbb.test

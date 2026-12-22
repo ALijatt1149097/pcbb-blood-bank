@@ -16,6 +16,7 @@ import { Layout } from './components/Layout';
 import { canBookRides, canSeeGifts, canSeeRides, isPartnerShop } from './lib/care';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
+import { canRegisterPatients, canSeeAlerts, canSeeCarePlans, canSendAlerts, isDonorAccount } from './lib/matching';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { NotFound } from './pages/NotFound';
@@ -29,6 +30,12 @@ const AppealPage = lazyPage(() => import('./pages/AppealPage').then((m) => m.App
 const Appeals = lazyPage(() => import('./pages/Appeals').then((m) => m.Appeals));
 const AppealsManage = lazyPage(() => import('./pages/AppealsManage').then((m) => m.AppealsManage));
 const MyAppeals = lazyPage(() => import('./pages/MyAppeals').then((m) => m.MyAppeals));
+const AlertDetail = lazyPage(() => import('./pages/AlertDetail').then((m) => m.AlertDetail));
+const AlertNew = lazyPage(() => import('./pages/AlertNew').then((m) => m.AlertNew));
+const Alerts = lazyPage(() => import('./pages/Alerts').then((m) => m.Alerts));
+const CarePlanDetail = lazyPage(() => import('./pages/CarePlanDetail').then((m) => m.CarePlanDetail));
+const CarePlanNew = lazyPage(() => import('./pages/CarePlanNew').then((m) => m.CarePlanNew));
+const CarePlans = lazyPage(() => import('./pages/CarePlans').then((m) => m.CarePlans));
 const Community = lazyPage(() => import('./pages/Community').then((m) => m.Community));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
@@ -39,6 +46,7 @@ const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNe
 const Gifts = lazyPage(() => import('./pages/Gifts').then((m) => m.Gifts));
 const GiftTill = lazyPage(() => import('./pages/GiftTill').then((m) => m.GiftTill));
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
+const Family = lazyPage(() => import('./pages/Family').then((m) => m.Family));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
 const RegisterGoogle = lazyPage(() => import('./pages/RegisterGoogle').then((m) => m.RegisterGoogle));
@@ -130,6 +138,29 @@ export function App() {
             <Route element={<Protected allow={canSeeRequests} />}>
               <Route path="/requests" element={<Requests />} />
               <Route path="/requests/:id" element={<RequestDetail />} />
+            </Route>
+            {/* Emergency alerts: a donor sees the ones sent to them, the blood bank sees them all. */}
+            <Route element={<Protected allow={(role) => isDonorAccount(role) || canSeeAlerts(role)} />}>
+              <Route path="/alerts" element={<Alerts />} />
+            </Route>
+            <Route element={<Protected allow={canSendAlerts} />}>
+              <Route path="/alerts/new" element={<AlertNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeAlerts} />}>
+              <Route path="/alerts/:id" element={<AlertDetail />} />
+            </Route>
+            <Route element={<Protected allow={isDonorAccount} />}>
+              <Route path="/family" element={<Family />} />
+            </Route>
+            {/* Thalassaemia: a donor sees the regular donor programme, staff see the care plans. */}
+            <Route element={<Protected allow={(role) => isDonorAccount(role) || canSeeCarePlans(role)} />}>
+              <Route path="/thalassaemia" element={<CarePlans />} />
+            </Route>
+            <Route element={<Protected allow={canRegisterPatients} />}>
+              <Route path="/thalassaemia/new" element={<CarePlanNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeCarePlans} />}>
+              <Route path="/thalassaemia/:id" element={<CarePlanDetail />} />
             </Route>
           </Route>
         </Route>
