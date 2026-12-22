@@ -30,7 +30,7 @@ const lab = person('LAB_TECH', 'Lubna Lab');
 /** An appeal as the public gets it. The date is today, whatever day the tests run on. */
 const appeal = (over: Partial<Appeal> = {}): Appeal => ({
   id: 'a1', number: 'APL-2026-000016', bloodGroup: 'AB-', unitsNeeded: 3, unitsDonated: 0, unitsStillNeeded: 3, urgency: 'EMERGENCY',
-  reason: 'TRAUMA', neededBy: today(), hospitalName: 'City General Hospital', city: 'Lahore', postedBy: 'HOSPITAL', donorsOffered: 1,
+  reason: 'TRAUMA', neededBy: today(), hospitalName: 'City General Hospital', city: 'Lahore', postedBy: 'HOSPITAL', checkedByBank: false, donorsOffered: 1,
   takingOffers: true, state: 'OPEN', postedAt: new Date(Date.now() - 20 * 60 * 1000).toISOString(), ...over,
 });
 const second = appeal({
@@ -217,7 +217,8 @@ describe('The page of one appeal', () => {
     const text = decodeURIComponent(link.getAttribute('href')!.replace('https://wa.me/?text=', ''));
     expect(text).toContain('AB-');
     expect(text).toContain('City General Hospital, Lahore');
-    expect(text).toContain('/appeals/a1');
+    // The short link: it lets WhatsApp show a title and a picture, and leads to this page.
+    expect(text).toContain('/s/a1');
     expect(text).not.toMatch(/\d{4}-\d{7}/);
   });
 

@@ -13,6 +13,7 @@ import { ArrowLeft, CalendarClock, Flag, Hospital, Lock, Phone, UserRoundSearch 
 import { api, BLOOD_GROUPS, errorMessage, REQUEST_REASONS, URGENCY_LABELS, type Urgency } from '../api';
 import { useAuth } from '../auth';
 import { AppealStateChip, BagsFound, GroupDrop, PostedBy, ShareAppeal } from '../components/appeals';
+import { CheckControl, CheckedBadge } from '../components/trust';
 import { Container } from '../components/home/parts';
 import { PublicShell } from '../components/home/PublicShell';
 import { Facts, UrgencyChip } from '../components/supply';
@@ -475,6 +476,14 @@ function Moderation({ appeal, viewer, onDone }: { appeal: AppealDetail; viewer: 
         </ul>
       )}
       {viewer.can.remove && (
+        <CheckControl
+          appeal={appeal}
+          onChange={async (checked) =>
+            onDone(await api<AppealDetail>(`/appeals/${appeal.id}`), checked ? 'The appeal now carries the “Checked by the blood bank” mark.' : 'The mark was taken back.')
+          }
+        />
+      )}
+      {viewer.can.remove && (
         <form onSubmit={remove} className="mt-5 space-y-3 border-t border-slate-200 pt-5" noValidate>
           <Field id="remove-reason" label="Reason for taking it down" hint="The person who posted the appeal reads this." maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
           <Button type="submit" variant="secondary" disabled={step.busy}>
@@ -593,6 +602,7 @@ export function AppealPage() {
                 <BagsFound appeal={appeal} />
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
                   <PostedBy appeal={appeal} />
+                  <CheckedBadge appeal={appeal} />
                   <span>Posted {timeAgo(appeal.postedAt)}</span>
                   {open && appeal.donorsOffered > 0 && (
                     <span>

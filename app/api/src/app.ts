@@ -22,6 +22,7 @@ import { giftsRouter } from './routes/gifts.js';
 import { googleRouter } from './routes/google.js';
 import { familyRouter } from './routes/family.js';
 import { publicRouter } from './routes/public.js';
+import { appealChecksRouter, shareRouter } from './routes/share.js';
 import { requestsRouter } from './routes/requests.js';
 import { rewardsRouter } from './routes/rewards.js';
 import { ridesRouter } from './routes/rides.js';
@@ -57,6 +58,9 @@ export function createApp() {
   app.use('/api/forecast', forecastRouter);
   // The public board of appeals for donors. Reading it needs no account; each route says who may do more.
   app.use('/api/appeals', appealsRouter);
+  // The picture and link preview of an appeal, and the blood bank's "checked" tick.
+  app.use('/api/appeals', appealChecksRouter);
+  app.use('/api/share', shareRouter);
   app.use('/api/alerts', alertsRouter);
   app.use('/api/family', familyRouter);
   app.use('/api/care-plans', carePlansRouter);

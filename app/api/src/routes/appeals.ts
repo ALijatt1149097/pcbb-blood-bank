@@ -472,6 +472,7 @@ const detailInclude = {
   postedBy: { select: { fullName: true } },
   removedBy: { select: { fullName: true } },
   request: { select: { id: true, serial: true, createdAt: true } },
+  check: { select: { createdAt: true } },
 } satisfies Prisma.AppealInclude;
 type AppealDetail = Prisma.AppealGetPayload<{ include: typeof detailInclude }>;
 

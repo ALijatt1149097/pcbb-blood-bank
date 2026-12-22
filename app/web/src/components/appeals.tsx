@@ -5,10 +5,11 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, Ban, Building2, Check, ChevronRight, CircleCheck, CircleX, Clock, Link2, MessageCircle, Share2, type LucideIcon } from 'lucide-react';
 import { REQUEST_REASONS } from '../api';
 import { canOverseeAppeals, hasOwnAppeals, useAuth } from '../auth';
-import { APPEAL_STATE_LABELS, appealLink, neededByText, shareText, timeAgo, type Appeal, type AppealCounts, type AppealState } from '../lib/appeals';
+import { APPEAL_STATE_LABELS, neededByText, shareLink, shareText, timeAgo, type Appeal, type AppealCounts, type AppealState } from '../lib/appeals';
 import { bags, today } from '../lib/format';
 import { useLoad } from '../lib/hooks';
 import { Chip, UrgencyChip } from './supply';
+import { CheckedBadge, SharePicture } from './trust';
 import { buttonClass, ButtonLink } from './ui';
 
 /** The PCBB drop with a blood group written in it. `faded` is for an appeal that has ended. */
@@ -88,6 +89,11 @@ export function AppealLine({ appeal, extra }: { appeal: Appeal; extra?: React.Re
           {appeal.reason !== 'OTHER' && ` · ${REQUEST_REASONS[appeal.reason] ?? appeal.reason}`} · needed by {neededByText(appeal.neededBy, today())}
           {open && appeal.donorsOffered > 0 && ` · ${appeal.donorsOffered} ${appeal.donorsOffered === 1 ? 'donor has' : 'donors have'} offered`}
         </p>
+        {appeal.checkedByBank && (
+          <p className="mt-1">
+            <CheckedBadge appeal={appeal} />
+          </p>
+        )}
         {extra}
       </div>
       <span className="hidden shrink-0 text-right text-sm text-slate-600 sm:block">Posted {timeAgo(appeal.postedAt)}</span>
@@ -103,7 +109,7 @@ export function AppealLine({ appeal, extra }: { appeal: Appeal; extra?: React.Re
  */
 export function ShareAppeal({ appeal }: { appeal: Appeal }) {
   const [copied, setCopied] = useState(false);
-  const link = appealLink(appeal.id);
+  const link = shareLink(appeal.id);
   const text = shareText(appeal);
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -141,6 +147,7 @@ export function ShareAppeal({ appeal }: { appeal: Appeal }) {
           </button>
         )}
       </div>
+      <SharePicture appeal={appeal} />
     </div>
   );
 }
