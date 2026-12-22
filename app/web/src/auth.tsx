@@ -57,3 +57,5 @@ export const canTestBags = (role: Role) => ['SUPER_ADMIN', 'LAB_TECH'].includes(
 export const canRemoveBags = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
 export const canSeeRequests = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR', 'HOSPITAL_STAFF'].includes(role);
 export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
+/** Invites, the donor's university and "reached a hospital" updates belong to donors. */
+export const hasCommunity = (role: Role) => role === 'DONOR';

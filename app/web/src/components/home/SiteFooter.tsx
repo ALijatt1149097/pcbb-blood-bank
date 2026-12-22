@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { Container } from './parts';
-import { DONOR_GUIDE, HOME_SECTIONS } from './SiteHeader';
+import { DONOR_GUIDE, HOME_SECTIONS, LEADERBOARD, type PublicPage } from './SiteHeader';
 
 const footerLink = 'inline-flex min-h-9 items-center text-slate-700 underline-offset-4 hover:text-brand-700 hover:underline';
 const columnTitle = 'text-sm font-semibold uppercase tracking-widest text-slate-950';
 
 /** `page` says which public page the footer is on: from the donor guide, the platform links lead back to the home page. */
-export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' }) {
+export function SiteFooter({ page = 'home' }: { page?: PublicPage }) {
   const { user } = useAuth();
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
@@ -51,6 +51,11 @@ export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' }) {
             <li>
               <Link to={DONOR_GUIDE.path} className={footerLink} aria-current={page === 'guide' ? 'page' : undefined}>
                 {DONOR_GUIDE.label}
+              </Link>
+            </li>
+            <li>
+              <Link to={LEADERBOARD.path} className={footerLink} aria-current={page === 'leaderboard' ? 'page' : undefined}>
+                University leaderboard
               </Link>
             </li>
             {!user && (
