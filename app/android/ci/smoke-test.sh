@@ -30,13 +30,14 @@ SERVER_PID=""
 
 mkdir -p "$OUT"
 
-say() { printf '\n=== %s\n' "$*"; }
+STEP=""
+say() { STEP="$*"; printf '\n=== %s\n' "$*"; }
 # On GitHub the "::error::" line shows the reason on the run's summary page.
 fail() {
   local seen
   seen="$(adb shell cat /sdcard/window.xml 2>/dev/null | grep -o 'text="[^"]\{1,60\}"' | head -12 | tr '\n' ' ' || true)"
   printf '\nFAILED: %s\n' "$*" >&2
-  echo "::error title=App check failed::$* | On screen: ${seen:-nothing readable}"
+  echo "::error title=App check failed::Step ${STEP%%.*}: $* | On screen: ${seen:-nothing readable}"
   adb logcat -d -t 300 >"$OUT/logcat-at-failure.txt" 2>/dev/null || true
   exit 1
 }
@@ -74,9 +75,13 @@ screen_text() {
 
 # Waits until some text is on the screen. wait_for "<text>" <seconds>
 wait_for() {
-  local wanted="$1" seconds="${2:-60}"
+  local wanted="$1" seconds="${2:-60}" text
   for _ in $(seq 1 "$seconds"); do
-    if screen_text | grep -qiF "$wanted"; then echo "on screen: $wanted"; return 0; fi
+    text="$(screen_text)"
+    if echo "$text" | grep -qiF "$wanted"; then echo "on screen: $wanted"; return 0; fi
+    # A slow emulator sometimes puts "<some system app> isn't responding" over
+    # everything. That is the emulator, not PCBB: press Wait and carry on.
+    if echo "$text" | grep -qF "isn't responding"; then tap "Wait" if-there; fi
     sleep 1
   done
   screen_text >"$OUT/screen-at-failure.xml"
@@ -97,7 +102,10 @@ for node in re.findall(r"<node [^>]*>", xml):
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 ' "$label")"
-  [ -n "$where" ] || fail "nothing to tap called \"$label\""
+  if [ -z "$where" ]; then
+    [ "${2:-}" = "if-there" ] && return 0
+    fail "nothing to tap called \"$label\""
+  fi
   # shellcheck disable=SC2086
   adb shell input tap $where
 }
@@ -114,6 +122,15 @@ no_crash() {
 }
 
 adb logcat -c || true
+
+say "0. Let the emulator settle after starting."
+adb shell input keyevent KEYCODE_WAKEUP || true
+for _ in $(seq 1 30); do
+  text="$(screen_text)"
+  if echo "$text" | grep -qF "isn't responding"; then tap "Wait" if-there; sleep 5; continue; fi
+  [ -n "$text" ] && break
+  sleep 2
+done
 
 say "1. Install the debug app and open it. It should show the PCBB home page."
 start_site
