@@ -59,3 +59,38 @@ export const MAX_UNITS_PER_REQUEST = 10;
 /** How far ahead a hospital may ask for blood. */
 export const MAX_DAYS_AHEAD = 30;
 export const REQUEST_REASONS = ['SURGERY', 'TRAUMA', 'CHILDBIRTH', 'THALASSAEMIA', 'ANAEMIA', 'CANCER', 'OTHER'] as const;
+
+// ----------------------------------------------------------- Public appeals
+//
+// An appeal asks the public for donors. These limits keep the public board
+// honest and hard to misuse. Each one has a reason next to it.
+export const MAX_UNITS_PER_APPEAL = 10;
+/** How far ahead blood can be asked for on the public board. */
+export const APPEAL_MAX_DAYS_AHEAD = 14;
+/** An appeal leaves the board this many days after its needed-by date, by itself. */
+export const APPEAL_DAYS_SHOWN_AFTER = 2;
+/** One person cannot fill the board: this many open appeals per account. */
+export const MAX_OPEN_APPEALS_PER_PERSON = 2;
+/** A hospital has many patients, so it gets more room. */
+export const MAX_OPEN_APPEALS_PER_HOSPITAL = 20;
+/**
+ * An offer shows the donor a phone number. Capping how many offers a donor
+ * may have open at once stops anyone from "offering" on every appeal just
+ * to collect the numbers.
+ */
+export const MAX_OPEN_OFFERS_PER_DONOR = 3;
+/**
+ * And the other way round: an appeal takes this many offers per bag it
+ * still needs, then stops. The person who posted it has enough donors to
+ * phone, and no more donors' numbers are shared than are of use.
+ */
+export const OFFERS_PER_BAG = 3;
+/**
+ * Direct requests: the person who posted an appeal may ask this many
+ * matching donors per bag, in total. Enough to find someone, too few to
+ * work through the whole list of donors.
+ */
+export const DIRECT_REQUESTS_PER_BAG = 5;
+/** A donor with this many unanswered direct requests is not shown to anyone else until they answer. */
+export const MAX_WAITING_REQUESTS_PER_DONOR = 3;
+export const REPORT_REASONS = ['FAKE', 'ASKS_FOR_MONEY', 'WRONG_DETAILS', 'ALREADY_SOLVED', 'OTHER'] as const;

@@ -64,7 +64,7 @@ describe('public summary for the home page', () => {
   it('gives away nothing about any one person', async () => {
     const res = await request(app).get('/api/public/summary');
     // Exactly these fields, so a later change cannot add one unnoticed.
-    expect(Object.keys(res.body).sort()).toEqual(['countedAt', 'donations', 'donors', 'hospitals', 'rules']);
+    expect(Object.keys(res.body).sort()).toEqual(['countedAt', 'donations', 'donors', 'hospitals', 'openAppeals', 'rules']);
     const text = JSON.stringify(res.body);
     for (const secret of ['Private Person', 'Secretville', 'AB-', 'public-test', 'Test camp', 'Test General']) {
       expect(text).not.toContain(secret);

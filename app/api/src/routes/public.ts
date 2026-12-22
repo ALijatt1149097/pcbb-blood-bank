@@ -7,6 +7,7 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { handle, limiter } from '../lib/http.js';
+import { liveAppeals } from '../lib/appeals.js';
 import { remember } from '../lib/remember.js';
 import { DONATION_VOLUME_ML, DONOR_MAX_AGE, DONOR_MIN_AGE, MIN_DAYS_BETWEEN_DONATIONS, MIN_HEMOGLOBIN } from '../lib/rules.js';
 
@@ -27,12 +28,14 @@ const rules = {
 
 /** Counts the totals. Kept for a minute: see remember.ts. */
 export const publicSummary = remember(SUMMARY_SECONDS, async () => {
-  const [donors, donations, hospitals] = await Promise.all([
+  const [donors, donations, hospitals, openAppeals] = await Promise.all([
     prisma.donor.count(),
     prisma.donation.count(),
     prisma.hospital.count(),
+    // Public appeals for donors that are on the board right now.
+    prisma.appeal.count({ where: liveAppeals() }),
   ]);
-  return { donors, donations, hospitals, rules, countedAt: new Date().toISOString() };
+  return { donors, donations, hospitals, openAppeals, rules, countedAt: new Date().toISOString() };
 });
 
 // Anyone on the internet can call this, so one address gets a fair share and

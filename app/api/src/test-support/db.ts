@@ -13,8 +13,16 @@ export async function emptyDatabase(): Promise<void> {
 
 /** Removes every bag, request and donation, and leaves people and hospitals alone. */
 export async function emptySupply(): Promise<void> {
+  await emptyAppeals();
   await prisma.requestEvent.deleteMany();
   await prisma.bloodUnit.deleteMany();
   await prisma.bloodRequest.deleteMany();
   await prisma.donation.deleteMany();
+}
+
+/** Removes every public appeal with its offers and reports. An appeal can point at a request, so it goes first. */
+export async function emptyAppeals(): Promise<void> {
+  await prisma.appealReport.deleteMany();
+  await prisma.appealOffer.deleteMany();
+  await prisma.appeal.deleteMany();
 }

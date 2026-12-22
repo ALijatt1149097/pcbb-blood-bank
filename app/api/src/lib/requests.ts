@@ -1,6 +1,7 @@
 // Hospital blood requests: what the routes share. How a request is
 // described to the web app, and how bags are chosen for it.
-import type { BloodRequest, BloodUnit, Prisma, RequestEvent, RequestStatus, Role } from '@prisma/client';
+import type { Appeal, BloodRequest, BloodUnit, Prisma, RequestEvent, RequestStatus, Role } from '@prisma/client';
+import { appealNumberOf, stateOf } from './appeals.js';
 import { supplyOrder, type BloodGroup } from './compatibility.js';
 import { bankToday, dayString } from './dates.js';
 import { requestNumberOf } from './stock.js';
@@ -35,6 +36,7 @@ type RequestForDetail = RequestRow & {
   requestedBy: { fullName: string };
   events: (RequestEvent & { by: { fullName: string; role: Role } | null })[];
   units: BloodUnit[];
+  appeal: Pick<Appeal, 'id' | 'serial' | 'createdAt' | 'status' | 'neededBy'> | null;
 };
 
 /**
@@ -68,6 +70,8 @@ export function requestDetail(row: RequestForDetail, viewer: { role: Role; hospi
       expiresOn: dayString(unit.expiresOn),
       status: unit.status,
     })),
+    // The public appeal for donors that the hospital posted for this request, if it did.
+    appeal: row.appeal ? { id: row.appeal.id, number: appealNumberOf(row.appeal), state: stateOf(row.appeal) } : null,
     can: {
       approve: bank && row.status === 'PENDING',
       reject: bank && row.status === 'PENDING',
@@ -75,6 +79,8 @@ export function requestDetail(row: RequestForDetail, viewer: { role: Role; hospi
       dispatch: bank && row.status === 'APPROVED',
       cancel: ownHospital && (row.status === 'PENDING' || row.status === 'APPROVED'),
       deliver: ownHospital && row.status === 'DISPATCHED',
+      // While the blood has not left the blood bank, the hospital may also ask the public for donors.
+      appeal: ownHospital && !row.appeal && (row.status === 'PENDING' || row.status === 'APPROVED'),
     },
   };
 }
@@ -84,6 +90,7 @@ export const requestInclude = {
   requestedBy: { select: { fullName: true } },
   events: { orderBy: { createdAt: 'asc' }, include: { by: { select: { fullName: true, role: true } } } },
   units: { orderBy: [{ expiresOn: 'asc' }, { bagNumber: 'asc' }] },
+  appeal: { select: { id: true, serial: true, createdAt: true, status: true, neededBy: true } },
 } satisfies Prisma.BloodRequestInclude;
 
 // ------------------------------------------------------------ Choosing bags
