@@ -35,30 +35,99 @@ model User {
   role         Role
   hospital     Hospital?  @relation(fields: [hospitalId], references: [id])
   hospitalId   String?
-  donors       Donor[]
-  auditLogs    AuditLog[]
-  createdAt    DateTime   @default(now())
+
+  // Filled in for people who created their own account. Their identity was
+  // checked with the ID service first.
+  //   cnicHash  a keyed fingerprint of the CNIC. It is unique, and that is
+  //             what guarantees one account per person.
+  //   cnicEnc   the CNIC itself, encrypted.
+  cnicHash        String?   @unique
+  cnicEnc         String?
+  nadraVerifiedAt DateTime?
+
+  // The recovery code the person wrote down when they registered (stored as
+  // a fingerprint, never as the code itself), and a short-lived code that
+  // staff can issue at the counter when that one is lost.
+  recoveryCodeHash   String?
+  resetCodeHash      String?
+  resetCodeExpiresAt DateTime?
+
+  // Goes up by one whenever the password changes. A login token made before
+  // that carries the old number and stops working.
+  tokenVersion      Int       @default(0)
+  passwordChangedAt DateTime?
+
+  donor     Donor?     @relation("DonorAccount")
+  donors    Donor[]    @relation("DonorCreatedBy")
+  donations Donation[]
+  auditLogs AuditLog[]
+  createdAt DateTime   @default(now())
 }
 
+// One row per person, found by their CNIC. Everything about that person's
+// blood donations hangs off this row.
+//
+// Columns ending in "Enc" are encrypted by the API before they reach the
+// database (see src/lib/pii.ts). Someone who copies the database, or a
+// backup of it, sees only scrambled text in them. Name, city and blood
+// group stay readable because staff search and count by them.
 model Donor {
   id             String    @id @default(cuid())
-  cnic           String    @unique
+  cnicHash       String    @unique
+  cnicEnc        String
   fullName       String
-  fatherName     String
-  dateOfBirth    DateTime  @db.Date
+  fatherNameEnc  String
+  dateOfBirthEnc String
   gender         String
-  bloodGroup     String
-  phone          String
+  // Empty until the person tells us or a donation confirms it.
+  bloodGroup     String?
+  phoneEnc       String
   city           String
-  address        String
+  addressEnc     String
   nadraVerified  Boolean   @default(false)
   lastDonationAt DateTime?
-  createdBy      User?     @relation(fields: [createdById], references: [id])
-  createdById    String?
-  createdAt      DateTime  @default(now())
+
+  // The person's own login, when they have one.
+  user        User?      @relation("DonorAccount", fields: [userId], references: [id])
+  userId      String?    @unique
+  // The staff member who added the record, when staff did.
+  createdBy   User?      @relation("DonorCreatedBy", fields: [createdById], references: [id])
+  createdById String?
+  donations   Donation[]
+  createdAt   DateTime   @default(now())
 
   @@index([bloodGroup])
   @@index([fullName])
+}
+
+// One row per blood donation, always tied to a donor and so to one CNIC.
+model Donation {
+  id           String   @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the number printed on the blood bag.
+  serial       Int      @unique @default(autoincrement())
+  donor        Donor    @relation(fields: [donorId], references: [id])
+  donorId      String
+  donatedAt    DateTime @db.Date
+  volumeMl     Int
+  // Haemoglobin measured before the donation, in g/dL.
+  hemoglobin   Float?
+  location     String
+  notes        String?
+  recordedBy   User?    @relation(fields: [recordedById], references: [id])
+  recordedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([donorId, donatedAt])
+}
+
+// One row per failed identity check, kept for a day. Too many for the same
+// CNIC in an hour and the API stops answering for that CNIC for a while.
+model FailedIdentityCheck {
+  id        String   @id @default(cuid())
+  cnicHash  String
+  createdAt DateTime @default(now())
+
+  @@index([cnicHash, createdAt])
 }
 
 model AuditLog {

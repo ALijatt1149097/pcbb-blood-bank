@@ -5,18 +5,8 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 
 vi.mock('./lib/nadra.js', async (original) => {
-  const real = await original<typeof import('./lib/nadra.js')>();
-  const citizens: Record<string, import('./lib/nadra.js').Citizen> = {
-    '35202-1111111-1': {
-      cnic: '35202-1111111-1', fullName: 'Test Adult', fatherName: 'Test Father', gender: 'M',
-      dateOfBirth: '1990-05-05', city: 'Lahore', address: 'House 1, Street 1, Lahore',
-    },
-    '35202-2222222-2': {
-      cnic: '35202-2222222-2', fullName: 'Test Child', fatherName: 'Test Father', gender: 'F',
-      dateOfBirth: `${new Date().getFullYear() - 10}-01-01`, city: 'Lahore', address: 'House 2, Street 1, Lahore',
-    },
-  };
-  return { ...real, lookupCitizen: async (cnic: string) => citizens[cnic] ?? null };
+  const { withFakeNadra } = await import('./test-support/fakeNadra.js');
+  return withFakeNadra(await original<typeof import('./lib/nadra.js')>());
 });
 
 const { createApp } = await import('./app.js');
@@ -39,6 +29,8 @@ async function signIn(email: string) {
 
 beforeAll(async () => {
   await prisma.auditLog.deleteMany();
+  await prisma.failedIdentityCheck.deleteMany();
+  await prisma.donation.deleteMany();
   await prisma.donor.deleteMany();
   await prisma.user.deleteMany();
   const passwordHash = await bcrypt.hash(PASSWORD, 4);

@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { config } from './config.js';
+import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
 
@@ -20,6 +21,7 @@ export function createApp() {
 
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRouter);
+  app.use('/api/account', accountRouter);
   app.use('/api/donors', donorsRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
