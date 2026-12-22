@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Tries the app on a real Android device or emulator, the way a person would:
+# install it, open it, look at what is on the screen.
+#
+#   ci/smoke-test.sh <debug.apk> <release.apk> <folder for screenshots>
+#
+# It expects:
+#   - one device or emulator connected (adb devices)
+#   - SERVE_CMD: the command that serves the PCBB website on this computer at
+#     port 8080 (see serve-site.mjs). The test switches it off and on again.
+#     The debug app must have been built with -PpcbbSiteUrl=http://10.0.2.2:8080
+#     (10.0.2.2 is how an emulator reaches the computer it runs on).
+#
+# The words it looks for ("Sign in", "Password", "Become a donor") come from
+# the website's home and sign-in pages. If those pages are reworded, change
+# the words here too.
+#
+# GitHub runs this in .github/workflows/android.yml.
+set -euo pipefail
+
+DEBUG_APK="$1"
+RELEASE_APK="$2"
+OUT="$3"
+SERVE_CMD="${SERVE_CMD:?Set SERVE_CMD to the command that serves the website on port 8080}"
+
+DEBUG_ID=io.github.alijatt1149097.pcbb.debug
+RELEASE_ID=io.github.alijatt1149097.pcbb.test
+ACTIVITY=io.github.alijatt1149097.pcbb.MainActivity
+SERVER_PID=""
+
+mkdir -p "$OUT"
+
+say() { printf '\n=== %s\n' "$*"; }
+fail() { printf '\nFAILED: %s\n' "$*" >&2; adb logcat -d -t 300 >"$OUT/logcat-at-failure.txt" 2>/dev/null || true; exit 1; }
+
+start_site() {
+  bash -c "$SERVE_CMD" >"$OUT/site.log" 2>&1 &
+  SERVER_PID=$!
+  for _ in $(seq 1 30); do
+    if curl -fsS -o /dev/null http://localhost:8080/; then return 0; fi
+    sleep 1
+  done
+  fail "the website did not start on port 8080"
+}
+
+stop_site() {
+  if [ -n "$SERVER_PID" ]; then
+    pkill -P "$SERVER_PID" 2>/dev/null || true
+    kill "$SERVER_PID" 2>/dev/null || true
+    SERVER_PID=""
+  fi
+  for _ in $(seq 1 10); do
+    if ! curl -fsS -o /dev/null http://localhost:8080/ 2>/dev/null; then return 0; fi
+    sleep 1
+  done
+  fail "the website is still answering on port 8080"
+}
+trap stop_site_quietly EXIT
+stop_site_quietly() { [ -n "$SERVER_PID" ] && { pkill -P "$SERVER_PID" 2>/dev/null || true; kill "$SERVER_PID" 2>/dev/null || true; } || true; }
+
+# Everything readable on the screen, including text inside the web page.
+screen_text() {
+  adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+  adb shell cat /sdcard/window.xml 2>/dev/null || true
+}
+
+# Waits until some text is on the screen. wait_for "<text>" <seconds>
+wait_for() {
+  local wanted="$1" seconds="${2:-60}"
+  for _ in $(seq 1 "$seconds"); do
+    if screen_text | grep -qiF "$wanted"; then echo "on screen: $wanted"; return 0; fi
+    sleep 1
+  done
+  screen_text >"$OUT/screen-at-failure.xml"
+  adb exec-out screencap -p >"$OUT/screen-at-failure.png" || true
+  fail "never saw \"$wanted\" on the screen"
+}
+
+# Taps the middle of the button or text with this label.
+tap() {
+  local label="$1" where
+  where="$(screen_text | python3 -c '
+import re, sys
+label = sys.argv[1]
+xml = sys.stdin.read()
+for node in re.findall(r"<node [^>]*>", xml):
+    if "text=\"%s\"" % label in node or "content-desc=\"%s\"" % label in node:
+        x1, y1, x2, y2 = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", node).groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+' "$label")"
+  [ -n "$where" ] || fail "nothing to tap called \"$label\""
+  # shellcheck disable=SC2086
+  adb shell input tap $where
+}
+
+shot() { sleep 2; adb exec-out screencap -p >"$OUT/$1.png"; echo "screenshot: $1.png"; }
+
+running() { adb shell pidof "$1" >/dev/null 2>&1; }
+
+no_crash() {
+  if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+    adb logcat -d -s AndroidRuntime:E >"$OUT/crash.txt"
+    fail "the app crashed (see crash.txt)"
+  fi
+}
+
+adb logcat -c || true
+
+say "1. Install the debug app and open it. It should show the PCBB home page."
+start_site
+adb install -r "$DEBUG_APK"
+adb shell am start -W -n "$DEBUG_ID/$ACTIVITY"
+wait_for "Pakistan Central Blood Bank" 120
+# "Sign in" is drawn by the site's own program (React), so seeing it proves
+# the scripts ran inside the app and not just that a page arrived.
+wait_for "Sign in" 60
+shot 01-home
+running "$DEBUG_ID" || fail "the app is not running"
+
+say "2. The page knows it is inside the app: the browser name it sends carries PCBBAndroid."
+grep -q "PCBBAndroid/" "$OUT/site.log" || fail "the web server never saw PCBBAndroid in the browser name"
+grep -m1 "PCBBAndroid/" "$OUT/site.log"
+
+say "3. Follow a link, then press Back. Back should return to the home page, not close the app."
+tap "Sign in"
+wait_for "Password" 30
+shot 02-sign-in-page
+adb shell input keyevent KEYCODE_BACK
+sleep 4
+# If the on-screen keyboard was open, the first Back only closed it.
+if screen_text | grep -qiF "Password"; then adb shell input keyevent KEYCODE_BACK; fi
+wait_for "Become a donor" 30
+running "$DEBUG_ID" || fail "Back closed the app instead of going back one page"
+
+say "4. Switch the server off and open the app again. It should explain, not show a blank page."
+stop_site
+adb shell am force-stop "$DEBUG_ID"
+adb shell am start -W -n "$DEBUG_ID/$ACTIVITY"
+wait_for "PCBB is not answering" 60
+wait_for "Try again" 5
+shot 03-server-off
+
+say "5. Switch the server on and press Try again. PCBB should come back."
+start_site
+tap "Try again"
+wait_for "Pakistan Central Blood Bank" 60
+shot 04-back-again
+
+say "6. Turn the phone sideways. The page should still be there."
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+sleep 3
+wait_for "Pakistan Central Blood Bank" 30
+shot 05-sideways
+adb shell settings put system user_rotation 0
+sleep 2
+running "$DEBUG_ID" || fail "the app stopped when the phone was turned"
+no_crash
+
+say "7. Install the app people will use (https only) and open it."
+adb install -r "$RELEASE_APK"
+adb shell am start -W -n "$RELEASE_ID/$ACTIVITY"
+# It opens the live server. That server is switched off at times to save money,
+# so either the site or the app's own "not answering" screen is a pass. A crash
+# or a blank screen is not.
+for _ in $(seq 1 90); do
+  text="$(screen_text)"
+  if echo "$text" | grep -qiF "Pakistan Central Blood Bank"; then echo "the live site is showing"; break; fi
+  if echo "$text" | grep -qF "Try again"; then echo "the live server is not answering, and the app says so"; break; fi
+  sleep 1
+done
+shot 06-release-build
+running "$RELEASE_ID" || fail "the release app is not running"
+screen_text | grep -qiE "Pakistan Central Blood Bank|Try again" || fail "the release app shows neither PCBB nor an explanation"
+no_crash
+
+say "All checks passed."

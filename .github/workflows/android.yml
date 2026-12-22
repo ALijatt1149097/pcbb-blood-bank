@@ -1,0 +1,242 @@
+# The Android app (folder app/android).
+#
+#   build    compile the app, run its tests, keep the two install files
+#   device   start an Android emulator and use the app on it like a person:
+#            open it, follow a link, press Back, switch the server off and on
+#   publish  (main only) put the newest app on the repository's Releases page,
+#            where a phone can download it
+#   address  after every successful deploy, publish the server's current
+#            address. The app reads it when it starts, so it keeps working
+#            when the server is re-created and gets a new address.
+name: Android app
+
+on:
+  pull_request:
+    paths: ['app/android/**', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['app/android/**', '.github/workflows/android.yml']
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: android-latest
+
+jobs:
+  build:
+    name: Build and test
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Fast tests of the app's rules (which links stay inside, which server
+      # addresses are accepted, what a page may ask for), then Android's own
+      # check of the code and screens for common mistakes.
+      - name: Tests and code check
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
+
+      # For the emulator: talks to a website served by this build machine.
+      - name: Build the debug app
+        run: ./gradlew --no-daemon assembleDebug -PpcbbSiteUrl=http://10.0.2.2:8080
+
+      # What people install: https only, shrunk, signed. It is built with the
+      # live server's current address when the repository knows it.
+      - name: Build the app people install
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          options=("-PpcbbVersionCode=$GITHUB_RUN_NUMBER" "-PpcbbVersionName=1.0.$GITHUB_RUN_NUMBER")
+          if [ -n "$SITE_URL" ]; then options+=("-PpcbbSiteUrl=$SITE_URL"); fi
+          ./gradlew --no-daemon assembleRelease "${options[@]}"
+          cp app/build/outputs/apk/release/app-release.apk pcbb.apk
+          cp app/build/outputs/apk/debug/app-debug.apk pcbb-debug.apk
+          {
+            echo "### PCBB Android app"
+            echo "- Version: 1.0.$GITHUB_RUN_NUMBER"
+            echo "- Size: $(du -h pcbb.apk | cut -f1)"
+            echo "- SHA-256: \`$(sha256sum pcbb.apk | cut -d' ' -f1)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pcbb-android
+          path: |
+            app/android/pcbb.apk
+            app/android/pcbb-debug.apk
+          if-no-files-found: error
+
+      - name: Keep the reports if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports
+          path: app/android/app/build/reports
+
+  device:
+    name: Use it on an Android emulator
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+
+      # The real website, built from this same commit, for the app to show.
+      - name: Build the website
+        working-directory: app/web
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pcbb-android
+          path: apk
+
+      # Lets the emulator use the build machine's processor directly. Without
+      # this it would be far too slow to use.
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start a phone and run the checks
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SERVE_CMD: node app/android/ci/serve-site.mjs app/web/dist 8080
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash app/android/ci/smoke-test.sh apk/pcbb-debug.apk apk/pcbb.apk screenshots
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish the app
+    needs: [build, device]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # may add files to this repository's Releases page
+    concurrency:
+      group: android-release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pcbb-android
+          path: apk
+
+      - name: Write the release notes
+        run: |
+          cat > notes.md <<NOTES
+          The PCBB app for Android phones. A university project: the organisation and every record in it are made up.
+
+          **Version 1.0.$GITHUB_RUN_NUMBER**, built from commit \`${GITHUB_SHA:0:7}\`. This is a test build, signed with the project's public test key.
+
+          ### Install it
+          1. On your Android phone (Android 8 or newer), tap **pcbb.apk** below.
+          2. When the download ends, open the file. Android asks whether to allow installs from your browser: allow it once.
+          3. Tap **Install**, then **Open**.
+
+          To update later, install the new pcbb.apk over the old one. You stay signed in.
+
+          SHA-256 of pcbb.apk: \`$(sha256sum apk/pcbb.apk | cut -d' ' -f1)\`
+
+          server.json is not for people: the app reads it to find the server's current address.
+          NOTES
+
+      - name: Write the server's address for the app
+        run: |
+          if [[ "$SITE_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]]; then
+            jq -n --arg siteUrl "${SITE_URL%/}" --arg updatedAt "$(date -u +%FT%TZ)" --arg commit "$GITHUB_SHA" \
+              '{siteUrl: $siteUrl, updatedAt: $updatedAt, commit: $commit}' > apk/server.json
+            cat apk/server.json
+          else
+            echo "::notice::SITE_URL is not set to an https address, so no server address is published."
+          fi
+
+      - name: Put the files on the Releases page
+        run: |
+          files=(apk/pcbb.apk)
+          if [ -f apk/server.json ]; then files+=(apk/server.json); fi
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+            gh release edit "$RELEASE_TAG" --notes-file notes.md
+          else
+            gh release create "$RELEASE_TAG" "${files[@]}" --target "$GITHUB_SHA" --prerelease \
+              --title "PCBB Android app (test build)" --notes-file notes.md
+          fi
+          echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/pcbb.apk" >> "$GITHUB_STEP_SUMMARY"
+
+  address:
+    name: Tell the app where the server is
+    # Only after a deploy from main that passed, which includes a check that
+    # the site answers at this address.
+    if: >-
+      ${{ github.event_name == 'workflow_run'
+          && github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: android-release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Publish the address
+        run: |
+          if [[ ! "$SITE_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]]; then
+            echo "::notice::SITE_URL is not set to an https address, so there is nothing to publish."
+            exit 0
+          fi
+          jq -n --arg siteUrl "${SITE_URL%/}" --arg updatedAt "$(date -u +%FT%TZ)" --arg commit "${{ github.event.workflow_run.head_sha }}" \
+            '{siteUrl: $siteUrl, updatedAt: $updatedAt, commit: $commit}' > server.json
+          cat server.json
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" server.json --clobber
+          else
+            gh release create "$RELEASE_TAG" server.json --target "${{ github.event.workflow_run.head_sha }}" --prerelease \
+              --title "PCBB Android app (test build)" \
+              --notes "The app has not been published here yet. server.json tells the app where the server is."
+          fi

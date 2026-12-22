@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every sentence the app itself shows. The PCBB pages bring their own words.
+  For an Urdu version, copy this file to res/values-ur/strings.xml and
+  translate the text between the tags.
+-->
+<resources>
+    <string name="app_name">PCBB</string>
+
+    <string name="opening">Opening PCBB…</string>
+    <string name="try_again">Try again</string>
+    <string name="open_again">Open PCBB again</string>
+
+    <string name="problem_offline_title">You are offline</string>
+    <string name="problem_offline_message">PCBB needs the internet. Turn on Wi-Fi or mobile data. The app will try again by itself when the connection is back.</string>
+
+    <string name="problem_unreachable_title">PCBB is not answering</string>
+    <string name="problem_unreachable_message">Your connection looks fine, but the PCBB server did not answer. It may be switched off or restarting. Try again in a minute.</string>
+
+    <string name="problem_server_title">PCBB has a problem</string>
+    <string name="problem_server_message">The server answered with an error. This is usually over within a minute or two. Nothing you saved is lost.</string>
+
+    <string name="problem_secure_title">Connection stopped to keep you safe</string>
+    <string name="problem_secure_message">The app could not confirm that this is the real PCBB server, so it did not connect and sent nothing. Try again later, or on another network.</string>
+
+    <string name="problem_engine_title">The page stopped</string>
+    <string name="problem_engine_message">The part of your phone that shows web pages stopped working. Anything you had already saved in PCBB is safe.</string>
+
+    <string name="problem_address_title">This copy of the app cannot start</string>
+    <string name="problem_address_message">It was built without a usable server address. Install the latest version of the app.</string>
+
+    <string name="details_server">Server: %1$s</string>
+    <string name="details_version">App version %1$s (%2$d)</string>
+    <string name="details_http">The server said: error %1$d</string>
+
+    <string name="no_app_for_link">No app on this phone can open that link.</string>
+    <string name="file_saved">File saved.</string>
+    <string name="file_not_saved">The file could not be saved.</string>
+    <string name="cannot_download_here">This file cannot be saved from the app yet. Open PCBB in your browser to download it.</string>
+</resources>

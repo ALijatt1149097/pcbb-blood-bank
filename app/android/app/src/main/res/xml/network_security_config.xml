@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app only talks over HTTPS, and only trusts the certificate authorities
+  that come with Android. A certificate that someone added to the phone by
+  hand (the usual way to listen in on an app) is not trusted.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

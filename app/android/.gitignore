@@ -1,0 +1,15 @@
+# Made by the build, or private to one computer.
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+*.apk
+*.aab
+# A private signing key must never be committed. The shared TEST key in
+# keys/test-signing.jks is the one exception (see keys/README.md).
+*.jks
+*.keystore
+!keys/test-signing.jks

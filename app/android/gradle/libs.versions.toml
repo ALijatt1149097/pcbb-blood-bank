@@ -1,0 +1,26 @@
+# Every tool and library the Android app uses, with its version, in one place.
+# Dependabot reads this file and opens a pull request when a newer version exists.
+
+[versions]
+agp = "9.5.3"
+activity = "1.10.1"
+appcompat = "1.7.1"
+core = "1.17.0"
+webkit = "1.14.0"
+material = "1.13.0"
+swiperefreshlayout = "1.1.0"
+junit = "4.13.2"
+json = "20261213"
+
+[libraries]
+androidx-activity = { module = "androidx.activity:activity-ktx", version.ref = "activity" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-core = { module = "androidx.core:core-ktx", version.ref = "core" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
+androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
+junit = { module = "junit:junit", version.ref = "junit" }
+json = { module = "org.json:json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
