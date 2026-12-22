@@ -3,6 +3,8 @@
 //
 // The page is three short parts under one another, with rows instead of
 // boxes, so it reads quickly on a phone.
+import { rich, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, GraduationCap, HeartHandshake, UserPlus } from 'lucide-react';
@@ -10,7 +12,7 @@ import { api, errorMessage } from '../api';
 import { ShareButtons } from '../components/community';
 import { Alert, Button, Field, PageTitle, Select } from '../components/ui';
 import {
-  announceCommunityChange, count, impactMessage, INVITE_HANDED_IN, inviteLink, inviteMessage, ordinal, readInviteCode, spellCode, whatsAppLink,
+  announceCommunityChange, donationsText, impactMessage, INVITE_HANDED_IN, inviteLink, inviteMessage, membersText, rankText, readInviteCode, universitiesText, spellCode, whatsAppLink,
   type CampusInfo, type CommunityInfo, type ImpactInfo, type InviteInfo,
 } from '../lib/community';
 import { formatDate } from '../lib/format';
@@ -36,19 +38,18 @@ function Part({ id, icon, title, children }: { id: string; icon: ReactNode; titl
 function Impact({ impact, inviteCode }: { impact: ImpactInfo; inviteCode: string }) {
   const { donations, reached, updates } = impact;
   return (
-    <Part id="impact" icon={<HeartHandshake className="h-6 w-6" />} title="Where your blood went">
+    <Part id="impact" icon={<HeartHandshake className="h-6 w-6" />} title={t('Where your blood went')}>
       {reached > 0 ? (
         <p className="text-lg text-slate-800">
-          <strong className="font-semibold">
-            {reached} of your {count(donations, 'donation')}
-          </strong>{' '}
-          {reached === 1 ? 'has' : 'have'} reached a hospital.
+          {rich(reached === 1 ? '{count} has reached a hospital.' : '{count} have reached a hospital.', {
+            count: <strong className="font-semibold">{t('{n} of your {donations}', { n: reached, donations: donationsText(donations) })}</strong>,
+          })}
         </p>
       ) : (
         <p className="text-lg text-slate-800">
           {donations === 0
-            ? 'When you have given blood and it reaches a hospital, you will be told here.'
-            : 'Nothing to report yet. When blood you gave reaches a hospital, you will be told here.'}
+            ? t('When you have given blood and it reaches a hospital, you will be told here.')
+            : t('Nothing to report yet. When blood you gave reaches a hospital, you will be told here.')}
         </p>
       )}
 
@@ -59,13 +60,15 @@ function Impact({ impact, inviteCode }: { impact: ImpactInfo; inviteCode: string
               <img src="/drop.svg" alt="" className="h-8 w-8 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-slate-900">
-                  Reached {update.hospital ? `${update.hospital}, ${update.city}` : `a hospital in ${update.city}`}
+                  {update.hospital
+                    ? t('Reached {place}', { place: ltr(`${update.hospital}, ${update.city}`) })
+                    : t('Reached a hospital in {city}', { city: ltr(update.city) })}
                   {update.isNew && (
-                    <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 align-middle text-xs font-bold uppercase tracking-wide text-white">New</span>
+                    <span className="ms-2 rounded-full bg-brand-600 px-2 py-0.5 align-middle text-xs font-bold uppercase tracking-wide text-white">{t('New')}</span>
                   )}
                 </p>
                 <p className="text-sm text-slate-600">
-                  On {formatDate(update.reachedOn)}. You gave it on {formatDate(update.donatedOn)}.
+                  {t('On {reached}. You gave it on {given}.', { reached: formatDate(update.reachedOn), given: formatDate(update.donatedOn) })}
                 </p>
               </div>
               <a
@@ -74,7 +77,7 @@ function Impact({ impact, inviteCode }: { impact: ImpactInfo; inviteCode: string
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center font-medium text-blue-800 underline"
               >
-                Tell friends<span className="sr-only"> on WhatsApp about the blood that reached {update.city} on {formatDate(update.reachedOn)}</span>
+                {t('Tell friends')}<span className="sr-only"> {t('on WhatsApp about the blood that reached {city} on {date}', { city: update.city, date: formatDate(update.reachedOn) })}</span>
               </a>
             </li>
           ))}
@@ -82,8 +85,7 @@ function Impact({ impact, inviteCode }: { impact: ImpactInfo; inviteCode: string
       )}
 
       <p className="mt-4 text-sm text-slate-600">
-        You are told when a hospital confirms the blood arrived, never who received it. Blood can wait in stock for
-        up to five weeks, and not every bag is needed in that time, so some donations never show here.
+        {t('You are told when a hospital confirms the blood arrived, never who received it. Blood can wait in stock for up to five weeks, and not every bag is needed in that time, so some donations never show here.')}
       </p>
     </Part>
   );
@@ -100,7 +102,7 @@ function EnterCode({ until, onJoined }: { until: string | null; onJoined: (invit
     event.preventDefault();
     setError('');
     const tidy = readInviteCode(code);
-    if (!tidy) return setError('An invite code is 8 letters and digits, for example K7QM-2XPD');
+    if (!tidy) return setError(t('An invite code is 8 letters and digits, for example K7QM-2XPD'));
     setBusy(true);
     try {
       onJoined(await api<InviteInfo>('/community/invite/accept', { method: 'POST', body: { code: tidy } }));
@@ -115,8 +117,8 @@ function EnterCode({ until, onJoined }: { until: string | null; onJoined: (invit
     <form onSubmit={submit} className="mt-6 max-w-md" noValidate>
       <Field
         id="friend-code"
-        label="Did a friend invite you? Enter their code"
-        hint={until ? `You can do this until ${formatDate(until)}.` : undefined}
+        label={t('Did a friend invite you? Enter their code')}
+        hint={until ? t('You can do this until {date}.', { date: formatDate(until) }) : undefined}
         error={error || undefined}
         autoComplete="off"
         autoCapitalize="characters"
@@ -126,7 +128,7 @@ function EnterCode({ until, onJoined }: { until: string | null; onJoined: (invit
         onChange={(e) => setCode(e.target.value)}
       />
       <Button type="submit" variant="secondary" disabled={busy} className="mt-3">
-        {busy ? 'Checking…' : 'Use this code'}
+        {busy ? t('Checking…') : t('Use this code')}
       </Button>
     </form>
   );
@@ -136,16 +138,17 @@ function Invites({ invite, onChange }: { invite: InviteInfo; onChange: (invite: 
   const link = inviteLink(invite.code);
   const { inviterPoints, friendPoints } = invite.rules;
   return (
-    <Part id="invite" icon={<UserPlus className="h-6 w-6" />} title="Invite friends">
+    <Part id="invite" icon={<UserPlus className="h-6 w-6" />} title={t('Invite friends')}>
       <p className="text-lg text-slate-800">
-        Send your link to a friend. When they give blood for the first time, you earn{' '}
-        <strong className="font-semibold">{inviterPoints} points</strong> and they earn{' '}
-        <strong className="font-semibold">{friendPoints}</strong>.
+        {rich('Send your link to a friend. When they give blood for the first time, you earn {yours} and they earn {theirs}.', {
+          yours: <strong className="font-semibold">{t('{n} points', { n: inviterPoints })}</strong>,
+          theirs: <strong className="font-semibold">{friendPoints}</strong>,
+        })}
       </p>
 
       <div className="mt-5">
         <label htmlFor="invite-link" className="block text-sm font-medium text-slate-800">
-          Your invite link
+          {t('Your invite link')}
         </label>
         <input
           id="invite-link"
@@ -156,18 +159,20 @@ function Invites({ invite, onChange }: { invite: InviteInfo; onChange: (invite: 
           className="mt-1 block min-h-11 w-full max-w-xl rounded-lg border border-slate-500 bg-slate-50 px-3 font-mono text-sm"
         />
         <p id="invite-link-hint" className="mt-1 text-sm text-slate-600">
-          Your code is <span className="font-mono font-semibold text-slate-900">{spellCode(invite.code)}</span>. The link holds this code only, nothing about you.
+          {rich('Your code is {code}. The link holds this code only, nothing about you.', {
+            code: <bdi dir="ltr" className="font-mono font-semibold text-slate-900">{spellCode(invite.code)}</bdi>,
+          })}
         </p>
       </div>
       <div className="mt-4">
-        <ShareButtons text={inviteMessage(invite.code, friendPoints)} copyText={link} subject="Give blood with PCBB" />
+        <ShareButtons text={inviteMessage(invite.code, friendPoints)} copyText={link} subject={t('Give blood with PCBB')} />
       </div>
 
       <dl className="mt-7 grid max-w-xl grid-cols-3 gap-4">
         {[
-          { label: invite.joined === 1 ? 'friend joined' : 'friends joined', value: invite.joined },
-          { label: invite.donated === 1 ? 'has given blood' : 'have given blood', value: invite.donated },
-          { label: 'points earned', value: invite.points },
+          { label: invite.joined === 1 ? t('friend joined') : t('friends joined'), value: invite.joined },
+          { label: invite.donated === 1 ? t('has given blood') : t('have given blood'), value: invite.donated },
+          { label: t('points earned'), value: invite.points },
         ].map((fact) => (
           <div key={fact.label} className="flex flex-col-reverse">
             <dt className="text-sm text-slate-600">{fact.label}</dt>
@@ -181,25 +186,25 @@ function Invites({ invite, onChange }: { invite: InviteInfo; onChange: (invite: 
           <ul className="mt-5 max-w-xl divide-y divide-slate-200 border-y border-slate-200 text-sm">
             {invite.friends.map((friend, index) => (
               <li key={index} className="flex items-center justify-between gap-4 py-2.5">
-                <span className="text-slate-800">A friend joined on {formatDate(friend.joinedOn)}</span>
+                <span className="text-slate-800">{t('A friend joined on {date}', { date: formatDate(friend.joinedOn) })}</span>
                 {friend.donated ? (
-                  <span className="font-semibold text-green-800">Has given blood · +{inviterPoints}</span>
+                  <span className="font-semibold text-green-800">{t('Has given blood')} · <bdi dir="ltr">+{inviterPoints}</bdi></span>
                 ) : (
-                  <span className="text-slate-600">Not given blood yet</span>
+                  <span className="text-slate-600">{t('Not given blood yet')}</span>
                 )}
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-slate-600">Friends are not named here. Your link can travel further than the people you sent it to.</p>
+          <p className="mt-2 text-sm text-slate-600">{t('Friends are not named here. Your link can travel further than the people you sent it to.')}</p>
         </>
       )}
 
       {invite.invited && (
         <p className="mt-6 text-slate-800">
-          You joined through a friend's invite on {formatDate(invite.invited.joinedOn)}.{' '}
+          {t('You joined through a friend\'s invite on {date}.', { date: formatDate(invite.invited.joinedOn) })}{' '}
           {invite.invited.bonusEarned
-            ? `You have given blood since, so you both earned your points.`
-            : `You each earn your points when you first give blood.`}
+            ? t('You have given blood since, so you both earned your points.')
+            : t('You each earn your points when you first give blood.')}
         </p>
       )}
       {invite.canEnterCode && <EnterCode until={invite.enterCodeUntil} onJoined={onChange} />}
@@ -231,7 +236,7 @@ function University({ campus, onChange }: { campus: CampusInfo; onChange: (campu
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!choice) return setError('Choose a university from the list');
+    if (!choice) return setError(t('Choose a university from the list'));
     void save(choice);
   }
 
@@ -242,12 +247,12 @@ function University({ campus, onChange }: { campus: CampusInfo; onChange: (campu
       <Select
         id="campus"
         label={label}
-        hint={`You can change it once every ${campus.changeDays} days. PCBB does not check that you study there.`}
+        hint={t('You can change it once every {n} days. PCBB does not check that you study there.', { n: campus.changeDays })}
         error={error || undefined}
         value={choice}
         onChange={(e) => setChoice(e.target.value)}
       >
-        <option value="">Choose…</option>
+        <option value="">{t('Choose…')}</option>
         {cities.map((city) => (
           <optgroup key={city} label={city}>
             {campus.options
@@ -261,65 +266,69 @@ function University({ campus, onChange }: { campus: CampusInfo; onChange: (campu
         ))}
       </Select>
       <Button type="submit" disabled={busy} className="mt-3">
-        {busy ? 'Saving…' : chosen ? `${button} ${chosen.name}` : button}
+        {busy ? t('Saving…') : chosen ? `${button} ${chosen.name}` : button}
       </Button>
     </form>
   );
 
   return (
-    <Part id="university" icon={<GraduationCap className="h-6 w-6" />} title="Your university">
+    <Part id="university" icon={<GraduationCap className="h-6 w-6" />} title={t('Your university')}>
       {!current ? (
         <>
           <p className="mb-5 text-lg text-slate-800">
-            Give blood for your university. Every donation you make counts for it on the{' '}
-            <Link to="/leaderboard" className="font-medium text-blue-800 underline">
-              university leaderboard
-            </Link>
-            .
+            {rich('Give blood for your university. Every donation you make counts for it on the {link}.', {
+              link: (
+                <Link to="/leaderboard" className="font-medium text-blue-800 underline">
+                  {t('university leaderboard')}
+                </Link>
+              ),
+            })}
           </p>
-          {picker('Which university do you give blood for?', 'Join')}
+          {picker(t('Which university do you give blood for?'), t('Join'))}
         </>
       ) : (
         <>
           <p className="flex items-start gap-3 text-lg text-slate-800">
             <Building2 className="mt-1 h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
             <span>
-              <strong className="font-semibold">{current.name}</strong>
-              <span className="block text-base text-slate-600">{current.city}</span>
+              <strong className="font-semibold"><bdi>{current.name}</bdi></strong>
+              <span className="block text-base text-slate-600"><bdi>{current.city}</bdi></span>
             </span>
           </p>
           {standing && (
             <p className="mt-3 text-slate-800">
               {standing.listed && standing.rank !== null ? (
-                <>
-                  <strong className="font-semibold">{ordinal(standing.rank)}</strong> of {count(standing.of, 'university', 'universities')} this year,
-                  with {count(standing.donations ?? 0, 'donation')} from {count(standing.members, 'member')}.
-                </>
+                rich('{rank} of {universities} this year, with {donations} from {members}.', {
+                  rank: <strong className="font-semibold">{rankText(standing.rank)}</strong>,
+                  universities: universitiesText(standing.of),
+                  donations: donationsText(standing.donations ?? 0),
+                  members: membersText(standing.members),
+                })
               ) : standing.needs > 0 ? (
-                <>
-                  {count(standing.members, 'member')} so far. It appears on the leaderboard with{' '}
-                  <strong className="font-semibold">{standing.needs} more</strong>, so invite classmates with your link above.
-                </>
+                rich('{members} so far. It appears on the leaderboard with {more}, so invite classmates with your link above.', {
+                  members: membersText(standing.members),
+                  more: <strong className="font-semibold">{t('{n} more', { n: standing.needs })}</strong>,
+                })
               ) : (
-                <>It will appear on the leaderboard within a minute.</>
+                <>{t('It will appear on the leaderboard within a minute.')}</>
               )}{' '}
               <Link to="/leaderboard" className="font-medium text-blue-800 underline">
-                See the leaderboard
+                {t('See the leaderboard')}
               </Link>
             </p>
           )}
           <details className="mt-5">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-blue-800 underline">Change or leave</summary>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-blue-800 underline">{t('Change or leave')}</summary>
             <div className="mt-3 space-y-4">
               {changeFrom ? (
                 <p className="text-slate-700">
-                  You can change your university again on {formatDate(changeFrom)}. It can be changed once every {campus.changeDays} days.
+                  {t('You can change your university again on {date}. It can be changed once every {n} days.', { date: formatDate(changeFrom), n: campus.changeDays })}
                 </p>
               ) : (
                 <>
-                  {picker('Move to another university', 'Move to')}
+                  {picker(t('Move to another university'), t('Move to'))}
                   <Button type="button" variant="secondary" disabled={busy} onClick={() => void save(null)}>
-                    Leave {current.name}
+                    {t('Leave {name}', { name: current.name })}
                   </Button>
                 </>
               )}
@@ -363,9 +372,9 @@ export function Community() {
 
   return (
     <>
-      <PageTitle title="Community" />
+      <PageTitle title={t('Community')} />
       {error && <Alert>{error}</Alert>}
-      {!data && !error && <p className="text-slate-600">Loading…</p>}
+      {!data && !error && <p className="text-slate-600">{t('Loading…')}</p>}
       {data && (
         <div>
           <Impact impact={data.impact} inviteCode={data.invite.code} />
