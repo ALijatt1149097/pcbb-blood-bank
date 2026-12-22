@@ -35,7 +35,7 @@ A blood bank management system: a web app that connects hospitals, a central blo
 
 ## Security lab notice
 
-The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for coursework in an isolated virtual machine lab. That mode is for education only. Never deploy it to the internet, and only test against machines you own.
+The Network Security lab runs this same, unmodified app inside an isolated network of virtual machines, with a firewall, HTTPS, separate networks and a monitoring server. There is no weakened mode. The step-by-step guide is in [`lab/README.md`](lab/README.md). Only test against machines you own, never against the live site.
 
 ## What works today
 
