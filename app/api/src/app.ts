@@ -10,6 +10,7 @@ import { authRouter } from './routes/auth.js';
 import { communityRouter, invitesRouter, leaderboardRouter } from './routes/community.js';
 import { donorsRouter } from './routes/donors.js';
 import { publicRouter } from './routes/public.js';
+import { appealChecksRouter, shareRouter } from './routes/share.js';
 import { requestsRouter } from './routes/requests.js';
 import { stockRouter } from './routes/stock.js';
 
@@ -34,6 +35,9 @@ export function createApp() {
   app.use('/api/requests', requestsRouter);
   // The public board of appeals for donors. Reading it needs no account; each route says who may do more.
   app.use('/api/appeals', appealsRouter);
+  // The picture and link preview of an appeal, and the blood bank's "checked" tick.
+  app.use('/api/appeals', appealChecksRouter);
+  app.use('/api/share', shareRouter);
   // Invites, the university leaderboard and "reached a hospital" updates.
   app.use('/api/community', communityRouter);
   app.use('/api/invites', invitesRouter);

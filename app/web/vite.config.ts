@@ -36,7 +36,11 @@ export default defineConfig({
     port: 5173,
     // While developing, anything starting with /api is passed on to the API
     // server, so the browser sees one website and cookies just work.
-    proxy: { '/api': 'http://localhost:4000' },
+    proxy: {
+      '/api': 'http://localhost:4000',
+      // Short share links, as in nginx.conf.
+      '^/s/[a-z0-9]+$': { target: 'http://localhost:4000', rewrite: (path) => path.replace(/^\/s\//, '/api/share/appeals/') },
+    },
   },
   // "npm test" runs the files ending in .test.ts or .test.tsx. They run in
   // jsdom, a stand-in for a browser, so screens can be drawn and clicked

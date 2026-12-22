@@ -84,7 +84,7 @@ describe('the public board', () => {
     const [appeal] = res.body.items;
     // The complete list of what a stranger is sent. A new field must be added here on purpose.
     expect(Object.keys(appeal).sort()).toEqual([
-      'bloodGroup', 'city', 'donorsOffered', 'hospitalName', 'id', 'neededBy', 'number', 'postedAt', 'postedBy', 'reason', 'state',
+      'bloodGroup', 'checkedByBank', 'city', 'donorsOffered', 'hospitalName', 'id', 'neededBy', 'number', 'postedAt', 'postedBy', 'reason', 'state',
       'takingOffers', 'unitsDonated', 'unitsNeeded', 'unitsStillNeeded', 'urgency',
     ]);
     expect(appeal).toMatchObject({ bloodGroup: 'B+', unitsNeeded: 2, unitsStillNeeded: 2, hospitalName: 'Jinnah Hospital', postedBy: 'PERSON', state: 'OPEN' });

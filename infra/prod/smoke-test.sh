@@ -92,6 +92,20 @@ check "The board of blood appeals is open to visitors" contains "$body" '"items"
 for private in contact phone postedById Enc; do
   check "The public board carries no \"$private\" field" lacks "$body" "$private"
 done
+# Each appeal has a short link for WhatsApp (/s/<id>) with a title and a
+# picture. Checked on the first appeal of the board, when there is one.
+appeal_id="$(sed -n 's/.*"items":\[{"id":"\([a-z0-9]*\)".*/\1/p' <<<"$body")"
+if [[ -n "$appeal_id" ]]; then
+  preview="$(request "$base/s/$appeal_id" || true)"
+  check "The short link of an appeal names a picture for WhatsApp" contains "$preview" "/api/share/appeals/$appeal_id/card.png"
+  check "The short link carries no script" lacks "$preview" "<script"
+  kind="$(request --output /dev/null --write-out '%{content_type}' "$base/api/share/appeals/$appeal_id/card.png" || true)"
+  check "The share picture of an appeal is a PNG image (got $kind)" same "$kind" "image/png"
+else
+  echo "  skip  The board has no appeal, so the share link is not checked"
+fi
+code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appeals/cm00000000000000000000000/check" --request POST || true)"
+check "Only signed-in blood bank staff can mark an appeal as checked (got $code, want 401)" same "$code" 401
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appeals/mine" || true)"
 check "A person's own appeals and offers need a login (got $code, want 401)" same "$code" 401
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/appeals/manage" || true)"

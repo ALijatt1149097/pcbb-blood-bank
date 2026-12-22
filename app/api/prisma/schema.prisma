@@ -132,6 +132,7 @@ model User {
   appealsRemoved Appeal[]       @relation("AppealRemovedBy")
   appealOffers   AppealOffer[]
   appealReports  AppealReport[]
+  appealChecks   AppealCheck[]
   auditLogs      AuditLog[]
   createdAt      DateTime       @default(now())
 }
@@ -348,6 +349,7 @@ model Appeal {
 
   offers    AppealOffer[]
   reports   AppealReport[]
+  check     AppealCheck?
   createdAt DateTime       @default(now())
 
   @@index([status, neededBy, urgency])
@@ -454,4 +456,16 @@ model Referral {
   createdAt DateTime @default(now())
 
   @@index([inviterId])
+}
+
+// "Checked by the blood bank": a member of the blood bank's staff phoned the
+// hospital (or otherwise made sure) and confirms the appeal is real. One row
+// per appeal. Taking the tick back deletes the row; the audit log remembers.
+model AppealCheck {
+  id          String   @id @default(cuid())
+  appeal      Appeal   @relation(fields: [appealId], references: [id])
+  appealId    String   @unique
+  checkedBy   User     @relation(fields: [checkedById], references: [id])
+  checkedById String
+  createdAt   DateTime @default(now())
 }
