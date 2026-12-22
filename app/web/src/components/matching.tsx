@@ -194,9 +194,9 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
   if (data.alerts.length === 0 && !maySend) return null;
 
   return (
-    <Card title="Donors alerted">
+    <Card title={t('Donors alerted')}>
       {data.alerts.length === 0 ? (
-        <p className="text-sm text-slate-700">No donors have been alerted for this request.</p>
+        <p className="text-sm text-slate-700">{t('No donors have been alerted for this request.')}</p>
       ) : (
         <ul className="space-y-3 text-sm">
           {data.alerts.map((alert) => (
@@ -212,9 +212,12 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
                 <AlertStateChip open={alert.open} endedBecause={alert.endedBecause} />
               </div>
               <p className="mt-1 text-slate-700">
-                {donors(alert.counts.alerted)} asked on {formatDateTime(alert.sentAt)}
-                {alert.automatic ? ', automatically' : ''}. {answersText(alert.counts)}
-                {alert.counts.donated > 0 ? `, ${alert.counts.donated} gave blood since` : ''}.
+                {alert.automatic
+                  ? t('{donors} asked on {when}, automatically.', { donors: donors(alert.counts.alerted), when: formatDateTime(alert.sentAt) })
+                  : t('{donors} asked on {when}.', { donors: donors(alert.counts.alerted), when: formatDateTime(alert.sentAt) })}{' '}
+                {answersText(alert.counts)}
+                {alert.counts.donated > 0 ? t(', {n} gave blood since', { n: alert.counts.donated }) : ''}
+                {t('.')}
               </p>
             </li>
           ))}
@@ -222,15 +225,15 @@ export function RequestAlerts({ request }: { request: RequestDetail }) {
       )}
       {maySend && (
         <div className="mt-4">
-          <p className="mb-3 text-sm text-slate-700">Ask donors nearby whose blood is safe for this patient to come in.</p>
+          <p className="mb-3 text-sm text-slate-700">{t('Ask donors nearby whose blood is safe for this patient to come in.')}</p>
           <ButtonLink to={`/alerts/new?request=${request.id}`} variant="secondary">
             <BellRing className="h-4 w-4" aria-hidden="true" />
-            Alert donors
+            {t('Alert donors')}
           </ButtonLink>
         </div>
       )}
       {!canSendAlerts(user.role) && data.alerts.length > 0 && (
-        <p className="mt-3 text-sm text-slate-600">Donors give at the blood bank, and their blood is tested before it is sent to you.</p>
+        <p className="mt-3 text-sm text-slate-600">{t('Donors give at the blood bank, and their blood is tested before it is sent to you.')}</p>
       )}
     </Card>
   );

@@ -63,7 +63,7 @@ const REQUEST_LOOK: Record<RequestStatus, { tone: Tone; icon: LucideIcon }> = {
 export function RequestChip({ status }: { status: RequestStatus }) {
   return (
     <Chip tone={REQUEST_LOOK[status].tone} icon={REQUEST_LOOK[status].icon}>
-      {REQUEST_STATUS_LABELS[status]}
+      {t(REQUEST_STATUS_LABELS[status])}
     </Chip>
   );
 }

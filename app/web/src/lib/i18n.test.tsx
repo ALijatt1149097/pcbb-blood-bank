@@ -136,10 +136,10 @@ describe('switching language', () => {
   });
 
   it('leaves a screen that is not translated yet wholly in English, and says so', async () => {
-    // Every public screen is in Urdu now. The staff screens are not, so the stock screen is the example.
+    // Every public screen is in Urdu now. The staff screens are not, so the shortage forecast is the example.
     fakeApi({ user: { id: 's1', email: 'staff@example.com', fullName: 'Bilal Ahmed', role: 'BANK_STAFF', hospital: null, nadraVerified: true } });
     await setLang('ur');
-    renderAt('/stock');
+    renderAt('/forecast');
     const main = await screen.findByRole('main');
     await waitFor(() => expect(main).toHaveAttribute('lang', 'en'));
     expect(main).toHaveAttribute('dir', 'ltr');
@@ -184,6 +184,7 @@ describe('the helpers', () => {
     expect(isUrduReady('/dashboard', 'DONOR')).toBe(true);
     expect(isUrduReady('/dashboard', 'BANK_STAFF')).toBe(true);
     expect(isUrduReady('/donors/abc', 'BANK_STAFF')).toBe(true);
-    expect(isUrduReady('/stock', 'BANK_STAFF')).toBe(false);
+    expect(isUrduReady('/stock', 'BANK_STAFF')).toBe(true);
+    expect(isUrduReady('/forecast', 'BANK_STAFF')).toBe(false);
   });
 });

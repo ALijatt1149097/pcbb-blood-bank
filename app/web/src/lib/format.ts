@@ -36,9 +36,9 @@ export function formatDateTime(value: string | null | undefined): string {
 
 /** How long a bag may still be used, in words. */
 export function daysLeftText(daysLeft: number): string {
-  if (daysLeft < 0) return `Expired ${-daysLeft} ${daysLeft === -1 ? 'day' : 'days'} ago`;
-  if (daysLeft === 0) return 'Last day today';
-  return `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
+  if (daysLeft < 0) return daysLeft === -1 ? t('Expired 1 day ago') : t('Expired {n} days ago', { n: -daysLeft });
+  if (daysLeft === 0) return t('Last day today');
+  return daysLeft === 1 ? t('1 day left') : t('{n} days left', { n: daysLeft });
 }
 
 /** 1 bag, 2 bags. */

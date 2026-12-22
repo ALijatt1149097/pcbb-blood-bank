@@ -125,11 +125,11 @@ export const SCREENING_TESTS = ['HIV', 'HBV', 'HCV', 'SYPHILIS', 'MALARIA'] as c
 export type ScreeningTest = (typeof SCREENING_TESTS)[number];
 export type TestOutcome = 'NON_REACTIVE' | 'REACTIVE';
 export const SCREENING_LABELS: Record<ScreeningTest, string> = {
-  HIV: 'HIV',
-  HBV: 'Hepatitis B',
-  HCV: 'Hepatitis C',
-  SYPHILIS: 'Syphilis',
-  MALARIA: 'Malaria',
+  HIV: msg('HIV'),
+  HBV: msg('Hepatitis B'),
+  HCV: msg('Hepatitis C'),
+  SYPHILIS: msg('Syphilis'),
+  MALARIA: msg('Malaria'),
 };
 
 export interface UnitDetail extends UnitSummary {
@@ -148,10 +148,10 @@ export interface UnitDetail extends UnitSummary {
 }
 
 export const DISCARD_REASONS: Record<string, string> = {
-  FAILED_SCREENING: 'A screening test was not clear',
-  EXPIRED: 'Past its expiry date',
-  DAMAGED: 'Bag damaged or leaking',
-  OTHER: 'Another reason',
+  FAILED_SCREENING: msg('A screening test was not clear'),
+  EXPIRED: msg('Past its expiry date'),
+  DAMAGED: msg('Bag damaged or leaking'),
+  OTHER: msg('Another reason'),
 };
 
 // -------------------------------------------------------- Hospital requests
@@ -167,12 +167,12 @@ export const URGENCY_HINTS: Record<Urgency, string> = {
 };
 
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
-  PENDING: 'Waiting for the blood bank',
-  APPROVED: 'Approved, being prepared',
-  DISPATCHED: 'On its way',
-  DELIVERED: 'Delivered',
-  REJECTED: 'Not approved',
-  CANCELLED: 'Cancelled',
+  PENDING: msg('Waiting for the blood bank'),
+  APPROVED: msg('Approved, being prepared'),
+  DISPATCHED: msg('On its way'),
+  DELIVERED: msg('Delivered'),
+  REJECTED: msg('Not approved'),
+  CANCELLED: msg('Cancelled'),
 };
 
 export const REQUEST_REASONS: Record<string, string> = {

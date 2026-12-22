@@ -3,6 +3,8 @@
 //
 // Which buttons appear is decided by the server (`request.can`), so the
 // screen never offers a step that would be refused.
+import { msg, rich, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
@@ -34,7 +36,7 @@ function Progress({ request }: { request: Request }) {
   const next = stopped ? -1 : STEPS.findIndex((step) => !done(step.kind));
 
   return (
-    <ol className="grid gap-4 sm:grid-cols-4" aria-label="Progress of this request">
+    <ol className="grid gap-4 sm:grid-cols-4" aria-label={t('Progress of this request')}>
       {STEPS.map((step, index) => {
         const event = done(step.kind);
         const isNext = index === next;
@@ -52,10 +54,10 @@ function Progress({ request }: { request: Request }) {
             </div>
             <div className="sm:mt-2">
               <p className={`font-semibold ${event || isNext ? 'text-slate-900' : 'text-slate-500'}`}>
-                {step.label}
-                <span className="sr-only">{event ? ' (done)' : isNext ? ' (next)' : ' (not yet)'}</span>
+                {t(step.label)}
+                <span className="sr-only"> {event ? t('(done)') : isNext ? t('(next)') : t('(not yet)')}</span>
               </p>
-              <p className="text-sm text-slate-600">{event ? formatDateTime(event.at) : isNext ? step.waiting : ''}</p>
+              <p className="text-sm text-slate-600">{event ? formatDateTime(event.at) : isNext && step.waiting ? t(step.waiting) : ''}</p>
             </div>
           </li>
         );
@@ -96,31 +98,33 @@ function Decide({ request, onDone }: { request: Request; onDone: Done }) {
   function approve(event: FormEvent) {
     event.preventDefault();
     if (!Number.isInteger(wanted) || wanted < 1 || wanted > request.unitsRequested) {
-      return setError(`Enter a whole number of bags from 1 to ${request.unitsRequested}`);
+      return setError(t('Enter a whole number of bags from 1 to {n}', { n: request.unitsRequested }));
     }
-    void send('approve', { units: wanted, allowCompatible, note: note.trim() || null }, `Approved. ${bags(wanted)} reserved for this request.`);
+    void send('approve', { units: wanted, allowCompatible, note: note.trim() || null }, t('Approved. {bags} reserved for this request.', { bags: bags(wanted) }));
   }
 
   function reject(event: FormEvent) {
     event.preventDefault();
-    if (reason.trim().length < 5) return setError('Give a short reason, so the hospital knows what to do next');
-    void send('reject', { reason: reason.trim() }, 'The request was not approved. The hospital can see your reason.');
+    if (reason.trim().length < 5) return setError(t('Give a short reason, so the hospital knows what to do next'));
+    void send('reject', { reason: reason.trim() }, t('The request was not approved. The hospital can see your reason.'));
   }
 
   return (
-    <Card title="Your decision">
+    <Card title={t('Your decision')}>
       {error && <div className="mb-4"><Alert>{error}</Alert></div>}
       {stock && (
         <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
           <p>
-            In stock for this patient, and in date on {formatDate(request.neededBy)}: <strong>{bags(same)} of {request.bloodGroup}</strong>
-            {stock.compatible > 0 ? (
-              <>
-                , and {bags(stock.compatible)} of other safe groups ({stock.compatibleGroups.map((g) => `${g.bloodGroup}: ${g.available}`).join(', ')}).
-              </>
-            ) : (
-              ', and none of another safe group.'
-            )}
+            {rich('In stock for this patient, and in date on {date}: {own}', {
+              date: formatDate(request.neededBy),
+              own: <strong>{t('{bags} of {group}', { bags: bags(same), group: ltr(request.bloodGroup) })}</strong>,
+            })}
+            {stock.compatible > 0
+              ? t(', and {bags} of other safe groups ({list}).', {
+                  bags: bags(stock.compatible),
+                  list: ltr(stock.compatibleGroups.map((g) => `${g.bloodGroup}: ${g.available}`).join(', ')),
+                })
+              : t(', and none of another safe group.')}
           </p>
         </div>
       )}
@@ -129,8 +133,8 @@ function Decide({ request, onDone }: { request: Request; onDone: Done }) {
         <form onSubmit={approve} className="space-y-4" noValidate>
           <Field
             id="approve-units"
-            label="Bags to send"
-            hint={`The hospital asked for ${request.unitsRequested}. You can send fewer.`}
+            label={t('Bags to send')}
+            hint={t('The hospital asked for {n}. You can send fewer.', { n: request.unitsRequested })}
             type="number"
             inputMode="numeric"
             min={1}
@@ -142,46 +146,46 @@ function Decide({ request, onDone }: { request: Request; onDone: Done }) {
             <label className="flex min-h-11 items-start gap-3 text-sm">
               <input type="checkbox" className="mt-0.5 h-5 w-5" checked={allowCompatible} onChange={(e) => setAllowCompatible(e.target.checked)} />
               <span>
-                <span className="font-medium">Use other safe groups if {request.bloodGroup} runs short</span>
-                <span className="block text-slate-600">{request.bloodGroup} bags are always taken first. O negative is taken last.</span>
+                <span className="font-medium">{t('Use other safe groups if {group} runs short', { group: ltr(request.bloodGroup) })}</span>
+                <span className="block text-slate-600">{t('{group} bags are always taken first. O negative is taken last.', { group: ltr(request.bloodGroup) })}</span>
               </span>
             </label>
           )}
           <div role="status">
             {stock && wanted > reachable && (
               <Alert kind="info">
-                {reachable === 0 ? 'There is nothing in stock to send' : `Only ${bags(reachable)} can be sent`}
-                {!allowCompatible && stock.compatible > 0 ? ' unless other safe groups are used.' : '.'}
+                {reachable === 0 ? t('There is nothing in stock to send') : t('Only {bags} can be sent', { bags: bags(reachable) })}
+                {!allowCompatible && stock.compatible > 0 ? t(' unless other safe groups are used.') : t('.')}
               </Alert>
             )}
           </div>
-          <Field id="approve-note" label="Note for the hospital (optional)" hint="For example when the bags can be collected." maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Field id="approve-note" label={t('Note for the hospital (optional)')} hint={t('For example when the bags can be collected.')} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={busy}>
-              {busy ? 'Reserving…' : 'Approve and reserve the bags'}
+              {busy ? t('Reserving…') : t('Approve and reserve the bags')}
             </Button>
             <Button type="button" variant="secondary" onClick={() => { setRejecting(true); setError(''); }}>
-              Do not approve…
+              {t('Do not approve…')}
             </Button>
           </div>
-          <p className="text-sm text-slate-600">The bags closest to their expiry date are reserved first.</p>
+          <p className="text-sm text-slate-600">{t('The bags closest to their expiry date are reserved first.')}</p>
         </form>
       ) : (
         <form onSubmit={reject} className="space-y-4" noValidate>
           <Field
             id="reject-reason"
-            label="Why is the request not approved?"
-            hint="The hospital reads this, so say what they should do next."
+            label={t('Why is the request not approved?')}
+            hint={t('The hospital reads this, so say what they should do next.')}
             maxLength={300}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Do not approve this request'}
+              {busy ? t('Saving…') : t('Do not approve this request')}
             </Button>
             <Button type="button" variant="secondary" onClick={() => { setRejecting(false); setError(''); }}>
-              Back
+              {t('Back')}
             </Button>
           </div>
         </form>
@@ -233,7 +237,7 @@ function Step({
   function submit(event: FormEvent) {
     event.preventDefault();
     setError('');
-    if (noteNeeded && note.trim().length < 5) return setError('Give a short reason, so the other side knows what happened');
+    if (noteNeeded && note.trim().length < 5) return setError(t('Give a short reason, so the other side knows what happened'));
     if (confirm && !asking) return setAsking(true);
     void go();
   }
@@ -249,10 +253,10 @@ function Step({
             <p className="font-medium">{confirm}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button type="submit" disabled={busy}>
-                {busy ? busyText : `Yes, ${button.charAt(0).toLowerCase()}${button.slice(1)}`}
+                {busy ? busyText : t('Yes, {action}', { action: `${button.charAt(0).toLowerCase()}${button.slice(1)}` })}
               </Button>
               <Button type="button" variant="secondary" onClick={() => setAsking(false)}>
-                No, go back
+                {t('No, go back')}
               </Button>
             </div>
           </div>
@@ -269,27 +273,27 @@ function Step({
 // ------------------------------------------------------------------ History
 
 const EVENT_WORDS: Record<RequestEvent['kind'], string> = {
-  SUBMITTED: 'Request sent',
-  APPROVED: 'Approved',
-  RELEASED: 'Approval taken back',
-  REJECTED: 'Not approved',
-  CANCELLED: 'Cancelled by the hospital',
-  DISPATCHED: 'Sent out',
-  DELIVERED: 'Delivery confirmed',
+  SUBMITTED: msg('Request sent'),
+  APPROVED: msg('Approved'),
+  RELEASED: msg('Approval taken back'),
+  REJECTED: msg('Not approved'),
+  CANCELLED: msg('Cancelled by the hospital'),
+  DISPATCHED: msg('Sent out'),
+  DELIVERED: msg('Delivery confirmed'),
 };
 
 function History({ events }: { events: RequestEvent[] }) {
   return (
     <ol className="space-y-3 text-sm">
       {events.map((event, index) => (
-        <li key={index} className="border-l-2 border-slate-200 pl-3">
-          <p className="font-medium">{EVENT_WORDS[event.kind]}</p>
+        <li key={index} className="border-s-2 border-slate-200 ps-3">
+          <p className="font-medium">{t(EVENT_WORDS[event.kind])}</p>
           <p className="text-slate-600">
             {formatDateTime(event.at)}
-            {event.by ? `, ${event.by}` : ''}
-            {event.byRole ? ` (${ROLE_LABELS[event.byRole]})` : ''}
+            {event.by ? <>{t(', ')}<bdi>{event.by}</bdi></> : ''}
+            {event.byRole ? ` (${t(ROLE_LABELS[event.byRole])})` : ''}
           </p>
-          {event.note && <p className="mt-0.5 text-slate-800">{event.note}</p>}
+          {event.note && <p className="mt-0.5 text-slate-800"><bdi className="block">{event.note}</bdi></p>}
         </li>
       ))}
     </ol>
@@ -302,7 +306,7 @@ export function RequestDetail() {
   const { id } = useParams();
   const location = useLocation();
   const { data: request, error, put } = useLoad<Request>(`/requests/${id}`);
-  const [message, setMessage] = useState((location.state as { justSent?: boolean } | null)?.justSent ? 'Request sent. The blood bank has it now.' : '');
+  const [message, setMessage] = useState((location.state as { justSent?: boolean } | null)?.justSent ? t('Request sent. The blood bank has it now.') : '');
 
   if (error) {
     return (
@@ -310,13 +314,13 @@ export function RequestDetail() {
         <Alert>{error}</Alert>
         <p className="mt-4">
           <Link to="/requests" className="font-medium text-blue-800 underline">
-            Back to blood requests
+            {t('Back to blood requests')}
           </Link>
         </p>
       </>
     );
   }
-  if (!request) return <p className="text-slate-600">Loading…</p>;
+  if (!request) return <p className="text-slate-600">{t('Loading…')}</p>;
 
   const onDone: Done = (next, text) => {
     put(next);
@@ -329,10 +333,12 @@ export function RequestDetail() {
     <>
       <p className="mb-2 text-sm">
         <Link to="/requests" className="font-medium text-blue-800 underline">
-          ← Blood requests
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('Blood requests')}
         </Link>
       </p>
-      <PageTitle title={`Request ${request.number}`} tabTitle="Blood request">
+      <PageTitle title={t('Request {number}', { number: ltr(request.number) })} tabTitle={t('Blood request')}>
         <span className="flex flex-wrap gap-2">
           <UrgencyChip urgency={request.urgency} />
           <RequestChip status={request.status} />
@@ -344,16 +350,16 @@ export function RequestDetail() {
 
         {request.status === 'REJECTED' && (
           <Alert>
-            <strong>The blood bank did not approve this request.</strong> {request.decisionNote}
+            <strong>{t('The blood bank did not approve this request.')}</strong> <bdi>{request.decisionNote}</bdi>
           </Alert>
         )}
-        {request.status === 'CANCELLED' && <Alert kind="info">The hospital cancelled this request. Any bags that were set aside went back into stock.</Alert>}
+        {request.status === 'CANCELLED' && <Alert kind="info">{t('The hospital cancelled this request. Any bags that were set aside went back into stock.')}</Alert>}
 
         <Card>
           <Progress request={request} />
           {request.status === 'APPROVED' && request.decisionNote && (
             <p className="mt-4 text-sm text-slate-700">
-              <strong>Note from the blood bank:</strong> {request.decisionNote}
+              <strong>{t('Note from the blood bank:')}</strong> <bdi>{request.decisionNote}</bdi>
             </p>
           )}
         </Card>
@@ -364,33 +370,37 @@ export function RequestDetail() {
 
             {request.can.dispatch && (
               <Step
-                title="Hand the bags over"
+                title={t('Hand the bags over')}
                 text={
                   <>
-                    Check each bag number below against its label, pack {request.units.length === 1 ? 'it' : 'them'} in the cold box, then record
-                    that {request.units.length === 1 ? 'it has' : 'they have'} left for {request.hospital}.
+                    {rich(
+                      request.units.length === 1
+                        ? 'Check the bag number below against its label, pack it in the cold box, then record that it has left for {hospital}.'
+                        : 'Check each bag number below against its label, pack them in the cold box, then record that they have left for {hospital}.',
+                      { hospital: <bdi>{request.hospital}</bdi> },
+                    )}
                   </>
                 }
-                button={`Record ${bags(request.units.length)} as sent`}
-                busyText="Saving…"
+                button={t('Record {bags} as sent', { bags: bags(request.units.length) })}
+                busyText={t('Saving…')}
                 path="dispatch"
                 request={request}
                 onDone={onDone}
-                message={`Sent. ${request.hospital} will confirm when the blood arrives.`}
+                message={t('Sent. {hospital} will confirm when the blood arrives.', { hospital: request.hospital })}
               />
             )}
 
             {request.can.deliver && (
               <Step
-                title="Has the blood arrived?"
-                text={<>Check the bag numbers below against the labels, then confirm. This closes the request.</>}
-                noteLabel="Note (optional)"
-                button="Confirm delivery"
-                busyText="Saving…"
+                title={t('Has the blood arrived?')}
+                text={<>{t('Check the bag numbers below against the labels, then confirm. This closes the request.')}</>}
+                noteLabel={t('Note (optional)')}
+                button={t('Confirm delivery')}
+                busyText={t('Saving…')}
                 path="deliver"
                 request={request}
                 onDone={onDone}
-                message="Delivery confirmed. This request is complete."
+                message={t('Delivery confirmed. This request is complete.')}
               />
             )}
 
@@ -398,17 +408,17 @@ export function RequestDetail() {
               <Card title={`Bags for this request (${request.units.length})`}>
                 {otherGroup > 0 && (
                   <p className="mb-3 text-sm text-slate-700">
-                    {bags(otherGroup)} {otherGroup === 1 ? 'is' : 'are'} of another group that is safe for a {request.bloodGroup} patient.
+                    {otherGroup === 1 ? t('{bags} is of another group that is safe for a {group} patient.', { bags: bags(otherGroup), group: ltr(request.bloodGroup) }) : t('{bags} are of another group that is safe for a {group} patient.', { bags: bags(otherGroup), group: ltr(request.bloodGroup) })}
                   </p>
                 )}
                 <div className="overflow-x-auto rounded-lg border border-slate-200">
-                  <table className="w-full text-left text-sm">
+                  <table className="w-full text-start text-sm">
                     <thead className="bg-slate-100 text-slate-700">
                       <tr>
-                        <th scope="col" className="px-4 py-2">Bag number</th>
-                        <th scope="col" className="px-4 py-2">Group</th>
-                        <th scope="col" className="px-4 py-2">Use by</th>
-                        <th scope="col" className="px-4 py-2">State</th>
+                        <th scope="col" className="px-4 py-2">{t('Bag number')}</th>
+                        <th scope="col" className="px-4 py-2">{t('Group')}</th>
+                        <th scope="col" className="px-4 py-2">{t('Use by')}</th>
+                        <th scope="col" className="px-4 py-2">{t('State')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -434,19 +444,19 @@ export function RequestDetail() {
               </Card>
             )}
 
-            <Card title="What was asked">
+            <Card title={t('What was asked')}>
               <Facts
                 rows={[
-                  ['Hospital', `${request.hospital}, ${request.hospitalCity}`],
-                  ['Patient number', <span className="tabular-nums">{request.patientRef}</span>],
-                  ['Blood group', <BloodBadge group={request.bloodGroup} />],
-                  ['Bags asked for', request.unitsRequested],
-                  ...(request.unitsApproved !== null ? ([['Bags approved', request.unitsApproved]] as [string, ReactNode][]) : []),
-                  ['Needed for', REQUEST_REASONS[request.reason] ?? request.reason],
-                  ['Needed by', formatDate(request.neededBy)],
-                  ...(request.ward ? ([['Deliver to', request.ward]] as [string, ReactNode][]) : []),
-                  ...(request.notes ? ([['Notes', request.notes]] as [string, ReactNode][]) : []),
-                  ['Asked by', request.requestedBy],
+                  [t('Hospital'), <bdi>{`${request.hospital}, ${request.hospitalCity}`}</bdi>],
+                  [t('Patient number'), <bdi dir="ltr" className="tabular-nums">{request.patientRef}</bdi>],
+                  [t('Blood group'), <BloodBadge group={request.bloodGroup} />],
+                  [t('Bags asked for'), request.unitsRequested],
+                  ...(request.unitsApproved !== null ? ([[t('Bags approved'), request.unitsApproved]] as [string, ReactNode][]) : []),
+                  [t('Needed for'), t(REQUEST_REASONS[request.reason] ?? request.reason)],
+                  [t('Needed by'), formatDate(request.neededBy)],
+                  ...(request.ward ? ([[t('Deliver to'), <bdi>{request.ward}</bdi>]] as [string, ReactNode][]) : []),
+                  ...(request.notes ? ([[t('Notes'), <bdi className="block">{request.notes}</bdi>]] as [string, ReactNode][]) : []),
+                  [t('Asked by'), <bdi>{request.requestedBy}</bdi>],
                 ]}
               />
             </Card>
@@ -456,46 +466,47 @@ export function RequestDetail() {
             {/* Donors asked to come in for this request. Asked again when the request changes state. */}
             <RequestAlerts key={request.status} request={request} />
 
-            <Card title="History">
+            <Card title={t('History')}>
               <History events={request.events} />
             </Card>
 
             {request.can.release && (
               <Step
-                title="Take the approval back"
-                text="The reserved bags return to stock and the request waits for a new decision. Use this for a wrong click, a damaged bag, or a bag that ran out of date."
-                noteLabel="Reason"
+                title={t('Take the approval back')}
+                text={t('The reserved bags return to stock and the request waits for a new decision. Use this for a wrong click, a damaged bag, or a bag that ran out of date.')}
+                noteLabel={t('Reason')}
                 noteKey="reason"
                 noteNeeded
                 secondary
-                button="Take the approval back"
-                busyText="Saving…"
+                button={t('Take the approval back')}
+                busyText={t('Saving…')}
                 path="release"
                 request={request}
                 onDone={onDone}
-                message="The approval was taken back. The bags are in stock again."
+                message={t('The approval was taken back. The bags are in stock again.')}
               />
             )}
 
             {(request.appeal || request.can.appeal) && (
-              <Card title="Ask the public for donors">
+              <Card title={t('Ask the public for donors')}>
                 {request.appeal ? (
                   <p className="text-sm text-slate-700">
-                    This request has a public appeal:{' '}
-                    <Link to={`/appeals/${request.appeal.id}`} className="font-medium text-blue-800 underline">
-                      {request.appeal.number}
-                    </Link>
-                    . Donors who offer appear there.
+                    {rich('This request has a public appeal: {link}. Donors who offer appear there.', {
+                      link: (
+                        <Link to={`/appeals/${request.appeal.id}`} className="font-medium text-blue-800 underline">
+                          <bdi dir="ltr">{request.appeal.number}</bdi>
+                        </Link>
+                      ),
+                    })}
                   </p>
                 ) : (
                   <>
                     <p className="text-sm text-slate-700">
-                      If the blood bank is short of {request.bloodGroup}, post a public appeal. It shows the blood group, your hospital and the
-                      date, and nothing about the patient.
+                      {t('If the blood bank is short of {group}, post a public appeal. It shows the blood group, your hospital and the date, and nothing about the patient.', { group: ltr(request.bloodGroup) })}
                     </p>
                     <p className="mt-3">
                       <ButtonLink to={`/appeals/new?request=${request.id}`} variant="secondary">
-                        Post a public appeal
+                        {t('Post a public appeal')}
                       </ButtonLink>
                     </p>
                   </>
@@ -505,21 +516,21 @@ export function RequestDetail() {
 
             {request.can.cancel && (
               <Step
-                title="No longer needed?"
+                title={t('No longer needed?')}
                 text={
                   request.status === 'APPROVED'
-                    ? 'Cancelling frees the reserved bags for another patient.'
-                    : 'Cancel the request if the blood is not needed after all.'
+                    ? t('Cancelling frees the reserved bags for another patient.')
+                    : t('Cancel the request if the blood is not needed after all.')
                 }
-                noteLabel="Reason (optional)"
+                noteLabel={t('Reason (optional)')}
                 secondary
-                confirm={`Cancel request ${request.number}? This cannot be undone.`}
-                button="Cancel this request"
-                busyText="Cancelling…"
+                confirm={t('Cancel request {number}? This cannot be undone.', { number: ltr(request.number) })}
+                button={t('Cancel this request')}
+                busyText={t('Cancelling…')}
                 path="cancel"
                 request={request}
                 onDone={onDone}
-                message="The request was cancelled."
+                message={t('The request was cancelled.')}
               />
             )}
           </div>
