@@ -54,7 +54,15 @@ export interface DonorDetail extends DonorSummary {
 
 /** What the signed-in person sees about themselves. */
 export interface AccountInfo {
-  user: User & { cnic: string | null; passwordChangedAt: string | null; hasRecoveryCode: boolean };
+  user: User & {
+    cnic: string | null;
+    passwordChangedAt: string | null;
+    hasRecoveryCode: boolean;
+    /** False for a person who signs in with Google only. */
+    hasPassword: boolean;
+    /** The Google account that opens this account, if one is connected. */
+    google: { email: string | null; connectedAt: string | null } | null;
+  };
   donor: DonorDetail | null;
   donations: Donation[];
 }

@@ -21,6 +21,7 @@ const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNe
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
+const RegisterGoogle = lazyPage(() => import('./pages/RegisterGoogle').then((m) => m.RegisterGoogle));
 const RequestDetail = lazyPage(() => import('./pages/RequestDetail').then((m) => m.RequestDetail));
 const RequestNew = lazyPage(() => import('./pages/RequestNew').then((m) => m.RequestNew));
 const Requests = lazyPage(() => import('./pages/Requests').then((m) => m.Requests));
@@ -52,6 +53,8 @@ export function App() {
         <Route path="/donate" element={<DonorGuide />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        {/* The one more step after "Continue with Google", for a Google account PCBB does not know yet. */}
+        <Route path="/register/google" element={<RegisterGoogle />} />
         <Route path="/recover" element={<Recover />} />
         {/* Everything below needs a signed-in person. */}
         <Route element={<Protected />}>
