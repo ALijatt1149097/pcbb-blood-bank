@@ -1,6 +1,7 @@
 // The public list of blood drives: the days on which a PCBB team collects
 // blood at a university, a company or a community hall. Anyone may read it.
 // Taking a place needs a donor's account.
+import { t } from '../lib/i18n';
 import { useState } from 'react';
 import { CalendarPlus } from 'lucide-react';
 import { useAuth } from '../auth';
@@ -25,20 +26,20 @@ export function Drives() {
 
   return (
     <>
-      <OpenTitle title="Blood drives" intro="A PCBB team comes to a campus, an office or a community hall for a day. Pick a drive near you and take a place.">
+      <OpenTitle title={t('Blood drives')} intro={t('A PCBB team comes to a campus, an office or a community hall for a day. Pick a drive near you and take a place.')}>
         {staff && (
           <ButtonLink to="/drives/manage" variant="secondary">
-            Manage drives{toDo > 0 ? ` (${toDo} to do)` : ''}
+            {toDo > 0 ? t('Manage drives ({n} to do)', { n: toDo }) : t('Manage drives')}
           </ButtonLink>
         )}
         {user && !staff && (
           <ButtonLink to="/drives/mine" variant="secondary">
-            My drives
+            {t('My drives')}
           </ButtonLink>
         )}
         <ButtonLink to="/drives/host">
           <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-          Host a drive
+          {t('Host a drive')}
         </ButtonLink>
       </OpenTitle>
 
@@ -47,23 +48,28 @@ export function Drives() {
         <>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="w-full max-w-xs">
-              <Select id="drive-city" label="City" value={city} onChange={(event) => setCity(event.target.value)}>
-                <option value="">All cities</option>
+              <Select id="drive-city" label={t('City')} value={city} onChange={(event) => setCity(event.target.value)}>
+                <option value="">{t('All cities')}</option>
                 {cities.map((name) => (
                   <option key={name}>{name}</option>
                 ))}
               </Select>
             </div>
             <p className="text-sm text-slate-700" role="status">
-              {shown.length} coming {shown.length === 1 ? 'drive' : 'drives'}
-              {city ? ` in ${city}` : ''}.
+              {city
+                ? shown.length === 1
+                  ? t('1 coming drive in {city}.', { city })
+                  : t('{n} coming drives in {city}.', { n: shown.length, city })
+                : shown.length === 1
+                  ? t('1 coming drive.')
+                  : t('{n} coming drives.', { n: shown.length })}
             </p>
           </div>
 
           {shown.length === 0 ? (
-            <p className="mt-8 text-slate-700">No drives are planned{city ? ` in ${city}` : ''} right now. You can host one.</p>
+            <p className="mt-8 text-slate-700">{city ? t('No drives are planned in {city} right now. You can host one.', { city }) : t('No drives are planned right now. You can host one.')}</p>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200" aria-label="Coming blood drives">
+            <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200" aria-label={t('Coming blood drives')}>
               {shown.map((drive) => (
                 <DriveRow key={drive.id} drive={drive} level={2} />
               ))}
@@ -72,9 +78,11 @@ export function Drives() {
 
           {rules && (
             <p className="mt-8 max-w-2xl text-slate-700">
-              <strong className="font-semibold text-slate-950">Want one at your university or company?</strong> Propose a day at
-              least {rules.minDaysAhead} days ahead, with {rules.minDonors} or more people willing to give. The blood bank
-              answers, brings the team and the beds, and lists your drive here.
+              <strong className="font-semibold text-slate-950">{t('Want one at your university or company?')}</strong>{' '}
+              {t('Propose a day at least {days} days ahead, with {donors} or more people willing to give. The blood bank answers, brings the team and the beds, and lists your drive here.', {
+                days: rules.minDaysAhead,
+                donors: rules.minDonors,
+              })}
             </p>
           )}
         </>
