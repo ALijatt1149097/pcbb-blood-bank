@@ -56,6 +56,9 @@ For example:
 | `GET /api/donors?search=khan` | Return donors matching "khan" |
 | `POST /api/donors` | Register a new donor |
 | `POST /api/donors/<id>/donations` | Record a blood donation for one donor |
+| `GET /api/stock/summary` | How many usable bags there are of each blood group |
+| `POST /api/requests` | A hospital asks for blood for one patient |
+| `POST /api/requests/<id>/approve` | The blood bank approves a request and reserves bags for it |
 
 `GET` means "give me something". `POST` means "here is something new". The API answers in **JSON**, a simple text format for data: `{"fullName": "Sana Malik", "bloodGroup": "O+"}`.
 
@@ -124,6 +127,26 @@ The sign-in page has **Forgot password or login ID?** (`app/web/src/pages/Recove
 
 Every donation is one row in the `Donation` table, tied to one donor, and each donor is one CNIC. Staff open a donor from the list and fill in **Record a donation**. The API refuses it when the donor is younger than 18 or older than 65, when the last donation was less than 12 weeks ago, or when haemoglobin is under 12.5 g/dL. Those numbers are in one file, `app/api/src/lib/rules.ts`. A donor who signs in sees their own history and the date they may donate again.
 
+## Blood stock
+
+Recording a donation also creates one row in the `BloodUnit` table: one bag of blood, with a number and an expiry date 35 days later. A bag starts in **quarantine**. It cannot be used until a lab technician has recorded five screening tests on the bag's page. If all five are clear the bag moves to stock. If one is not, the bag is removed for good.
+
+The **Stock** screen (`app/web/src/pages/Stock.tsx`) counts usable bags per blood group, warns when a group is running low, and lists the bags with the one closest to its expiry date on top, because that one should be used first.
+
+A bag is never *marked* as expired. Whenever stock is counted, the API compares each expiry date with today's date in Pakistan. A bag past its date simply stops counting, on the day, with no nightly job that could be forgotten.
+
+## Hospital requests
+
+Hospital staff fill in **Request blood** (`app/web/src/pages/RequestNew.tsx`): the hospital's own number for the patient, the blood group, how many bags, how urgent. No patient name is asked for, because the blood bank does not need it.
+
+Blood bank staff see every hospital's requests, most urgent first. Approving one reserves bags for it: the patient's own group first, the oldest bags first. The request then moves one step at a time: **asked, approved, on its way, delivered**. The blood bank records that the bags left. The hospital confirms that they arrived. Neither side can do the other's step.
+
+Each step changes the request "only if it is still in the state I saw". When two people press a button at the same moment, the second is told that the request has moved on, and nothing is done twice.
+
+A hospital sees only its own requests. The API adds "and the hospital is yours" to every database query it runs for hospital staff, using the hospital of the signed-in account, never something the browser sent.
+
+The rules, the security decisions and the tests are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](software-engineering/STOCK-AND-REQUESTS.md).
+
 ## How personal data is protected
 
 A CNIC, a phone number and an address are personal data. If the database were copied by an attacker, we do not want them readable. So before saving, the API **encrypts** them: it scrambles them with a secret key that is kept outside the database. In the tables these columns end in `Enc`, and they look like `v1.vQRy_H-CcJ…`.
@@ -145,14 +168,14 @@ The full explanation, with the threats each measure answers, is in [`docs/networ
 
 ## Roles and permissions
 
-| Role | Can see donors | Can register donors and record donations |
-| --- | --- | --- |
-| Super admin | Yes, full details | Yes |
-| Blood bank staff | Yes, full details | Yes |
-| Lab technician | Yes, with CNIC and phone masked | No |
-| Auditor | Yes, with CNIC and phone masked | No |
-| Hospital staff | No | No |
-| Donor | Only their own record | No |
+| Role | Can see donors | Can register donors and record donations | Blood stock | Hospital requests |
+| --- | --- | --- | --- | --- |
+| Super admin | Yes, full details | Yes | Everything | Sees all, decides and sends |
+| Blood bank staff | Yes, full details | Yes | Sees bags, removes bags | Sees all, decides and sends |
+| Lab technician | Yes, with CNIC and phone masked | No | Sees bags, records test results | No |
+| Auditor | Yes, with CNIC and phone masked | No | Sees bags, changes nothing | Sees all, changes nothing |
+| Hospital staff | No | No | Sees the totals per blood group only | Own hospital only: asks, cancels, confirms delivery |
+| Donor | Only their own record | No | No | No |
 
 A person who creates their own account always gets the Donor role. Staff accounts are made by the seed script.
 
@@ -175,16 +198,20 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/web/src/lib/compatibility.ts`, `eligibility.ts` | The logic behind the two tools on the home page, each with its tests |
 | `app/web/src/api.ts` | The one helper every screen uses to call the API |
 | `app/web/src/auth.tsx` | Remembers who is signed in |
+| `app/web/src/pages/Stock.tsx`, `UnitDetail.tsx` | The stock screen, and the page of one bag with the lab's form |
+| `app/web/src/pages/Requests.tsx`, `RequestNew.tsx`, `RequestDetail.tsx` | The list of hospital requests, the form to ask for blood, and one request from asking to delivery |
 | `app/api/src/routes/` | The API addresses, grouped by topic |
+| `app/api/src/routes/stock.ts`, `requests.ts` | Blood stock and hospital requests |
+| `app/api/src/lib/stock.ts`, `requests.ts`, `compatibility.ts` | Counting stock, choosing bags for a request, which group is safe for whom |
 | `app/api/src/routes/public.ts` | The one address that needs no login: totals for the home page |
 | `app/api/src/middleware/auth.ts` | Session and role checks |
 | `app/api/src/lib/pii.ts` | Encrypting and fingerprinting personal data |
 | `app/api/src/lib/credentials.ts` | Password rules, recovery codes |
-| `app/api/src/lib/rules.ts` | Who may donate and how often |
+| `app/api/src/lib/rules.ts` | Who may donate and how often, how long a bag keeps, the limits on a request |
 | `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
 | `app/api/prisma/schema.prisma` | The database design |
-| `app/api/src/seed.ts` | Creates the demo data |
-| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts` | Automated tests of the API |
+| `app/api/src/seed.ts`, `seed-supply.ts` | Create the demo data: accounts and donors, then stock and requests |
+| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts` | Automated tests of the API |
 | `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including an accessibility check of the home page |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
 | `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |
