@@ -226,7 +226,7 @@ ridesRouter.get('/', canSee, handle(async (req, res) => {
       orderBy: view === 'open' ? [{ pickupAt: 'asc' }, { serial: 'asc' }] : [{ createdAt: 'desc' }, { serial: 'desc' }],
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { donor: { select: { id: true, fullName: true } } },
+      include: { donor: { select: { id: true, fullName: true } }, offer: { select: { appealId: true } } },
     }),
   ]);
   res.json({ total, page, pageSize, items: rows.map((row) => rideSummary(row, req.user!)) });
