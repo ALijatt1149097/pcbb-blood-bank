@@ -52,13 +52,13 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Public appeals for donors: a board anyone can read without an account, posted by hospitals and by people whose identity was checked. A donor offers, and only then do the two see each other's phone number. The person who posted an appeal can ask a matching donor directly. No patient name, and no person, is ever shown in public
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request and of an appeal
-- 163 automated API tests and 129 web tests (including accessibility checks of the home page, the donor guide, the stock and request screens and the appeal screens), run on every pull request by GitHub Actions
+- 190 automated API tests and 147 web tests (including accessibility checks of the home page, the donor guide, the stock and request screens and the appeal screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: simulated payment, screens to manage staff accounts. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md). Blood stock and hospital requests, with their rules, security decisions and tests, are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](docs/software-engineering/STOCK-AND-REQUESTS.md). Public appeals for donors, and how they keep people's details private, are in [`docs/software-engineering/PUBLIC-APPEALS.md`](docs/software-engineering/PUBLIC-APPEALS.md). Invites, the university leaderboard and "your blood reached a hospital" updates are in [`docs/software-engineering/COMMUNITY.md`](docs/software-engineering/COMMUNITY.md).
 
 ## Run it with Docker (easiest)
 

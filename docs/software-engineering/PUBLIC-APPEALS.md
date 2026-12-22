@@ -185,7 +185,7 @@ For the HCI report.
 | `app/web/src/pages/Appeals.test.tsx` | 44 | Each screen as each kind of person: what is shown, what is sent, what is refused before sending. Accessibility checks |
 | `infra/prod/smoke-test.sh` | 9 more checks | On a running system: the board answers a visitor and carries no private field, private routes need a login, a donor is refused the blood bank's overview |
 
-Totals after this change: 163 API tests and 129 web tests.
+Totals with the invite and leaderboard features merged in: 190 API tests and 147 web tests.
 
 ## The demo data, and how to try it
 
@@ -199,7 +199,7 @@ The seed adds 16 appeals (12 open, in 8 cities and every urgency; one fulfilled,
 | `hospital@pcbb.test` | A hospital's appeals. One belongs to the emergency request for AB- |
 | `bank@pcbb.test` | Appeals in the menu: every appeal with who posted it, one reported, one taken down |
 
-Servers that are already running get the demo appeals on the next deploy (`DEMO_DATA_VERSION` 4 in `infra/prod/deploy.sh`).
+Servers that are already running get the demo appeals on the next deploy (`DEMO_DATA_VERSION` 5 in `infra/prod/deploy.sh`).
 
 ## What is not built
 

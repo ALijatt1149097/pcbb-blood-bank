@@ -25,8 +25,10 @@ set -euo pipefail
 #   2: sample donation history, demo donor linked to a citizen
 #   3: blood bags for the donations, demo stock, demo hospital requests,
 #      a second hospital account
-#   4: public appeals for donors, accounts for 30 of the demo donors
-DEMO_DATA_VERSION=4
+#   4: donors in universities, invited friends and two "reached a hospital"
+#      updates for the demo donor
+#   5: public appeals for donors, accounts for 30 of the demo donors
+DEMO_DATA_VERSION=5
 
 # Adds a random secret to the env file when it is not there yet.
 #   ensure_secret <env file> <NAME> <number of random bytes>

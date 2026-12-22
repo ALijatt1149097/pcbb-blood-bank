@@ -61,3 +61,5 @@ export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
 export const hasOwnAppeals = (role: Role) => ['DONOR', 'HOSPITAL_STAFF'].includes(role);
 /** Sees every public appeal and its reports. Only the blood bank can take one down; the server decides that. */
 export const canOverseeAppeals = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR'].includes(role);
+/** Invites, the donor's university and "reached a hospital" updates belong to donors. */
+export const hasCommunity = (role: Role) => role === 'DONOR';
