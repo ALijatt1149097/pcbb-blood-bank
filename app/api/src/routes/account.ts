@@ -8,7 +8,9 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { audit } from '../lib/audit.js';
-import { checkPassword, codeFingerprint, hashPassword, newRecoveryCode, passwordProblem, personalParts } from '../lib/credentials.js';
+import {
+  checkPassword, codeFingerprint, codeMatches, hashPassword, newRecoveryCode, passwordProblem, personalParts,
+} from '../lib/credentials.js';
 import { donationView, donorDetail } from '../lib/donorRecord.js';
 import { firstProblem, handle, limiter } from '../lib/http.js';
 import { decrypt, encrypt, maskCnic } from '../lib/pii.js';
@@ -36,6 +38,10 @@ accountRouter.get('/', handle(async (req, res) => {
       cnic: cnic ? maskCnic(cnic) : null,
       passwordChangedAt: user.passwordChangedAt,
       hasRecoveryCode: user.recoveryCodeHash !== null,
+      // False for a person who signs in with Google only and has not added a password.
+      hasPassword: user.passwordHash !== null,
+      // Which Google account opens this account, if any. Never Google's own number for it.
+      google: user.googleSub ? { email: user.googleEmail, connectedAt: user.googleLinkedAt } : null,
     },
     donor: user.donor ? { ...donorDetail(user.donor, true), cnic: cnic ? maskCnic(cnic) : null } : null,
     // Staff notes stay with staff.
@@ -85,6 +91,56 @@ accountRouter.post('/password', changeLimiter, handle(async (req, res) => {
   setSessionCookie(res, updated);
   await audit(req, 'PASSWORD_CHANGED', 'User', user.id);
   res.status(204).end();
+}));
+
+// A person who created their account with "Continue with Google" has no
+// password. They can add one here. There is no current password to ask for,
+// so the recovery code from registration is asked instead: something only
+// the owner has, and that a session left open on a shared computer does not
+// give away. The code works once, so a fresh one is handed back.
+const firstPasswordSchema = z.object({
+  recoveryCode: z.string({ message: 'Enter your recovery code' }).trim().min(8, 'Enter your recovery code').max(40, 'That code is too long'),
+  newPassword: passwordField,
+});
+
+accountRouter.post('/password/first', changeLimiter, handle(async (req, res) => {
+  const parsed = firstPasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: firstProblem(parsed.error, 'Enter your recovery code and a new password') });
+    return;
+  }
+  const { recoveryCode, newPassword } = parsed.data;
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id } });
+  if (user.passwordHash !== null) {
+    res.status(400).json({ error: 'This account already has a password. Use "Change password"' });
+    return;
+  }
+  if (!user.cnicHash || !codeMatches(recoveryCode, user.cnicHash, user.recoveryCodeHash)) {
+    await audit(req, 'PASSWORD_ADD_FAILED', 'User', user.id);
+    res.status(403).json({ error: 'That recovery code is not correct' });
+    return;
+  }
+  const cnic = user.cnicEnc ? decrypt(user.cnicEnc, 'user.cnic') : undefined;
+  const problem = passwordProblem(newPassword, personalParts(user.email, user.fullName, cnic));
+  if (problem) {
+    res.status(400).json({ error: problem });
+    return;
+  }
+
+  const nextCode = newRecoveryCode();
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      passwordHash: await hashPassword(newPassword),
+      passwordChangedAt: new Date(),
+      tokenVersion: { increment: 1 },
+      recoveryCodeHash: codeFingerprint(nextCode, user.cnicHash),
+    },
+  });
+  // Every other device is now signed out. This one gets a fresh session.
+  setSessionCookie(res, updated);
+  await audit(req, 'PASSWORD_ADDED', 'User', user.id);
+  res.json({ recoveryCode: nextCode });
 }));
 
 const emailSchema = z.object({ currentPassword: passwordField, newEmail: emailField });

@@ -7,6 +7,7 @@ import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
+import { googleRouter } from './routes/google.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
 import { stockRouter } from './routes/stock.js';
@@ -25,6 +26,8 @@ export function createApp() {
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   // Open to everyone, signed in or not: totals for the home page.
   app.use('/api/public', publicRouter);
+  // More exact address first: "Continue with Google" lives under /api/auth/google.
+  app.use('/api/auth/google', googleRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/account', accountRouter);
   app.use('/api/donors', donorsRouter);

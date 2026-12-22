@@ -1,17 +1,15 @@
 // Everything a visitor can do before they are signed in: sign in, create an
 // account, and get back into an account. Plus sign out and "who am I".
 import { Router } from 'express';
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { audit } from '../lib/audit.js';
+import { createDonorAccount, type UserWithHospital } from '../lib/accounts.js';
 import {
   checkPassword, codeFingerprint, codeMatches, hashPassword, newRecoveryCode, passwordProblem, personalParts,
 } from '../lib/credentials.js';
-import { newDonorData } from '../lib/donorRecord.js';
 import { firstProblem, handle, limiter } from '../lib/http.js';
 import { failIdentity, proveIdentity } from '../lib/identity.js';
-import { encrypt } from '../lib/pii.js';
 import { clearFailedChecks } from '../lib/throttle.js';
 import { bloodGroupField, emailField, identityFields, passwordField, phoneField } from '../lib/validation.js';
 import { clearSessionCookie, optionalAuth, requireAuth, setSessionCookie } from '../middleware/auth.js';
@@ -22,8 +20,6 @@ export const authRouter = Router();
 const loginLimiter = limiter(10, 15, 'Too many sign-in attempts. Try again in a few minutes');
 const registerLimiter = limiter(10, 15, 'Too many attempts to create an account. Try again in a few minutes');
 const recoverLimiter = limiter(10, 15, 'Too many attempts. Try again in a few minutes');
-
-type UserWithHospital = Prisma.UserGetPayload<{ include: { hospital: true } }>;
 
 /** What the web app may know about the signed-in user. Never the password hash or codes. */
 export function publicUser(user: UserWithHospital) {
@@ -152,49 +148,10 @@ authRouter.post('/register', registerLimiter, handle(async (req, res) => {
     return;
   }
 
-  const passwordHash = await hashPassword(password);
-  const recoveryCode = newRecoveryCode();
-  let user: UserWithHospital;
-  try {
-    user = await prisma.$transaction(async (tx) => {
-      const created = await tx.user.create({
-        data: {
-          email,
-          passwordHash,
-          fullName: citizen.fullName,
-          role: 'DONOR',
-          cnicHash,
-          cnicEnc: encrypt(cnic, 'user.cnic'),
-          nadraVerifiedAt: new Date(),
-          passwordChangedAt: new Date(),
-          recoveryCodeHash: codeFingerprint(recoveryCode, cnicHash),
-        },
-        include: { hospital: true },
-      });
-      // The person's blood record is found by the same CNIC. If staff
-      // already made one, attach it to the new account. If not, start one.
-      const donor = await tx.donor.findUnique({ where: { cnicHash } });
-      if (donor) {
-        await tx.donor.update({
-          where: { id: donor.id },
-          data: {
-            userId: created.id,
-            phoneEnc: encrypt(phone, 'donor.phone'),
-            bloodGroup: donor.bloodGroup ?? bloodGroup ?? null,
-          },
-        });
-      } else {
-        await tx.donor.create({ data: { ...newDonorData(citizen, phone, bloodGroup ?? null), userId: created.id } });
-      }
-      return created;
-    });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      res.status(409).json({ error: 'An account already exists for this CNIC or email' });
-      return;
-    }
-    throw error;
-  }
+  // The same steps as an account made with "Continue with Google": see lib/accounts.ts.
+  const { user, recoveryCode } = await createDonorAccount({
+    citizen, cnic, cnicHash, email, passwordHash: await hashPassword(password), phone, bloodGroup: bloodGroup ?? null,
+  });
 
   await clearFailedChecks(cnicHash);
   setSessionCookie(res, user);

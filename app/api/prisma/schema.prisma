@@ -63,7 +63,9 @@ model Hospital {
 model User {
   id           String    @id @default(cuid())
   email        String    @unique
-  passwordHash String
+  // Empty for a person who only signs in with Google and has not added a
+  // password. Nobody can sign in with a password to such an account.
+  passwordHash String?
   fullName     String
   role         Role
   hospital     Hospital? @relation(fields: [hospitalId], references: [id])
@@ -84,6 +86,15 @@ model User {
   recoveryCodeHash   String?
   resetCodeHash      String?
   resetCodeExpiresAt DateTime?
+
+  // "Continue with Google". googleSub is the number Google gives a Google
+  // account. It never changes, even when the person changes their Gmail
+  // address, so it is what ties a Google account to this user. It is unique:
+  // one Google account opens one PCBB account. googleEmail is only kept to
+  // show the person which Google account is connected.
+  googleSub      String?   @unique
+  googleEmail    String?
+  googleLinkedAt DateTime?
 
   // Goes up by one whenever the password changes. A login token made before
   // that carries the old number and stops working.
