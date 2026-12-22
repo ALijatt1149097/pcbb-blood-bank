@@ -154,7 +154,7 @@ describe('the one more step after Google', () => {
   it('says which Google account it is and asks who the person is', async () => {
     const { container } = open('/register/google', { 'GET /auth/google': WAITING });
     expect(await screen.findByRole('heading', { level: 1, name: 'One more step' })).toBeVisible();
-    expect(screen.getByText('sara@gmail.com', { selector: 'strong' })).toBeVisible();
+    expect(await screen.findByText('sara@gmail.com', { selector: 'strong' })).toBeVisible();
     expect(screen.getByRole('radio', { name: /I am new to PCBB/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /I already have a PCBB account/ })).not.toBeChecked();
     // No password is asked of a new person: Google stands in for it.
