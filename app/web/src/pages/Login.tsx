@@ -7,13 +7,16 @@ import { Alert, AuthShell, Button, Field, PasswordField } from '../components/ui
 export function Login() {
   const { user, signIn } = useAuth();
   // Other screens can send people here with a note and their login ID filled in.
-  const arrived = (useLocation().state ?? {}) as { email?: string; notice?: string };
+  // Protected screens send people here with the address they were trying to open.
+  const arrived = (useLocation().state ?? {}) as { email?: string; notice?: string; from?: string };
   const [email, setEmail] = useState(arrived.email ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  // Only an address inside this app is accepted, never a link to another website.
+  const next = arrived.from?.startsWith('/') && !arrived.from.startsWith('//') ? arrived.from : '/dashboard';
+  if (user) return <Navigate to={next} replace />;
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();

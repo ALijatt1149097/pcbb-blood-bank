@@ -1,21 +1,35 @@
 // Small reusable building blocks, so every screen looks and behaves the same.
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../lib/hooks';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'onDark' | 'onDarkOutline';
+export type ButtonSize = 'md' | 'lg';
+
+const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
+  primary: 'bg-brand-600 text-white hover:bg-brand-700',
+  secondary: 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-100',
+  // For buttons that sit on a dark or red background.
+  onDark: 'bg-white text-brand-800 hover:bg-brand-50',
+  onDarkOutline: 'border border-white/70 text-white hover:bg-white/10',
+};
+// Both sizes are at least 44 pixels tall, the smallest size that is easy to tap.
+const BUTTON_SIZES: Record<ButtonSize, string> = {
+  md: 'min-h-11 px-4 text-sm',
+  lg: 'min-h-12 px-6 text-base',
+};
+
+/** The look shared by everything that should read as a button, whether it is a button or a link. */
+export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md'): string =>
+  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors ${BUTTON_SIZES[size]} ${BUTTON_VARIANTS[variant]}`;
 
 export function Button({
   variant = 'primary',
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' }) {
-  const styles =
-    variant === 'primary'
-      ? 'bg-brand-600 text-white hover:bg-brand-700'
-      : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-100';
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   return (
-    <button
-      {...props}
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${styles} ${className}`}
-    />
+    <button {...props} className={`${buttonClass(variant)} disabled:cursor-not-allowed disabled:opacity-60 ${className}`} />
   );
 }
 
@@ -37,7 +51,7 @@ export function Field({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         {...props}
-        className={`mt-1 block min-h-11 w-full rounded-lg border bg-white px-3 text-base ${error ? 'border-red-600' : 'border-slate-400'}`}
+        className={`mt-1 block min-h-11 w-full rounded-lg border bg-white px-3 text-base ${error ? 'border-red-600' : 'border-slate-500'}`}
       />
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
@@ -81,7 +95,13 @@ export function BloodBadge({ group }: { group: string | null }) {
   );
 }
 
-export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
+/**
+ * The heading of a signed-in screen. It also names the browser tab. Give
+ * `tabTitle` when the heading holds a person's name, so that names do not end
+ * up in the browser's history on a shared computer.
+ */
+export function PageTitle({ title, tabTitle, children }: { title: string; tabTitle?: string; children?: ReactNode }) {
+  useDocumentTitle(tabTitle ?? title);
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
@@ -133,7 +153,7 @@ export function Select({
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
         {...props}
-        className="mt-1 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base"
+        className="mt-1 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 text-base"
       >
         {children}
       </select>
@@ -147,13 +167,21 @@ export function Select({
 }
 
 /** A link that looks like the buttons, for moving to another screen. */
-export function ButtonLink({ to, variant = 'primary', children }: { to: string; variant?: 'primary' | 'secondary'; children: ReactNode }) {
-  const styles =
-    variant === 'primary'
-      ? 'bg-brand-600 text-white hover:bg-brand-700'
-      : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-100';
+export function ButtonLink({
+  to,
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  children,
+}: {
+  to: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <Link to={to} className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold ${styles}`}>
+    <Link to={to} className={`${buttonClass(variant, size)} ${className}`}>
       {children}
     </Link>
   );
@@ -161,19 +189,28 @@ export function ButtonLink({ to, variant = 'primary', children }: { to: string; 
 
 /** The frame around the screens people see before signing in. */
 export function AuthShell({ title, subtitle, wide, children }: { title: string; subtitle?: string; wide?: boolean; children: ReactNode }) {
+  useDocumentTitle(title);
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <main className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} rounded-2xl border border-slate-200 bg-white p-8 shadow-sm`}>
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-8">
+      <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} rounded-2xl border border-slate-200 bg-white p-8 shadow-sm`}>
         <div className="mb-6 text-center">
-          <img src="/drop.svg" alt="" className="mx-auto h-12 w-12" />
-          <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">PCBB Blood Bank</p>
-          <h1 className="mt-1 text-2xl font-bold">{title}</h1>
+          {/* The logo leads back to the home page, as people expect of a logo. */}
+          <Link to="/" className="inline-flex flex-col items-center rounded-lg px-2" aria-label="PCBB Blood Bank, back to the home page">
+            <img src="/drop.svg" alt="" className="h-12 w-12" />
+            <span className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">PCBB Blood Bank</span>
+          </Link>
+          <h1 className="mt-1 font-display text-2xl font-bold">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
         </div>
         {children}
-        <p className="mt-6 text-center text-xs text-slate-500">Demo system. All records are fake.</p>
-      </main>
-    </div>
+        <p className="mt-6 text-center text-xs text-slate-600">Demo system. All records are fake.</p>
+      </div>
+      <p className="mt-4 text-sm">
+        <Link to="/" className="inline-flex min-h-11 items-center font-medium text-blue-800 underline">
+          <span aria-hidden="true">←&nbsp;</span>Back to the home page
+        </Link>
+      </p>
+    </main>
   );
 }
 

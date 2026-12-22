@@ -25,7 +25,7 @@ export function Register() {
   const checks = passwordChecks(form.password);
 
   // Already signed in (and not in the middle of finishing registration): nothing to do here.
-  if (user && !created) return <Navigate to="/" replace />;
+  if (user && !created) return <Navigate to="/dashboard" replace />;
 
   function toStepTwo(event: FormEvent) {
     event.preventDefault();
@@ -66,7 +66,7 @@ export function Register() {
 
   async function finish() {
     await refresh(); // the server already signed us in; this loads the account
-    navigate('/', { replace: true });
+    navigate('/dashboard', { replace: true });
   }
 
   if (created) {

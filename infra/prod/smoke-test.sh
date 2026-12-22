@@ -4,9 +4,10 @@
 #   infra/prod/smoke-test.sh https://your-site-address [demo password]
 #
 # It checks what a visitor would notice first: the site answers, HTTPS and
-# the security headers are on, data is locked without a login, a made-up
-# person cannot create an account, and (when you give the demo password) that
-# signing in, reading donors and a donor's own record work.
+# the security headers are on, the home page gets its totals, data is locked
+# without a login, a made-up person cannot create an account, and (when you
+# give the demo password) that signing in, reading donors and a donor's own
+# record work.
 #
 # GitHub Actions runs it against a test copy on every change, and against the
 # live site after every deploy. Extra curl options can be passed in
@@ -64,6 +65,16 @@ if [[ "$base" == https://* ]]; then
   check "http:// redirects to https:// (got $code)" contains "301 307 308" "$code"
 fi
 
+# The home page is open to everyone. It shows a few totals and asks whether
+# somebody is signed in. Both must answer a visitor, and say nothing more.
+body="$(request "$base/api/public/summary" || true)"
+check "Home page totals are open to visitors" contains "$body" '"donors":'
+body="$(request "$base/api/auth/session" || true)"
+check "A visitor is told that nobody is signed in" same "$body" '{"user":null}'
+
+headers="$(request --head "$base/index.html" | tr '[:upper:]' '[:lower:]' || true)"
+check "Browsers check for a new version of the app on every visit" contains "$headers" "cache-control: no-cache"
+
 code="$(request --output /dev/null --write-out '%{http_code}' "$base/api/donors" || true)"
 check "Donor data needs a login (got $code, want 401)" same "$code" 401
 
@@ -82,6 +93,8 @@ if [[ -n "$password" ]]; then
     "$base/api/auth/login" | tr '[:upper:]' '[:lower:]' | grep '^set-cookie:' || true)"
   check "Sign-in as bank@pcbb.test works" contains "$cookie" "pcbb_session="
   check "Login cookie is hidden from page scripts (HttpOnly)" contains "$cookie" "httponly"
+  body="$(request --cookie "$jar" "$base/api/auth/session" || true)"
+  check "The app is told who is signed in" contains "$body" '"role":"BANK_STAFF"'
   if [[ "$base" == https://* ]]; then
     check "Login cookie is sent over HTTPS only (Secure)" contains "$cookie" "; secure"
   fi

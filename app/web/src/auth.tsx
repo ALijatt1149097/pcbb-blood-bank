@@ -18,8 +18,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    await api<User>('/auth/me')
-      .then(setUser)
+    // "Nobody" is a normal answer here (a visitor on the home page), so the
+    // API replies 200 with user: null instead of an error.
+    await api<{ user: User | null }>('/auth/session')
+      .then((session) => setUser(session.user))
       .catch(() => setUser(null));
   }, []);
 

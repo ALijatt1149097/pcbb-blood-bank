@@ -1,11 +1,27 @@
 @import "tailwindcss";
 
+/*
+  The look of PCBB in one place.
+  Colour: one red (the brand), cool grey for text and lines, and a deep
+  blue-black for the one dark band on the home page. Green, amber and blue
+  are kept for messages (success, warning, information) and are never used
+  as decoration.
+  Type: Bricolage Grotesque for headings on the public pages, Figtree for
+  everything else. Both are served from this site (see main.tsx), because
+  the security policy does not allow loading fonts from another website.
+*/
 @theme {
   --color-brand-50: #fef2f2;
   --color-brand-100: #fee2e2;
+  --color-brand-200: #fecaca;
+  --color-brand-300: #fca5a5;
   --color-brand-600: #b91c1c;
   --color-brand-700: #991b1b;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-800: #7f1d1d;
+  --color-brand-900: #5f1518;
+  --color-brand-950: #3a0a0e;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 body {
@@ -16,4 +32,71 @@ body {
 :focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
+}
+
+/* On dark and red backgrounds the blue ring is hard to see, so it turns white. */
+.on-dark :focus-visible {
+  outline-color: #fff;
+}
+
+/* The ring's colour is also set on everything ahead of time. Buttons fade
+   their colours when the mouse moves over them, and without this the ring
+   would fade in too, starting from the colour of the button's text. The
+   ring should be there at once. */
+* {
+  outline-color: #1d4ed8;
+}
+.on-dark * {
+  outline-color: #fff;
+}
+
+/* "Skip to content" moves the keyboard to the main part of the page. That is
+   a place, not a control, so no ring is drawn around the whole of it. */
+main:focus-visible {
+  outline: none;
+}
+
+/* Links like "#faq" stop below the bar that stays at the top of the home page. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+/* Glide to a part of the page, but only for people who have not asked their
+   device to reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The soft red glow and fine dots behind the top of the home page. */
+.hero-backdrop {
+  background:
+    radial-gradient(58rem 30rem at 88% -8%, rgb(254 202 202 / 0.55), transparent 62%),
+    radial-gradient(40rem 26rem at -12% 8%, rgb(254 226 226 / 0.7), transparent 60%),
+    #fff;
+}
+.hero-dots {
+  background-image: radial-gradient(rgb(15 23 42 / 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000, transparent 78%);
+}
+
+/* The dark band about data protection: blue-black with a hint of the brand red. */
+.night-backdrop {
+  background:
+    radial-gradient(46rem 24rem at 100% 0%, rgb(185 28 28 / 0.28), transparent 60%),
+    radial-gradient(36rem 22rem at 0% 100%, rgb(30 64 175 / 0.22), transparent 60%),
+    #0b1120;
+}
+
+/* The questions list: a plus sign that turns into a cross when a question is open. */
+.faq-item summary {
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item[open] .faq-sign {
+  transform: rotate(45deg);
 }
