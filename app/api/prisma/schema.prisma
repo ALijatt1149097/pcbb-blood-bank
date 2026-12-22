@@ -90,6 +90,18 @@ model User {
   tokenVersion      Int       @default(0)
   passwordChangedAt DateTime?
 
+  // The admin control panel (src/routes/admin.ts).
+  //   disabledAt         set when an administrator turns the account off. It
+  //                      cannot sign in, and whoever is signed in with it is
+  //                      signed out at once.
+  //   resetCodeFailures  wrong one-time codes tried since an administrator
+  //                      last issued one for a staff account. After a few,
+  //                      the code stops working (see STAFF_CODE_MAX_TRIES).
+  disabledAt        DateTime?
+  disabledReason    String?
+  resetCodeFailures Int       @default(0)
+  lastLoginAt       DateTime?
+
   donor          Donor?         @relation("DonorAccount")
   donors         Donor[]        @relation("DonorCreatedBy")
   donations      Donation[]
@@ -261,6 +273,17 @@ model FailedIdentityCheck {
   @@index([cnicHash, createdAt])
 }
 
+// What an administrator can change while the site is running, without a
+// new version being deployed: the announcement on every page, and whether
+// new accounts may be created. One row per setting, the value kept as JSON
+// (see src/lib/settings.ts).
+model Setting {
+  key         String   @id
+  value       String
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}
+
 model AuditLog {
   id        String   @id @default(cuid())
   user      User?    @relation(fields: [userId], references: [id])
@@ -273,4 +296,6 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
 }

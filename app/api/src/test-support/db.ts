@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js';
 
 export async function emptyDatabase(): Promise<void> {
   await prisma.auditLog.deleteMany();
+  await prisma.setting.deleteMany();
   await prisma.failedIdentityCheck.deleteMany();
   await emptySupply();
   await prisma.donor.deleteMany();

@@ -7,11 +7,13 @@ import { prisma } from '../lib/prisma.js';
 import { audit } from '../lib/audit.js';
 import {
   checkPassword, codeFingerprint, codeMatches, hashPassword, newRecoveryCode, passwordProblem, personalParts,
+  STAFF_CODE_MAX_TRIES,
 } from '../lib/credentials.js';
 import { newDonorData } from '../lib/donorRecord.js';
 import { firstProblem, handle, limiter } from '../lib/http.js';
 import { failIdentity, proveIdentity } from '../lib/identity.js';
 import { encrypt } from '../lib/pii.js';
+import { siteSettings } from '../lib/settings.js';
 import { clearFailedChecks } from '../lib/throttle.js';
 import { bloodGroupField, emailField, identityFields, passwordField, phoneField } from '../lib/validation.js';
 import { clearSessionCookie, optionalAuth, requireAuth, setSessionCookie } from '../middleware/auth.js';
@@ -57,8 +59,19 @@ authRouter.post('/login', loginLimiter, handle(async (req, res) => {
     return;
   }
 
+  // An administrator turned this account off. It is said only now, after
+  // the right password, so that it tells a stranger nothing about which
+  // accounts exist.
+  if (user.disabledAt) {
+    req.user = { id: user.id, role: user.role, hospitalId: user.hospitalId };
+    await audit(req, 'LOGIN_REFUSED', 'User', user.id, 'account is turned off');
+    res.status(403).json({ error: 'This account has been turned off. Ask an administrator to turn it back on' });
+    return;
+  }
+
   setSessionCookie(res, user);
   req.user = { id: user.id, role: user.role, hospitalId: user.hospitalId };
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await audit(req, 'LOGIN', 'User', user.id);
   res.json(publicUser(user));
 }));
@@ -117,6 +130,14 @@ authRouter.post('/register', registerLimiter, handle(async (req, res) => {
     return;
   }
   const { cnic, dateOfBirth, cnicIssueDate, email, password, phone, bloodGroup } = parsed.data;
+
+  // An administrator can pause sign-up from the admin control panel, for
+  // example while a flood of fake registrations is being dealt with.
+  const { registration } = await siteSettings();
+  if (!registration.open) {
+    res.status(403).json({ error: registration.message, code: 'REGISTRATION_PAUSED' });
+    return;
+  }
 
   // Cheap checks first, before the ID service is asked anything.
   const weak = passwordProblem(password, [email.split('@')[0] ?? '', cnic]);
@@ -304,4 +325,81 @@ authRouter.post('/recover/login-id', recoverLimiter, handle(async (req, res) => 
   await clearFailedChecks(proof.cnicHash);
   await audit(req, 'LOGIN_ID_RECOVERED', 'User', user.id);
   res.json({ email: user.email });
+}));
+
+// ------------------------------------------- Staff: choose your own password
+//
+// Staff accounts are made by an administrator, not by registering with a
+// CNIC, so the card-details route above is closed to them. Instead the
+// administrator hands over a one-time code (see routes/admin.ts) and the
+// member of staff chooses a password here. The administrator never learns
+// that password.
+//
+// The code is the whole proof, so it is guarded three ways: it works once,
+// it runs out after a day, and after a few wrong tries it stops working
+// altogether and a new one has to be issued. Every failure gets the same
+// message, so this page cannot be used to find out which emails are staff.
+
+const CODE_REFUSED = 'This email and code do not match, or the code is no longer valid. Ask an administrator for a new code';
+
+const setPasswordSchema = z.object({
+  email: emailField,
+  code: z.string({ message: 'Enter the code you were given' }).trim().min(8, 'Enter the code you were given').max(40, 'That code is too long'),
+  newPassword: passwordField,
+});
+
+authRouter.post('/set-password', recoverLimiter, handle(async (req, res) => {
+  const parsed = setPasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: firstProblem(parsed.error, 'Check the details and try again') });
+    return;
+  }
+  const { email, code, newPassword } = parsed.data;
+  const weak = passwordProblem(newPassword, [email.split('@')[0] ?? '']);
+  if (weak) {
+    res.status(400).json({ error: weak });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } });
+  // An account made with a CNIC proves itself with the card details, never here.
+  const pending =
+    user && !user.cnicHash && user.resetCodeHash && user.resetCodeExpiresAt && user.resetCodeExpiresAt > new Date() ? user : null;
+  if (!pending || !codeMatches(code, pending.id, pending.resetCodeHash)) {
+    if (pending) {
+      // Count the wrong try. At the limit the code is wiped: guessing on is pointless.
+      const tries = pending.resetCodeFailures + 1;
+      const spent = tries >= STAFF_CODE_MAX_TRIES;
+      await prisma.user.update({
+        where: { id: pending.id },
+        data: spent ? { resetCodeHash: null, resetCodeExpiresAt: null, resetCodeFailures: 0 } : { resetCodeFailures: tries },
+      });
+      await audit(req, 'SET_PASSWORD_FAILED', 'User', pending.id, spent ? 'wrong code, the code is now cancelled' : 'wrong code');
+    } else {
+      await audit(req, 'SET_PASSWORD_FAILED', 'User', user?.id, 'no valid code for this email');
+    }
+    res.status(422).json({ error: CODE_REFUSED });
+    return;
+  }
+
+  const tooPersonal = passwordProblem(newPassword, personalParts(pending.email, pending.fullName));
+  if (tooPersonal) {
+    res.status(400).json({ error: tooPersonal });
+    return;
+  }
+
+  // The code is used up, and anything still signed in with an older password is signed out.
+  await prisma.user.update({
+    where: { id: pending.id },
+    data: {
+      passwordHash: await hashPassword(newPassword),
+      passwordChangedAt: new Date(),
+      tokenVersion: { increment: 1 },
+      resetCodeHash: null,
+      resetCodeExpiresAt: null,
+      resetCodeFailures: 0,
+    },
+  });
+  await audit(req, 'PASSWORD_SET', 'User', pending.id, 'with a code from an administrator');
+  res.status(204).end();
 }));

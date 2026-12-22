@@ -5,6 +5,8 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
+import { adminRouter } from './routes/admin.js';
+import { auditRouter } from './routes/audit.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
 import { publicRouter } from './routes/public.js';
@@ -30,6 +32,9 @@ export function createApp() {
   app.use('/api/donors', donorsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
+  // The admin control panel (super admin only) and the activity log (super admin and auditor).
+  app.use('/api/admin', adminRouter);
+  app.use('/api/audit', auditRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
