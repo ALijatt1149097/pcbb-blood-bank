@@ -76,6 +76,26 @@ describe('authentication', () => {
     const res = await request(app).get('/api/auth/me').set('Cookie', 'pcbb_session=not.a.token');
     expect(res.status).toBe(401);
   });
+
+  it('tells a visitor that nobody is signed in, without treating it as an error', async () => {
+    const res = await request(app).get('/api/auth/session');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ user: null });
+    expect(res.headers['cache-control']).toBe('no-store');
+  });
+
+  it('treats a forged token as nobody, not as somebody', async () => {
+    const res = await request(app).get('/api/auth/session').set('Cookie', 'pcbb_session=not.a.token');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ user: null });
+  });
+
+  it('tells a signed-in person who they are, and nothing secret', async () => {
+    const res = await (await signIn('bank@test.local')).get('/api/auth/session');
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({ email: 'bank@test.local', role: 'BANK_STAFF' });
+    expect(Object.keys(res.body.user).sort()).toEqual(['email', 'fullName', 'hospital', 'id', 'nadraVerified', 'role']);
+  });
 });
 
 describe('donor registry', () => {

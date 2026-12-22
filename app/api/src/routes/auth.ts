@@ -14,7 +14,7 @@ import { failIdentity, proveIdentity } from '../lib/identity.js';
 import { encrypt } from '../lib/pii.js';
 import { clearFailedChecks } from '../lib/throttle.js';
 import { bloodGroupField, emailField, identityFields, passwordField, phoneField } from '../lib/validation.js';
-import { clearSessionCookie, requireAuth, setSessionCookie } from '../middleware/auth.js';
+import { clearSessionCookie, optionalAuth, requireAuth, setSessionCookie } from '../middleware/auth.js';
 
 export const authRouter = Router();
 
@@ -67,6 +67,15 @@ authRouter.post('/logout', requireAuth, handle(async (req, res) => {
   await audit(req, 'LOGOUT', 'User', req.user!.id);
   clearSessionCookie(res);
   res.status(204).end();
+}));
+
+// The web app asks this when it opens: "is somebody signed in on this
+// browser?". Unlike /me below it answers 200 either way, because for a
+// visitor on the home page "nobody" is a normal answer, not an error.
+authRouter.get('/session', optionalAuth, handle(async (req, res) => {
+  res.set('Cache-Control', 'no-store'); // the answer changes at sign-in and sign-out
+  const user = req.user ? await prisma.user.findUnique({ where: { id: req.user.id }, include: { hospital: true } }) : null;
+  res.json({ user: user ? publicUser(user) : null });
 }));
 
 authRouter.get('/me', requireAuth, handle(async (req, res) => {

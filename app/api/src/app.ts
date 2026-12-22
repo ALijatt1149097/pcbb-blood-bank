@@ -7,6 +7,7 @@ import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
+import { publicRouter } from './routes/public.js';
 
 export function createApp() {
   const app = express();
@@ -20,6 +21,8 @@ export function createApp() {
   app.use(cookieParser());
 
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  // Open to everyone, signed in or not: totals for the home page.
+  app.use('/api/public', publicRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/account', accountRouter);
   app.use('/api/donors', donorsRouter);
