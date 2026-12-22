@@ -28,7 +28,7 @@ const times = (count: number): string => (count === 1 ? 'once' : count === 2 ? '
 function BadgeTile({ badge }: { badge: Badge }) {
   const Icon = BADGE_ICONS[badge.id] ?? Award;
   return (
-    <li className={`flex gap-3 rounded-xl border p-4 ${badge.earned ? 'border-brand-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50'}`}>
+    <li className={`flex gap-3 px-5 py-4 ${badge.earned ? 'bg-white' : 'bg-slate-50'}`}>
       <span
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${badge.earned ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-600'}`}
         aria-hidden="true"
@@ -182,7 +182,8 @@ export function Rewards() {
               ({earned} of {data.badges.length} earned)
             </span>
           </h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* One panel with thin lines between the badges. The last cell stretches, so no grey gap is left at the end. */}
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-3 [&>li:last-child]:col-span-full sm:[&>li:last-child:nth-child(even)]:col-span-1 lg:[&>li:last-child:nth-child(even)]:col-span-full lg:[&>li:last-child:nth-child(3n)]:col-span-1 lg:[&>li:last-child:nth-child(3n+2)]:col-span-2">
             {data.badges.map((badge) => (
               <BadgeTile key={badge.id} badge={badge} />
             ))}

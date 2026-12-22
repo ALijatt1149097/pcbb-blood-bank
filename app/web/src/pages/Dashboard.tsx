@@ -1,8 +1,7 @@
 // The first screen after signing in. It shows each role its own work: what
 // is waiting for them, and how much blood there is.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { CircleAlert } from 'lucide-react';
 import { api, BLOOD_GROUPS, errorMessage, type AccountInfo, type RequestCounts, type StockSummary } from '../api';
 import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSeeRequests, canSeeStock, canTestBags, useAuth } from '../auth';
 import { MyCare } from '../components/DonorCare';
@@ -10,7 +9,7 @@ import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorR
 import { AppealsNote } from '../components/appeals';
 import { DonorInboxNote, MatchingTiles } from '../components/matching';
 import { GroupBars, StockGrid } from '../components/supply';
-import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
+import { Alert, ButtonLink, Card, Figure, Figures, PageTitle } from '../components/ui';
 import { isPartnerShop } from '../lib/care';
 import { DonorShortcuts } from '../components/visits';
 import { ForecastNotice } from '../components/ForecastNotice';
@@ -41,7 +40,7 @@ function MyRecord() {
   }
   return (
     <div className="space-y-6">
-      <EligibilityNote donor={info.donor} />
+      <EligibilityNote donor={info.donor} plain />
       {/* A free ride to donate, and the thank-you gift after. */}
       <MyCare />
       <DonorShortcuts />
@@ -61,47 +60,6 @@ function MyRecord() {
         </Card>
       </div>
     </div>
-  );
-}
-
-/**
- * A row of headline numbers in one panel, with thin lines between them
- * instead of a box around each. `wide` says how many sit side by side on a
- * large screen. On a phone they go two across, and a number left alone on
- * the last line takes the whole line.
- */
-function Figures({ wide, children }: { wide: 3 | 5; children: ReactNode }) {
-  return (
-    <ul
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 [&>li:last-child:nth-child(odd)]:col-span-2 ${
-        wide === 3 ? 'sm:grid-cols-3 sm:[&>li:last-child:nth-child(odd)]:col-span-1' : 'lg:grid-cols-5 lg:[&>li:last-child:nth-child(odd)]:col-span-1'
-      }`}
-    >
-      {children}
-    </ul>
-  );
-}
-
-/** One number that links to the list behind it. `alert` marks work that should not wait. */
-function Figure({ to, count, label, note, alert = false }: { to: string; count: number; label: string; note?: string; alert?: boolean }) {
-  const urgent = alert && count > 0;
-  return (
-    <li className="bg-white">
-      {/* The focus ring is drawn inside the link, because the panel cuts off anything outside it. */}
-      <Link to={to} className="block h-full px-5 py-5 hover:bg-slate-50 focus-visible:-outline-offset-2">
-        <span
-          className={`flex items-center gap-2 font-display text-4xl font-extrabold tabular-nums leading-none tracking-tight ${
-            urgent ? 'text-red-700' : count > 0 ? 'text-slate-950' : 'text-slate-500'
-          }`}
-        >
-          {count}
-          {/* Urgent is said with a sign and with words below, not with the red colour alone. */}
-          {urgent && <CircleAlert className="h-5 w-5" aria-hidden="true" />}
-        </span>
-        <span className="mt-2 block text-sm font-medium text-slate-800">{label}</span>
-        {note && <span className={`mt-0.5 block text-sm ${urgent ? 'font-semibold text-red-800' : 'text-slate-600'}`}>{note}</span>}
-      </Link>
-    </li>
   );
 }
 
@@ -134,8 +92,15 @@ export function Dashboard() {
       </PageTitle>
 
       {canSeeForecast(role) && <ForecastNotice />}
-      <AppealsNote />
-      {role === 'DONOR' && <DonorInboxNote />}
+      {role === 'DONOR' ? (
+        // Everything waiting for a donor's answer, as the lines of one panel. With nothing waiting the panel is not drawn.
+        <div className="mb-6 divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 empty:hidden">
+          <AppealsNote row />
+          <DonorInboxNote />
+        </div>
+      ) : (
+        <AppealsNote />
+      )}
       {role === 'DONOR' && <MyRecord />}
       {error && <Alert>{error}</Alert>}
 

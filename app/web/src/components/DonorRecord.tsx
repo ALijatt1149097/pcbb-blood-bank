@@ -8,12 +8,17 @@ import { UnitChip } from './supply';
 import { BloodBadge } from './ui';
 
 /** Green when the person may donate today, amber with the reason when not. */
-export function EligibilityNote({ donor }: { donor: DonorDetail }) {
+/** Whether the donor may give blood today. `plain` writes it as a line of text without a coloured box, for the donor's own first screen. */
+export function EligibilityNote({ donor, plain = false }: { donor: DonorDetail; plain?: boolean }) {
   const { eligible, reason } = donor.eligibility;
   return (
     <div
       role="status"
-      className={`rounded-lg border px-4 py-3 text-sm ${eligible ? 'border-green-300 bg-green-50 text-green-900' : 'border-amber-300 bg-amber-50 text-amber-950'}`}
+      className={
+        plain
+          ? `text-base ${eligible ? 'text-green-900' : 'text-amber-950'}`
+          : `rounded-lg border px-4 py-3 text-sm ${eligible ? 'border-green-300 bg-green-50 text-green-900' : 'border-amber-300 bg-amber-50 text-amber-950'}`
+      }
     >
       <strong>{eligible ? '✓ Can donate today.' : 'Cannot donate today.'}</strong>{' '}
       {eligible

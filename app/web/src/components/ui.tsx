@@ -1,6 +1,7 @@
 // Small reusable building blocks, so every screen looks and behaves the same.
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
+import { CircleAlert } from 'lucide-react';
 import { FULL_NAME, SHORT_NAME } from '../lib/brand';
 import { useDocumentTitle } from '../lib/hooks';
 
@@ -294,5 +295,48 @@ export function PasswordRules({ checks }: { checks: { label: string; ok: boolean
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * A row of headline numbers in one panel, with thin lines between them
+ * instead of a box around each. `wide` says how many sit side by side on a
+ * large screen. On a phone they go two across, and a number left alone on
+ * the last line takes the whole line.
+ */
+export function Figures({ wide, children }: { wide: 3 | 4 | 5 | 6; children: ReactNode }) {
+  const columns = {
+    3: 'sm:grid-cols-3 sm:[&>li:last-child:nth-child(odd)]:col-span-1',
+    4: 'lg:grid-cols-4 lg:[&>li:last-child:nth-child(odd)]:col-span-1',
+    5: 'lg:grid-cols-5 lg:[&>li:last-child:nth-child(odd)]:col-span-1',
+    6: 'sm:grid-cols-3 sm:[&>li:last-child:nth-child(odd)]:col-span-1 lg:grid-cols-6',
+  }[wide];
+  return (
+    <ul className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 [&>li:last-child:nth-child(odd)]:col-span-2 ${columns}`}>
+      {children}
+    </ul>
+  );
+}
+
+/** One number that links to the list behind it. `alert` marks work that should not wait. */
+export function Figure({ to, count, label, note, alert = false }: { to: string; count: number; label: string; note?: string; alert?: boolean }) {
+  const urgent = alert && count > 0;
+  return (
+    <li className="bg-white">
+      {/* The focus ring is drawn inside the link, because the panel cuts off anything outside it. */}
+      <Link to={to} className="block h-full px-5 py-5 hover:bg-slate-50 focus-visible:-outline-offset-2">
+        <span
+          className={`flex items-center gap-2 font-display text-4xl font-extrabold tabular-nums leading-none tracking-tight ${
+            urgent ? 'text-red-700' : count > 0 ? 'text-slate-950' : 'text-slate-500'
+          }`}
+        >
+          {count.toLocaleString('en-GB')}
+          {/* Urgent is said with a sign and with words below, not with the red colour alone. */}
+          {urgent && <CircleAlert className="h-5 w-5" aria-hidden="true" />}
+        </span>
+        <span className="mt-2 block text-sm font-medium text-slate-800">{label}</span>
+        {note && <span className={`mt-0.5 block text-sm ${urgent ? 'font-semibold text-red-800' : 'text-slate-600'}`}>{note}</span>}
+      </Link>
+    </li>
   );
 }
