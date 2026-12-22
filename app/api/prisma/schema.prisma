@@ -51,12 +51,43 @@ enum Urgency {
   EMERGENCY
 }
 
+// A public appeal for donors, as the database keeps it.
+//   OPEN       on the public board (until a few days after its needed-by date).
+//   FULFILLED  the blood was found.
+//   CLOSED     the person who posted it took it down: no longer needed.
+//   REMOVED    the blood bank took it down, with a reason.
+enum AppealStatus {
+  OPEN
+  FULFILLED
+  CLOSED
+  REMOVED
+}
+
+// A donor's offer to give blood for one appeal. It starts in one of two ways:
+// the donor presses "I can donate" on the board (OFFERED), or the person who
+// posted the appeal asks the donor directly (INVITED) and the donor answers.
+//   INVITED     asked directly, no answer yet. Nothing personal is shared.
+//   DECLINED    the donor said no to a direct request.
+//   OFFERED     the donor said yes. Both sides see each other's phone number.
+//   WITHDRAWN   the donor took the offer back.
+//   DONATED     the person who posted the appeal confirmed the donor gave blood.
+//   NOT_NEEDED  the person who posted the appeal said thank you, but no.
+enum OfferStatus {
+  INVITED
+  DECLINED
+  OFFERED
+  WITHDRAWN
+  DONATED
+  NOT_NEEDED
+}
+
 model Hospital {
   id        String         @id @default(cuid())
   name      String         @unique
   city      String
   users     User[]
   requests  BloodRequest[]
+  appeals   Appeal[]
   createdAt DateTime       @default(now())
 }
 
@@ -97,6 +128,10 @@ model User {
   unitsDiscarded BloodUnit[]    @relation("UnitDiscardedBy")
   requests       BloodRequest[]
   requestEvents  RequestEvent[]
+  appeals        Appeal[]       @relation("AppealPostedBy")
+  appealsRemoved Appeal[]       @relation("AppealRemovedBy")
+  appealOffers   AppealOffer[]
+  appealReports  AppealReport[]
   auditLogs      AuditLog[]
   createdAt      DateTime       @default(now())
 }
@@ -123,15 +158,20 @@ model Donor {
   addressEnc     String
   nadraVerified  Boolean   @default(false)
   lastDonationAt DateTime?
+  // The donor's own choice, off until they turn it on: may a person who
+  // posted an appeal ask me directly? Such a person is shown the donor's
+  // blood group and city, never the name or the number.
+  openToRequests Boolean   @default(false)
 
   // The person's own login, when they have one.
-  user        User?      @relation("DonorAccount", fields: [userId], references: [id])
-  userId      String?    @unique
+  user        User?         @relation("DonorAccount", fields: [userId], references: [id])
+  userId      String?       @unique
   // The staff member who added the record, when staff did.
-  createdBy   User?      @relation("DonorCreatedBy", fields: [createdById], references: [id])
+  createdBy   User?         @relation("DonorCreatedBy", fields: [createdById], references: [id])
   createdById String?
   donations   Donation[]
-  createdAt   DateTime   @default(now())
+  offers      AppealOffer[]
+  createdAt   DateTime      @default(now())
 
   // Invites, university and updates: see the Community models at the end.
   community   CommunityProfile?
@@ -140,6 +180,7 @@ model Donor {
 
   @@index([bloodGroup])
   @@index([fullName])
+  @@index([openToRequests, bloodGroup, city])
 }
 
 // One row per blood donation, always tied to a donor and so to one CNIC.
@@ -234,6 +275,8 @@ model BloodRequest {
 
   units     BloodUnit[]
   events    RequestEvent[]
+  // The public appeal for donors that the hospital posted for this request, if it did.
+  appeal    Appeal?
   createdAt DateTime       @default(now())
 
   @@index([hospitalId, status])
@@ -254,6 +297,98 @@ model RequestEvent {
   createdAt DateTime     @default(now())
 
   @@index([requestId, createdAt])
+}
+
+// A public appeal for blood donors: "this patient needs 3 bags of B+ at this
+// hospital by Friday". Anyone on the internet can read the open ones, so
+// the row is split in two on purpose:
+//
+//   Public    blood group, bags, urgency, reason, date, hospital and city.
+//             Nothing that names the patient or the family.
+//   Private   who to phone. Encrypted, and sent only to a donor who has
+//             offered to give blood for this appeal, and to the blood bank.
+//
+// An appeal is always posted from a signed-in account: a person whose
+// identity the ID service confirmed, or a member of hospital staff. So
+// every appeal can be traced to someone, while the public sees no one.
+model Appeal {
+  id         String        @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the appeal number, for example APL-2026-000012.
+  serial     Int           @unique @default(autoincrement())
+  postedBy   User          @relation("AppealPostedBy", fields: [postedById], references: [id])
+  postedById String
+  // Filled in when hospital staff posted it for their own hospital.
+  hospital   Hospital?     @relation(fields: [hospitalId], references: [id])
+  hospitalId String?
+  // The hospital's request to the blood bank that this appeal is for, if any. One appeal per request.
+  request    BloodRequest? @relation(fields: [requestId], references: [id])
+  requestId  String?       @unique
+
+  bloodGroup   String
+  unitsNeeded  Int
+  urgency      Urgency
+  reason       String
+  neededBy     DateTime @db.Date
+  // Where the donor should go. Typed by the person, or copied from the hospital's own row.
+  hospitalName String
+  city         String
+
+  // Who a donor should ask for, the number to phone, and a short note
+  // ("Ward 4, ask at reception"). Encrypted like all personal details.
+  contactNameEnc  String
+  contactPhoneEnc String
+  contactNoteEnc  String?
+
+  status      AppealStatus @default(OPEN)
+  closedAt    DateTime?
+  // Why the blood bank took the appeal down. Shown to the person who posted it.
+  removeNote  String?
+  removedBy   User?        @relation("AppealRemovedBy", fields: [removedById], references: [id])
+  removedById String?
+
+  offers    AppealOffer[]
+  reports   AppealReport[]
+  createdAt DateTime       @default(now())
+
+  @@index([status, neededBy, urgency])
+  @@index([postedById, status])
+  @@index([hospitalId, status])
+}
+
+// "I can donate": one donor's offer for one appeal. A donor has at most one
+// row per appeal. Taking an offer back and offering again reuses the row.
+model AppealOffer {
+  id        String      @id @default(cuid())
+  appeal    Appeal      @relation(fields: [appealId], references: [id])
+  appealId  String
+  donor     Donor       @relation(fields: [donorId], references: [id])
+  donorId   String
+  // The account the donor was signed in with.
+  user      User        @relation(fields: [userId], references: [id])
+  userId    String
+  status    OfferStatus @default(OFFERED)
+  // True when it began as a direct request from the person who posted the appeal.
+  direct    Boolean     @default(false)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([appealId, donorId])
+  @@index([userId, status])
+}
+
+// "Something is wrong with this appeal", sent by a signed-in person to the
+// blood bank. One per person per appeal.
+model AppealReport {
+  id        String   @id @default(cuid())
+  appeal    Appeal   @relation(fields: [appealId], references: [id])
+  appealId  String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  reason    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@unique([appealId, userId])
 }
 
 // One row per failed identity check, kept for a day. Too many for the same
