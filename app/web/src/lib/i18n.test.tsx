@@ -137,7 +137,7 @@ describe('switching language', () => {
 
   it('leaves a screen that is not translated yet wholly in English, and says so', async () => {
     await setLang('ur');
-    renderAt('/leaderboard');
+    renderAt('/drives');
     const main = await screen.findByRole('main');
     await waitFor(() => expect(main).toHaveAttribute('lang', 'en'));
     expect(main).toHaveAttribute('dir', 'ltr');

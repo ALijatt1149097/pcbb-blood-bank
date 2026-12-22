@@ -1,6 +1,7 @@
 // Pieces shared by the community screens: the ways to send a message on,
 // the count of unread updates for the menu, and the hand-in of an invite
 // code that was waiting in this browser.
+import { t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Check, Copy, MessageCircle, Share2 } from 'lucide-react';
 import { api, ApiError, type Role } from '../api';
@@ -12,7 +13,7 @@ import { buttonClass } from './ui';
  * Pakistan travel), the phone's own share sheet where there is one, and
  * copying. Each only prepares the message. The person picks who gets it.
  */
-export function ShareButtons({ text, copyText, copyLabel = 'Copy link', subject }: { text: string; copyText: string; copyLabel?: string; subject: string }) {
+export function ShareButtons({ text, copyText, copyLabel = t('Copy link'), subject }: { text: string; copyText: string; copyLabel?: string; subject: string }) {
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -39,21 +40,21 @@ export function ShareButtons({ text, copyText, copyLabel = 'Copy link', subject 
     <div className="flex flex-wrap gap-2">
       <a href={whatsAppLink(text)} target="_blank" rel="noopener noreferrer" className={buttonClass('primary')}>
         <MessageCircle className="h-4 w-4" aria-hidden="true" />
-        Send on WhatsApp
-        <span className="sr-only"> (opens WhatsApp)</span>
+        {t('Send on WhatsApp')}
+        <span className="sr-only"> {t('(opens WhatsApp)')}</span>
       </a>
       {canShare && (
         <button type="button" onClick={share} className={buttonClass('secondary')}>
           <Share2 className="h-4 w-4" aria-hidden="true" />
-          Share another way
+          {t('Share another way')}
         </button>
       )}
       <button type="button" onClick={copy} className={buttonClass('secondary')}>
         {copied ? <Check className="h-4 w-4 text-green-700" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-        {copied ? 'Copied' : copyLabel}
+        {copied ? t('Copied') : copyLabel}
       </button>
       <span className="sr-only" role="status">
-        {copied ? 'Copied' : ''}
+        {copied ? t('Copied') : ''}
       </span>
     </div>
   );

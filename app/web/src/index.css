@@ -188,3 +188,11 @@ html {
 .ur-tight:lang(ur) {
   line-height: 1.5;
 }
+
+/* A browser centres a heading cell when its table is aligned to the "start"
+   side (the side that follows the language). Make it follow its table. */
+@layer base {
+  th {
+    text-align: inherit;
+  }
+}

@@ -1,6 +1,8 @@
 // Invites, the university leaderboard and "reached a hospital" updates:
 // the shapes the API sends, and the small helpers the screens share.
 
+import { screenLang, t } from './i18n';
+
 // ------------------------------------------------------------------ Shapes
 
 export interface Campus {
@@ -176,3 +178,10 @@ export function ordinal(n: number): string {
 
 /** 1 donation, 2 donations. */
 export const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+/** The same counts, in the language of the screen. */
+export const donationsText = (n: number): string => (n === 1 ? t('1 donation') : t('{n} donations', { n }));
+export const membersText = (n: number): string => (n === 1 ? t('1 member') : t('{n} members', { n }));
+export const universitiesText = (n: number): string => (n === 1 ? t('1 university') : t('{n} universities', { n }));
+/** "3rd" in English; in Urdu, "No. 3". */
+export const rankText = (n: number): string => (screenLang() === 'ur' ? t('No. {n}', { n }) : ordinal(n));
