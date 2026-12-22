@@ -76,7 +76,7 @@ export function Donors() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             aria-describedby="search-hint"
-            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3"
+            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3"
           />
           <p id="search-hint" className="mt-1 text-sm text-slate-600">
             CNICs are stored encrypted, so only the complete 13 digits can be matched.
@@ -90,7 +90,7 @@ export function Donors() {
             id="group"
             value={bloodGroup}
             onChange={(e) => update({ bloodGroup: e.target.value })}
-            className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3"
+            className="mt-1 block min-h-11 rounded-lg border border-slate-500 bg-white px-3"
           >
             <option value="">All groups</option>
             {BLOOD_GROUPS.map((g) => (

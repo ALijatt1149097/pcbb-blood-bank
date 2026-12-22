@@ -181,7 +181,7 @@ export function DonorDetail() {
           ← All donors
         </Link>
       </p>
-      <PageTitle title={donor.fullName} />
+      <PageTitle title={donor.fullName} tabTitle="Donor record" />
       <div className="space-y-6">
         <EligibilityNote donor={donor} />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">

@@ -1,0 +1,6 @@
+# PCBB is a university demo. Every record in it is made up.
+# Its pages carry a "noindex" tag, so they stay out of search results.
+# Search engines may read the pages (that is how they see the tag), but the
+# data service behind them is none of their business.
+User-agent: *
+Disallow: /api/

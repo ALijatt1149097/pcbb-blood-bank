@@ -1,5 +1,6 @@
 // The frame around every signed-in screen: top bar, menu, footer.
-import { NavLink, Outlet } from 'react-router-dom';
+import { Suspense } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
 import { canReadDonors, useAuth } from '../auth';
 import { Button } from './ui';
@@ -18,12 +19,12 @@ export function Layout() {
       </a>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <div className="flex items-center gap-2 text-lg font-bold text-brand-700">
+          <Link to="/dashboard" className="flex items-center gap-2 rounded-lg font-display text-lg font-extrabold tracking-tight text-brand-700" aria-label="PCBB, your dashboard">
             <img src="/drop.svg" alt="" className="h-6 w-6" />
             PCBB
-          </div>
+          </Link>
           <nav aria-label="Main" className="flex gap-1">
-            <NavLink to="/" end className={link}>
+            <NavLink to="/dashboard" end className={link}>
               {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
             </NavLink>
             {canReadDonors(user.role) && (
@@ -50,10 +51,16 @@ export function Layout() {
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
+        {/* A screen opened for the first time is fetched first. The frame stays in place meanwhile. */}
+        <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <footer className="border-t border-slate-200 bg-white py-3 text-center text-sm text-slate-600">
-        Demo data, not real patients. University coursework project.
+        Demo data, not real patients. University coursework project.{' '}
+        <Link to="/" className="font-medium text-blue-800 underline">
+          About PCBB
+        </Link>
       </footer>
     </div>
   );

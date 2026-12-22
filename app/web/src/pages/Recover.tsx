@@ -97,7 +97,7 @@ export function Recover() {
 
   const choice = (value: Problem, title: string, text: string) => (
     <label
-      className={`flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700 ${problem === value ? 'border-brand-600 bg-brand-50' : 'border-slate-400 bg-white'}`}
+      className={`flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700 ${problem === value ? 'border-brand-600 bg-brand-50' : 'border-slate-500 bg-white'}`}
     >
       <input type="radio" name="problem" checked={problem === value} onChange={() => { setProblem(value); setError(''); }} className="mt-1 h-4 w-4" />
       <span>

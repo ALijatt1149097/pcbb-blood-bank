@@ -137,7 +137,7 @@ export function DonorNew() {
               {BLOOD_GROUPS.map((g) => (
                 <label
                   key={g}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700 ${bloodGroup === g ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-400 bg-white'}`}
+                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700 ${bloodGroup === g ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-500 bg-white'}`}
                 >
                   <input
                     type="radio"

@@ -66,7 +66,7 @@ export function Dashboard() {
 
   return (
     <>
-      <PageTitle title={`Welcome, ${user.fullName}`}>
+      <PageTitle title={`Welcome, ${user.fullName}`} tabTitle={user.role === 'DONOR' ? 'My record' : 'Dashboard'}>
         {canRegisterDonors(user.role) && <ButtonLink to="/donors/new">Register a donor</ButtonLink>}
       </PageTitle>
 
