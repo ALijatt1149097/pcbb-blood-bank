@@ -4,7 +4,7 @@
 //
 // Every label carries an icon and words as well as a colour, so the meaning
 // never depends on being able to tell the colours apart.
-import { t } from '../lib/i18n';
+import { msg, t } from '../lib/i18n';
 import type { ReactNode } from 'react';
 import {
   Ban, CircleAlert, CircleCheck, CircleX, Clock, FlaskConical, PackageCheck, Siren, Trash2, TriangleAlert, Truck, type LucideIcon,
@@ -34,19 +34,19 @@ export function Chip({ tone, icon: Icon, children }: { tone: Tone; icon: LucideI
 
 /** What to call the state of a bag. A bag past its date reads "Expired" whatever shelf it is on. */
 export function unitState(unit: { status: UnitStatus; expired: boolean }): { label: string; tone: Tone; icon: LucideIcon } {
-  if (unit.status === 'DISCARDED') return { label: 'Removed', tone: 'grey', icon: Trash2 };
-  if (unit.status === 'ISSUED') return { label: 'Sent to hospital', tone: 'blue', icon: Truck };
-  if (unit.expired) return { label: 'Expired', tone: 'red', icon: CircleX };
-  if (unit.status === 'RESERVED') return { label: 'Reserved', tone: 'blue', icon: PackageCheck };
-  if (unit.status === 'QUARANTINE') return { label: 'Waiting for tests', tone: 'amber', icon: FlaskConical };
-  return { label: 'In stock', tone: 'green', icon: CircleCheck };
+  if (unit.status === 'DISCARDED') return { label: msg('Removed'), tone: 'grey', icon: Trash2 };
+  if (unit.status === 'ISSUED') return { label: msg('Sent to hospital'), tone: 'blue', icon: Truck };
+  if (unit.expired) return { label: msg('Expired'), tone: 'red', icon: CircleX };
+  if (unit.status === 'RESERVED') return { label: msg('Reserved'), tone: 'blue', icon: PackageCheck };
+  if (unit.status === 'QUARANTINE') return { label: msg('Waiting for tests'), tone: 'amber', icon: FlaskConical };
+  return { label: msg('In stock'), tone: 'green', icon: CircleCheck };
 }
 
 export function UnitChip({ unit }: { unit: { status: UnitStatus; expired: boolean } }) {
   const { label, tone, icon } = unitState(unit);
   return (
     <Chip tone={tone} icon={icon}>
-      {label}
+      {t(label)}
     </Chip>
   );
 }
@@ -83,9 +83,9 @@ export function UrgencyChip({ urgency }: { urgency: Urgency }) {
 }
 
 const LEVEL_LOOK: Record<StockLevel, { label: string; tone: Tone; icon: LucideIcon }> = {
-  OK: { label: 'Enough', tone: 'green', icon: CircleCheck },
-  LOW: { label: 'Running low', tone: 'amber', icon: TriangleAlert },
-  OUT: { label: 'None in stock', tone: 'red', icon: CircleAlert },
+  OK: { label: msg('Enough'), tone: 'green', icon: CircleCheck },
+  LOW: { label: msg('Running low'), tone: 'amber', icon: TriangleAlert },
+  OUT: { label: msg('None in stock'), tone: 'red', icon: CircleAlert },
 };
 
 /** One line of a bar list: a blood group, a number, and anything worth flagging about it. */
@@ -122,15 +122,15 @@ export function GroupBars({ rows, quiet = false }: { rows: GroupBar[]; quiet?: b
             flagged ? 'sm:grid-cols-[2.75rem_minmax(0,1fr)_5.75rem_14rem]' : 'sm:grid-cols-[2.75rem_minmax(0,1fr)_5.75rem]'
           }`}
         >
-          <span className="font-display text-lg font-bold text-slate-950">{row.group}</span>
+          <bdi dir="ltr" className="text-start font-display text-lg font-bold text-slate-950 rtl:text-end">{row.group}</bdi>
           {/* The bar starts at a thin line on the left, is square there and rounded at its far end. */}
-          <span className="block h-3 border-l border-slate-300" aria-hidden="true">
+          <span className="block h-3 border-s border-slate-300" aria-hidden="true">
             <span
-              className={`block h-full rounded-r-[4px] ${quiet ? 'bg-slate-500' : 'bg-brand-600'}`}
+              className={`block h-full rounded-e-[4px] ${quiet ? 'bg-slate-500' : 'bg-brand-600'}`}
               style={{ width: `${(row.count / most) * 100}%` }}
             />
           </span>
-          <span className="whitespace-nowrap text-right">
+          <span className="whitespace-nowrap text-end">
             <span className="text-lg font-bold tabular-nums text-slate-950">{row.count}</span>{' '}
             <span className="text-sm text-slate-600">{row.unit}</span>
           </span>
@@ -158,17 +158,17 @@ export function StockGrid({ groups, linkFor }: { groups: GroupStock[]; linkFor?:
         return {
           group: group.bloodGroup,
           count: group.available,
-          unit: group.available === 1 ? 'bag' : 'bags',
+          unit: group.available === 1 ? t('bag') : t('bags'),
           flags:
             group.level !== 'OK' || group.expiringSoon ? (
               <>
                 {/* A group with enough bags needs no label: only the ones that need attention get one. */}
                 {group.level !== 'OK' && (
                   <Chip tone={look.tone} icon={look.icon}>
-                    {look.label}
+                    {t(look.label)}
                   </Chip>
                 )}
-                {group.expiringSoon ? <span>{group.expiringSoon} to use first</span> : null}
+                {group.expiringSoon ? <span>{t('{n} to use first', { n: group.expiringSoon })}</span> : null}
               </>
             ) : undefined,
           link: linkFor?.(group.bloodGroup),

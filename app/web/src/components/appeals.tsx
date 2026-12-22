@@ -167,7 +167,6 @@ export function AppealsNote({ row = false }: { row?: boolean } = {}) {
   const counts = useLoad<AppealCounts>(wanted ? '/appeals/summary' : null).data;
   if (!user || !counts) return null;
 
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   let line: { text: string; to: string; button: string; alert?: boolean } | null = null;
   if (counts.forYou?.toConfirm) {
     // First, because the donor's own record waits on it.
@@ -180,7 +179,10 @@ export function AppealsNote({ row = false }: { row?: boolean } = {}) {
     line = { text: counts.mine.offersWaiting === 1 ? t('1 donor has offered for your appeals and can be phoned.') : t('{n} donors have offered for your appeals and can be phoned.', { n: counts.mine.offersWaiting }), to: '/appeals/mine', button: t('See them'), alert: true };
   } else if (counts.reported !== undefined) {
     line = {
-      text: `${plural(counts.open, 'public appeal is', 'public appeals are')} open${counts.reported > 0 ? `, and ${plural(counts.reported, 'has', 'have')} been reported` : ''}.`,
+      text:
+        (counts.open === 1 ? t('1 public appeal is open') : t('{n} public appeals are open', { n: counts.open })) +
+        (counts.reported > 0 ? (counts.reported === 1 ? t(', and 1 has been reported') : t(', and {n} have been reported', { n: counts.reported })) : '') +
+        t('.'),
       to: counts.reported > 0 ? '/appeals/manage?view=reported' : '/appeals/manage',
       button: counts.reported > 0 ? t('Read the reports') : t('Public appeals'),
       alert: counts.reported > 0,

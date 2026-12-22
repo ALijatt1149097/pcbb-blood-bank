@@ -1,4 +1,6 @@
 // Register a donor in two steps: check the CNIC, then add blood group and phone.
+import { t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent } from 'react';
 import { api, ApiError, BLOOD_GROUPS, type Citizen, type DonorDetail } from '../api';
 import { Alert, Button, ButtonLink, Field, PageTitle } from '../components/ui';
@@ -18,14 +20,14 @@ export function DonorNew() {
     setError('');
     setCitizen(null);
     if (!/^\d{5}-\d{7}-\d$/.test(cnic)) {
-      setError('Enter all 13 digits of the CNIC');
+      setError(t('Enter all 13 digits of the CNIC'));
       return;
     }
     setBusy(true);
     try {
       setCitizen(await api<Citizen>(`/donors/verify-cnic/${cnic}`));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong');
+      setError(e instanceof ApiError ? e.message : t('Something went wrong'));
     } finally {
       setBusy(false);
     }
@@ -35,14 +37,14 @@ export function DonorNew() {
     event.preventDefault();
     setError('');
     if (!bloodGroup) {
-      setError('Choose a blood group');
+      setError(t('Choose a blood group'));
       return;
     }
     setBusy(true);
     try {
       setSaved(await api<DonorDetail>('/donors', { method: 'POST', body: { cnic, bloodGroup, phone } }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong');
+      setError(e instanceof ApiError ? e.message : t('Something went wrong'));
     } finally {
       setBusy(false);
     }
@@ -60,17 +62,17 @@ export function DonorNew() {
   if (saved) {
     return (
       <>
-        <PageTitle title="Donor registered" />
+        <PageTitle title={t('Donor registered')} />
         <Alert kind="success">
-          {saved.fullName} ({saved.bloodGroup}) is now in the donor registry.
+          {t('{name} ({group}) is now in the donor registry.', { name: saved.fullName, group: ltr(saved.bloodGroup ?? '') })}
         </Alert>
         <div className="mt-4 flex flex-wrap gap-3">
-          <ButtonLink to={`/donors/${saved.id}`}>Open the record</ButtonLink>
+          <ButtonLink to={`/donors/${saved.id}`}>{t('Open the record')}</ButtonLink>
           <Button variant="secondary" onClick={reset}>
-            Register another donor
+            {t('Register another donor')}
           </Button>
           <ButtonLink to="/donors" variant="secondary">
-            Back to donors
+            {t('Back to donors')}
           </ButtonLink>
         </div>
       </>
@@ -79,7 +81,7 @@ export function DonorNew() {
 
   return (
     <div className="max-w-xl">
-      <PageTitle title="Register a donor" />
+      <PageTitle title={t('Register a donor')} />
       {error && (
         <div className="mb-4">
           <Alert>{error}</Alert>
@@ -87,13 +89,13 @@ export function DonorNew() {
       )}
 
       <form onSubmit={checkCnic} className="rounded-xl border border-slate-200 bg-white p-6" noValidate>
-        <h2 className="mb-3 text-lg font-semibold">Step 1 of 2: Check identity</h2>
+        <h2 className="mb-3 text-lg font-semibold">{t('Step 1 of 2: Check identity')}</h2>
         <div className="flex items-end gap-3">
           <div className="flex-1">
             <Field
               id="cnic"
-              label="CNIC number"
-              hint="13 digits. Dashes are added for you."
+              label={t('CNIC number')}
+              hint={t('13 digits. Dashes are added for you.')}
               inputMode="numeric"
               placeholder="35202-1234567-1"
               value={cnic}
@@ -105,11 +107,11 @@ export function DonorNew() {
         <div className="mt-4 flex gap-3">
           {!citizen ? (
             <Button type="submit" disabled={busy}>
-              {busy ? 'Checking…' : 'Check CNIC'}
+              {busy ? t('Checking…') : t('Check CNIC')}
             </Button>
           ) : (
             <Button type="button" variant="secondary" onClick={reset}>
-              Use a different CNIC
+              {t('Use a different CNIC')}
             </Button>
           )}
         </div>
@@ -117,23 +119,23 @@ export function DonorNew() {
 
       {citizen && (
         <form onSubmit={save} className="mt-6 rounded-xl border border-slate-200 bg-white p-6" noValidate>
-          <h2 className="mb-3 text-lg font-semibold">Step 2 of 2: Donor details</h2>
+          <h2 className="mb-3 text-lg font-semibold">{t('Step 2 of 2: Donor details')}</h2>
           <dl className="mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-slate-50 p-4 text-sm">
-            <dt className="text-slate-600">Name</dt>
-            <dd className="font-medium">{citizen.fullName}</dd>
-            <dt className="text-slate-600">Father's name</dt>
+            <dt className="text-slate-600">{t('Name')}</dt>
+            <dd className="font-medium"><bdi>{citizen.fullName}</bdi></dd>
+            <dt className="text-slate-600">{t('Father\'s name')}</dt>
             <dd>{citizen.fatherName}</dd>
-            <dt className="text-slate-600">Date of birth</dt>
-            <dd>{citizen.dateOfBirth}</dd>
-            <dt className="text-slate-600">Gender</dt>
-            <dd>{citizen.gender === 'M' ? 'Male' : 'Female'}</dd>
-            <dt className="text-slate-600">Address</dt>
-            <dd>{citizen.address}</dd>
+            <dt className="text-slate-600">{t('Date of birth')}</dt>
+            <dd><bdi dir="ltr">{citizen.dateOfBirth}</bdi></dd>
+            <dt className="text-slate-600">{t('Gender')}</dt>
+            <dd>{citizen.gender === 'M' ? t('Male') : t('Female')}</dd>
+            <dt className="text-slate-600">{t('Address')}</dt>
+            <dd><bdi>{citizen.address}</bdi></dd>
           </dl>
 
           <fieldset className="mb-4">
-            <legend className="text-sm font-medium text-slate-800">Blood group</legend>
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            <legend className="text-sm font-medium text-slate-800">{t('Blood group')}</legend>
+            <div className="mt-2 grid grid-cols-4 gap-2" dir="ltr">
               {BLOOD_GROUPS.map((g) => (
                 <label
                   key={g}
@@ -155,8 +157,8 @@ export function DonorNew() {
 
           <Field
             id="phone"
-            label="Mobile number"
-            hint="For example 0300-1234567"
+            label={t('Mobile number')}
+            hint={t('For example 0300-1234567')}
             type="tel"
             autoComplete="off"
             value={phone}
@@ -165,7 +167,7 @@ export function DonorNew() {
 
           <div className="mt-5">
             <Button type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Register donor'}
+              {busy ? t('Saving…') : t('Register donor')}
             </Button>
           </div>
         </form>

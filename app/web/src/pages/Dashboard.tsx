@@ -90,8 +90,8 @@ export function Dashboard() {
   return (
     <>
       <PageTitle title={t('Welcome, {name}', { name: user.fullName })} tabTitle={role === 'DONOR' ? t('My record') : t('Dashboard')}>
-        {canRegisterDonors(role) && <ButtonLink to="/donors/new">Register a donor</ButtonLink>}
-        {isHospital && <ButtonLink to="/requests/new">Request blood</ButtonLink>}
+        {canRegisterDonors(role) && <ButtonLink to="/donors/new">{t('Register a donor')}</ButtonLink>}
+        {isHospital && <ButtonLink to="/requests/new">{t('Request blood')}</ButtonLink>}
       </PageTitle>
 
       {canSeeForecast(role) && <ForecastNotice />}
@@ -112,12 +112,12 @@ export function Dashboard() {
         {isHospital && counts && (
           <section aria-labelledby="my-requests">
             <h2 id="my-requests" className={`mb-3 ${sectionTitle}`}>
-              Your hospital's requests
+              {t("Your hospital's requests")}
             </h2>
             <Figures wide={3}>
-              <Figure to="/requests" count={counts.pending} label="Waiting for the blood bank" />
-              <Figure to="/requests" count={counts.approved} label="Approved, being prepared" />
-              <Figure to="/requests" count={counts.dispatched} label="On the way to you" note={counts.dispatched > 0 ? 'Confirm when the blood arrives' : undefined} alert />
+              <Figure to="/requests" count={counts.pending} label={t('Waiting for the blood bank')} />
+              <Figure to="/requests" count={counts.approved} label={t('Approved, being prepared')} />
+              <Figure to="/requests" count={counts.dispatched} label={t('On the way to you')} note={counts.dispatched > 0 ? t('Confirm when the blood arrives') : undefined} alert />
             </Figures>
           </section>
         )}
@@ -126,7 +126,7 @@ export function Dashboard() {
         {showStock && (counts || totals) && (
           <section aria-labelledby="to-do">
             <h2 id="to-do" className={`mb-3 ${sectionTitle}`}>
-              Needs attention
+              {t('Needs attention')}
             </h2>
             <Figures wide={5}>
               {counts && (
@@ -134,18 +134,18 @@ export function Dashboard() {
                   <Figure
                     to="/requests?view=waiting"
                     count={counts.pending}
-                    label="Requests waiting for a decision"
-                    note={counts.emergencies > 0 ? `${counts.emergencies} ${counts.emergencies === 1 ? 'emergency' : 'emergencies'}` : undefined}
+                    label={t('Requests waiting for a decision')}
+                    note={counts.emergencies > 0 ? (counts.emergencies === 1 ? t('1 emergency') : t('{n} emergencies', { n: counts.emergencies })) : undefined}
                     alert={counts.emergencies > 0}
                   />
-                  <Figure to="/requests" count={counts.approved} label="Approved requests to send out" />
+                  <Figure to="/requests" count={counts.approved} label={t('Approved requests to send out')} />
                 </>
               )}
               {totals && (
                 <>
-                  <Figure to="/stock?view=awaiting-tests" count={totals.awaitingTests} label="Bags waiting for tests" note={canTestBags(role) && totals.awaitingTests > 0 ? 'Your work' : undefined} />
-                  <Figure to="/stock?view=expiring" count={totals.expiringSoon} label="Bags to use first" note={`${stock.data!.rules.expiryWarningDays} days or fewer left`} />
-                  <Figure to="/stock?view=expired" count={totals.expired} label="Expired bags to remove" note={canRemoveBags(role) && totals.expired > 0 ? 'Still on the shelf' : undefined} alert />
+                  <Figure to="/stock?view=awaiting-tests" count={totals.awaitingTests} label={t('Bags waiting for tests')} note={canTestBags(role) && totals.awaitingTests > 0 ? t('Your work') : undefined} />
+                  <Figure to="/stock?view=expiring" count={totals.expiringSoon} label={t('Bags to use first')} note={t('{n} days or fewer left', { n: stock.data!.rules.expiryWarningDays })} />
+                  <Figure to="/stock?view=expired" count={totals.expired} label={t('Expired bags to remove')} note={canRemoveBags(role) && totals.expired > 0 ? t('Still on the shelf') : undefined} alert />
                 </>
               )}
             </Figures>
@@ -160,17 +160,17 @@ export function Dashboard() {
           {stock.data && (
             <section aria-labelledby="stock-title">
               <h2 id="stock-title" className={`mb-1 ${sectionTitle}`}>
-                {isHospital ? 'In stock at the blood bank' : 'Blood in stock'}{' '}
-                {totals && <span className="font-sans text-base font-normal tracking-normal text-slate-600">({totals.available} usable bags)</span>}
+                {isHospital ? t('In stock at the blood bank') : t('Blood in stock')}{' '}
+                {totals && <span className="font-sans text-base font-normal tracking-normal text-slate-600">({totals.available === 1 ? t('1 usable bag') : t('{n} usable bags', { n: totals.available })})</span>}
               </h2>
-              <p className="mb-3 text-sm text-slate-600">Tested bags that are in date and not promised to a patient.</p>
+              <p className="mb-3 text-sm text-slate-600">{t('Tested bags that are in date and not promised to a patient.')}</p>
               <StockGrid
                 groups={stock.data.groups}
                 linkFor={
                   showStock
                     ? (group) => (
                         <Link to={`/stock?view=available&bloodGroup=${encodeURIComponent(group)}`} className="absolute inset-0 rounded-lg">
-                          <span className="sr-only">Show the {group} bags in stock</span>
+                          <span className="sr-only">{t('Show the {group} bags in stock', { group })}</span>
                         </Link>
                       )
                     : undefined
@@ -182,9 +182,9 @@ export function Dashboard() {
           {showDonors && stats.data && (
             <section aria-labelledby="donor-stats">
               <h2 id="donor-stats" className={`mb-1 ${sectionTitle}`}>
-                Registered donors <span className="font-sans text-base font-normal tracking-normal text-slate-600">({stats.data.total} in total)</span>
+                {t('Registered donors')} <span className="font-sans text-base font-normal tracking-normal text-slate-600">({t('{n} in total', { n: stats.data.total })})</span>
               </h2>
-              <p className="mb-3 text-sm text-slate-600">By blood group. Choose a group to see its donors.</p>
+              <p className="mb-3 text-sm text-slate-600">{t('By blood group. Choose a group to see its donors.')}</p>
               <GroupBars
                 quiet
                 rows={BLOOD_GROUPS.map((group) => {
@@ -192,10 +192,10 @@ export function Dashboard() {
                   return {
                     group,
                     count,
-                    unit: count === 1 ? 'donor' : 'donors',
+                    unit: count === 1 ? t('donor') : t('donors'),
                     link: (
                       <Link to={`/donors?bloodGroup=${encodeURIComponent(group)}`} className="absolute inset-0 rounded-lg">
-                        <span className="sr-only">Show the {group} donors</span>
+                        <span className="sr-only">{t('Show the {group} donors', { group })}</span>
                       </Link>
                     ),
                   };
@@ -203,8 +203,10 @@ export function Dashboard() {
               />
               {stats.data.notKnown > 0 && (
                 <p className="mt-3 text-sm text-slate-700">
-                  {stats.data.notKnown} more {stats.data.notKnown === 1 ? 'person has' : 'people have'} no blood group on record yet.
-                  It is added with their first donation.
+                  {stats.data.notKnown === 1
+                    ? t('1 more person has no blood group on record yet.')
+                    : t('{n} more people have no blood group on record yet.', { n: stats.data.notKnown })}{' '}
+                  {t('It is added with their first donation.')}
                 </p>
               )}
             </section>

@@ -272,15 +272,15 @@ export function MatchingTiles({ role }: { role: Role }) {
   return (
     <section aria-labelledby="matching-title">
       <h2 id="matching-title" className="mb-3 font-display text-xl font-bold tracking-tight text-slate-950">
-        Donors and regular patients
+        {t('Donors and regular patients')}
       </h2>
       <Figures wide={4}>
-        {alerts.data && <Figure to="/alerts" count={alerts.data.open} label="Alerts asking donors now" />}
+        {alerts.data && <Figure to="/alerts" count={alerts.data.open} label={t('Alerts asking donors now')} />}
         {plans.data && (
           <>
-            <Figure to="/thalassaemia" count={plans.data.active} label="Thalassaemia patients on a plan" />
-            <Figure to="/thalassaemia" count={plans.data.dueSoon} label="Transfusions due within 7 days" />
-            <Figure to="/thalassaemia" count={plans.data.shortOfDonors} label="Patients short of regular donors" alert />
+            <Figure to="/thalassaemia" count={plans.data.active} label={t('Thalassaemia patients on a plan')} />
+            <Figure to="/thalassaemia" count={plans.data.dueSoon} label={t('Transfusions due within 7 days')} />
+            <Figure to="/thalassaemia" count={plans.data.shortOfDonors} label={t('Patients short of regular donors')} alert />
           </>
         )}
       </Figures>
