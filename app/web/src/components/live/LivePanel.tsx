@@ -7,6 +7,8 @@
 //   - the street map (pictures from OpenStreetMap, another website) is only
 //     loaded after you ask for it;
 //   - everything the map shows is also in a list in words.
+import { msg, rich, t } from '../../lib/i18n';
+import { ltr } from '../../lib/compatibility';
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { LocateFixed, LocateOff, MapPinned, Navigation } from 'lucide-react';
@@ -42,9 +44,9 @@ const remember = (appealId: string, on: boolean): void => {
 };
 
 const WHY_NO_FIX: Record<number, string> = {
-  1: 'Your browser did not allow this site to read your location. Allow it in the browser’s settings for this site, then try again',
-  2: 'Your device could not work out where it is. Check that location is switched on',
-  3: 'Your device took too long to work out where it is. Try again, near a window if you are indoors',
+  1: msg('Your browser did not allow this site to read your location. Allow it in the browser’s settings for this site, then try again'),
+  2: msg('Your device could not work out where it is. Check that location is switched on'),
+  3: msg('Your device took too long to work out where it is. Try again, near a window if you are indoors'),
 };
 
 // ------------------------------------------------------- Sharing a location
@@ -94,7 +96,7 @@ function useSharing(appealId: string, onSent: () => void) {
   const start = useCallback(
     (allowRide?: boolean) => {
       if (!('geolocation' in navigator)) {
-        setError('This browser cannot share a location');
+        setError(t('This browser cannot share a location'));
         return;
       }
       setError('');
@@ -107,7 +109,7 @@ function useSharing(appealId: string, onSent: () => void) {
           if (Date.now() - lastSent.current >= SEND_EVERY_MS) send();
         },
         (problem) => {
-          setError(WHY_NO_FIX[problem.code] ?? 'Your location could not be read');
+          setError(t(WHY_NO_FIX[problem.code] ?? msg('Your location could not be read')));
           halt();
           remember(appealId, false);
         },
@@ -156,7 +158,7 @@ function ShareControl({ view, sharing }: { view: LiveView; sharing: ReturnType<t
   const [allowRide, setAllowRide] = useState(true);
   const [rideOk, setRideOkShown] = useState(view.me.rideOk);
   const isDonor = view.me.role === 'DONOR';
-  const others = isDonor ? 'the person who asked for the blood' : 'the donors who offered to give';
+  
   const mine = view.people.find((person) => person.isMe);
   useEffect(() => setRideOkShown(view.me.rideOk), [view.me.rideOk]);
 
@@ -174,13 +176,15 @@ function ShareControl({ view, sharing }: { view: LiveView; sharing: ReturnType<t
           <span>
             {sharing.on ? (
               <>
-                <strong className="font-semibold">You are sharing your location</strong> with {others}.{' '}
-                {mine ? `Last sent ${secondsAgo(mine.updatedAt)}.` : 'Finding where you are…'} Keep this page open.
+                {rich(isDonor ? '{bold} with the person who asked for the blood.' : '{bold} with the donors who offered to give.', {
+                  bold: <strong className="font-semibold">{t('You are sharing your location')}</strong>,
+                })}{' '}
+                {mine ? t('Last sent {ago}.', { ago: secondsAgo(mine.updatedAt) }) : t('Finding where you are…')} {t('Keep this page open.')}
               </>
             ) : (
               <>
-                <strong className="font-semibold">Your location was shared earlier</strong>
-                {mine ? `, last sent ${secondsAgo(mine.updatedAt)}` : ''}. It is not being updated from this page.
+                <strong className="font-semibold">{t('Your location was shared earlier')}</strong>
+                {mine ? `, ${t('last sent {ago}', { ago: secondsAgo(mine.updatedAt) })}` : ''}. {t('It is not being updated from this page.')}
               </>
             )}
           </span>
@@ -196,14 +200,14 @@ function ShareControl({ view, sharing }: { view: LiveView; sharing: ReturnType<t
                 sharing.setRideOk(event.target.checked);
               }}
             />
-            <span>The person who asked may send a ride to where I am</span>
+            <span>{t('The person who asked may send a ride to where I am')}</span>
           </label>
         )}
         <div className="flex flex-wrap gap-3">
-          {!sharing.on && <Button onClick={() => sharing.start()}>Share from this page again</Button>}
+          {!sharing.on && <Button onClick={() => sharing.start()}>{t('Share from this page again')}</Button>}
           <Button variant="secondary" onClick={() => void sharing.stop()}>
             <LocateOff className="h-4 w-4" aria-hidden="true" />
-            Stop sharing
+            {t('Stop sharing')}
           </Button>
         </div>
       </div>
@@ -214,12 +218,12 @@ function ShareControl({ view, sharing }: { view: LiveView; sharing: ReturnType<t
     return (
       <div>
         <p className="text-slate-800">
-          {isDonor ? 'Let the person who asked see you coming, and get a ride sent to where you are.' : 'Let the donors see where to come.'} Nothing is shared
-          until you agree.
+          {isDonor ? t('Let the person who asked see you coming, and get a ride sent to where you are.') : t('Let the donors see where to come.')}{' '}
+          {t('Nothing is shared until you agree.')}
         </p>
         <Button className="mt-3" onClick={() => setAsking(true)}>
           <LocateFixed className="h-4 w-4" aria-hidden="true" />
-          Share my location
+          {t('Share my location')}
         </Button>
       </div>
     );
@@ -228,27 +232,26 @@ function ShareControl({ view, sharing }: { view: LiveView; sharing: ReturnType<t
   return (
     <form onSubmit={agree} className="rounded-xl bg-slate-100 p-4 sm:p-5" aria-labelledby="share-consent-title">
       <h3 id="share-consent-title" className="font-semibold text-slate-950">
-        Before you share your location
+        {t('Before you share your location')}
       </h3>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-slate-800">
-        <li>It is shown to {others} and to PCBB blood bank staff, for this request only.</li>
-        <li>Only your latest position is kept, never the route you took.</li>
+      <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm text-slate-800">
+        <li>{isDonor ? t('It is shown to the person who asked for the blood and to PCBB blood bank staff, for this request only.') : t('It is shown to the donors who offered to give and to PCBB blood bank staff, for this request only.')}</li>
+        <li>{t('Only your latest position is kept, never the route you took.')}</li>
         <li>
-          It is deleted when you stop, when the request ends or your offer is withdrawn, and after {view.rules.forgetMinutes} minutes without news from this
-          page.
+          {t('It is deleted when you stop, when the request ends or your offer is withdrawn, and after {n} minutes without news from this page.', { n: view.rules.forgetMinutes })}
         </li>
-        <li>Your browser will ask for permission as well. You can stop at any time.</li>
+        <li>{t('Your browser will ask for permission as well. You can stop at any time.')}</li>
       </ul>
       {isDonor && (
         <label className="mt-3 flex min-h-11 items-start gap-3 text-slate-800">
           <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-brand-600" checked={allowRide} onChange={(event) => setAllowRide(event.target.checked)} />
-          <span>The person who asked may send a ride to where I am</span>
+          <span>{t('The person who asked may send a ride to where I am')}</span>
         </label>
       )}
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button type="submit">Agree and share</Button>
+        <Button type="submit">{t('Agree and share')}</Button>
         <Button type="button" variant="secondary" onClick={() => setAsking(false)}>
-          Not now
+          {t('Not now')}
         </Button>
       </div>
     </form>
@@ -288,8 +291,13 @@ function BookRide({ options, partners, title, button, onBook }: { options: RideQ
               <label key={option.partner} className="flex min-h-11 items-center gap-2 text-slate-900">
                 <input type="radio" name={name} className="h-5 w-5 accent-brand-600" checked={choice === option.partner} onChange={() => setChoice(option.partner)} />
                 <span>
-                  <span className="font-semibold">{partner?.name ?? option.partner}</span>, {(partner?.vehicleLabel ?? 'car').toLowerCase()}, {kilometres(option.distanceKm)},
-                  about {option.minutes} minutes, <span className="tabular-nums">{rupees(option.fareRupees)}</span> paid by PCBB
+                  {rich('{company}, {vehicle}, {km}, about {n} minutes, {amount} paid by PCBB', {
+                    company: <bdi className="font-semibold">{partner?.name ?? option.partner}</bdi>,
+                    vehicle: t(partner?.vehicleLabel ?? 'Car').toLowerCase(),
+                    km: <bdi>{kilometres(option.distanceKm)}</bdi>,
+                    n: option.minutes,
+                    amount: <bdi className="tabular-nums">{rupees(option.fareRupees)}</bdi>,
+                  })}
                 </span>
               </label>
             );
@@ -314,7 +322,7 @@ function Rides({ view, act }: { view: LiveView; act: (path: string, body?: objec
   if (view.rides.length === 0) return null;
   return (
     <div>
-      <h3 className="font-semibold text-slate-950">Rides</h3>
+      <h3 className="font-semibold text-slate-950">{t('Rides')}</h3>
       {error && (
         <div className="mt-2">
           <Alert>{error}</Alert>
@@ -326,16 +334,16 @@ function Rides({ view, act }: { view: LiveView; act: (path: string, body?: objec
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-slate-900">
                 <span className="font-semibold">
-                  {ride.partner.name} for {ride.donorName === 'You' ? 'you' : ride.donorName}
+                  {ride.donorName === 'You' ? t('{company} for you', { company: ride.partner.name }) : t('{company} for {name}', { company: ride.partner.name, name: ride.donorName })}
                 </span>
                 <RideChip status={ride.status} />
               </p>
               <p className="mt-0.5 text-sm text-slate-700">
-                {ride.driver ? `${ride.driver.name}, ${ride.driver.vehicle}, ${ride.driver.plate}. ` : 'Looking for a driver. '}
-                To {view.appeal.hospitalName}, {kilometres(ride.distanceKm)}.{' '}
+                {ride.driver ? <bdi>{`${ride.driver.name}, ${ride.driver.vehicle}, ${ride.driver.plate}.`}</bdi> : t('Looking for a driver.')}{' '}
+                {t('To {hospital}, {km}.', { hospital: view.appeal.hospitalName, km: ltr(kilometres(ride.distanceKm)) })}{' '}
                 {view.me.role === 'DONOR' && (
                   <Link to={`/rides/${ride.id}`} className="font-medium text-blue-800 underline">
-                    Ride {ride.number}
+                    {t('Ride {number}', { number: ltr(ride.number) })}
                   </Link>
                 )}
               </p>
@@ -343,13 +351,13 @@ function Rides({ view, act }: { view: LiveView; act: (path: string, body?: objec
             {ride.can.cancel && (
               <Button
                 variant="secondary"
-                aria-label={`Cancel the ride for ${ride.donorName === 'You' ? 'you' : ride.donorName}`}
+                aria-label={ride.donorName === 'You' ? t('Cancel the ride for you') : t('Cancel the ride for {name}', { name: ride.donorName })}
                 onClick={() => {
                   setError('');
                   act(`/rides/${ride.id}/cancel`).catch((e) => setError(errorMessage(e)));
                 }}
               >
-                Cancel ride
+                {t('Cancel ride')}
               </Button>
             )}
           </li>
@@ -363,21 +371,21 @@ function Rides({ view, act }: { view: LiveView; act: (path: string, body?: objec
 
 function whereText(person: LivePerson, view: LiveView): string {
   const hospital = view.places.find((place) => place.kind === 'HOSPITAL');
-  const far = hospital ? `${distanceText(distanceKm(person.point, hospital.point))} from the hospital` : 'on the map';
-  const sure = person.accuracy !== null && person.accuracy > 150 ? `, give or take ${distanceText(person.accuracy / 1000)}` : '';
-  return `${far}${sure}, ${person.stale ? 'last seen' : 'updated'} ${secondsAgo(person.updatedAt)}`;
+  const far = hospital ? t('{distance} from the hospital', { distance: distanceText(distanceKm(person.point, hospital.point)) }) : t('on the map');
+  const sure = person.accuracy !== null && person.accuracy > 150 ? `, ${t('give or take {distance}', { distance: distanceText(person.accuracy / 1000) })}` : '';
+  return `${far}${sure}, ${person.stale ? t('last seen {ago}', { ago: secondsAgo(person.updatedAt) }) : t('updated {ago}', { ago: secondsAgo(person.updatedAt) })}`;
 }
 
 function WhoIsWhere({ view }: { view: LiveView }) {
   return (
     <div>
-      <h3 className="font-semibold text-slate-950">Who is where</h3>
-      <ul className="mt-2 space-y-1.5 text-slate-800" aria-label="Who is where">
+      <h3 className="font-semibold text-slate-950">{t('Who is where')}</h3>
+      <ul className="mt-2 space-y-1.5 text-slate-800" aria-label={t('Who is where')}>
         {view.places.map((place) => (
           <li key={`${place.kind}-${place.name}`} className="flex gap-2">
             <span aria-hidden="true" className={`mt-1.5 h-3 w-3 shrink-0 rounded-sm ${place.kind === 'HOSPITAL' ? 'bg-brand-600' : 'border-2 border-brand-600 bg-white'}`} />
             <span>
-              <span className="font-medium text-slate-950">{place.name}</span>, {place.kind === 'HOSPITAL' ? 'the hospital of this request' : 'PCBB donation centre'}
+              <bdi className="font-medium text-slate-950">{place.name}</bdi>, {place.kind === 'HOSPITAL' ? t('the hospital of this request') : t('PCBB donation centre')}
             </span>
           </li>
         ))}
@@ -385,8 +393,8 @@ function WhoIsWhere({ view }: { view: LiveView }) {
           <li key={person.key} className={`flex gap-2 ${person.stale ? 'text-slate-600' : ''}`}>
             <span aria-hidden="true" className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${person.kind === 'DONOR' ? 'bg-blue-700' : 'bg-emerald-700'}`} />
             <span>
-              <span className="font-medium text-slate-950">{person.label}</span>
-              {person.isMe ? '' : person.kind === 'DONOR' ? ', donor' : ''}: {whereText(person, view)}
+              <bdi className="font-medium text-slate-950">{person.label === 'You' ? t('You') : person.label}</bdi>
+              {person.isMe ? '' : person.kind === 'DONOR' ? `, ${t('donor')}` : ''}: {whereText(person, view)}
             </span>
           </li>
         ))}
@@ -398,19 +406,19 @@ function WhoIsWhere({ view }: { view: LiveView }) {
               <li key={ride.id} className="flex gap-2">
                 <span aria-hidden="true" className="mt-1.5 h-3 w-3 shrink-0 rotate-45 fixed-colours bg-slate-900" />
                 <span>
-                  <span className="font-medium text-slate-950">{ride.partner.name} driver</span>
-                  {hospital ? `: ${distanceText(distanceKm(ride.driverPoint!, hospital.point))} from the hospital` : ''}
+                  <span className="font-medium text-slate-950">{t('{company} driver', { company: ride.partner.name })}</span>
+                  {hospital ? `: ${t('{distance} from the hospital', { distance: distanceText(distanceKm(ride.driverPoint!, hospital.point)) })}` : ''}
                 </span>
               </li>
             );
           })}
       </ul>
-      {view.people.length === 0 && <p className="mt-2 text-slate-700">Nobody is sharing a location yet.</p>}
+      {view.people.length === 0 && <p className="mt-2 text-slate-700">{t('Nobody is sharing a location yet.')}</p>}
       {view.places.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">{view.appeal.city} is not on the PCBB map yet, so the hospital is not shown and rides are not offered.</p>
+        <p className="mt-2 text-sm text-slate-600">{t('{city} is not on the PCBB map yet, so the hospital is not shown and rides are not offered.', { city: view.appeal.city })}</p>
       ) : (
         <p className="mt-2 text-sm text-slate-600">
-          <strong className="font-semibold text-slate-800">Demo.</strong> The hospitals and centres are made up, so their spots on the map are approximate.
+          <strong className="font-semibold text-slate-800">{t('Demo.')}</strong> {t('The hospitals and centres are made up, so their spots on the map are approximate.')}
         </p>
       )}
     </div>
@@ -470,14 +478,14 @@ export function LivePanel({ appealId }: { appealId: string }) {
       <div>
         <h2 id="live-title" className="flex items-center gap-2 text-lg font-semibold text-slate-950">
           <MapPinned className="h-5 w-5 text-brand-700" aria-hidden="true" />
-          Live map
+          {t('Live map')}
         </h2>
         <p className="mt-1 text-slate-700">
           {view.me.role === 'DONOR'
-            ? 'See where the hospital and the person who asked are, and let them see you coming.'
+            ? t('See where the hospital and the person who asked are, and let them see you coming.')
             : view.me.role === 'OWNER'
-              ? 'See where the donors who offered are, and send a ride to bring one in.'
-              : 'Where the people in this request are right now. Blood bank staff can look but do not share.'}
+              ? t('See where the donors who offered are, and send a ride to bring one in.')
+              : t('Where the people in this request are right now. Blood bank staff can look but do not share.')}
         </p>
       </div>
 
@@ -485,14 +493,13 @@ export function LivePanel({ appealId }: { appealId: string }) {
       {view.me.canShare && <ShareControl view={view} sharing={sharing} />}
 
       {mapOn ? (
-        <Suspense fallback={<p className="text-slate-600">Loading the map…</p>}>
+        <Suspense fallback={<p className="text-slate-600">{t('Loading the map…')}</p>}>
           <LiveMap pins={pins} />
         </Suspense>
       ) : (
         <div className="rounded-xl bg-slate-100 p-4 sm:p-5">
           <p className="text-sm text-slate-800">
-            The street map is drawn with pictures from OpenStreetMap, a separate website. When you open it, OpenStreetMap sees your internet address and
-            roughly which area you are looking at. It is never told where anyone is. The list below works without it.
+            {t('The street map is drawn with pictures from OpenStreetMap, a separate website. When you open it, OpenStreetMap sees your internet address and roughly which area you are looking at. It is never told where anyone is. The list below works without it.')}
           </p>
           <Button
             variant="secondary"
@@ -502,7 +509,7 @@ export function LivePanel({ appealId }: { appealId: string }) {
               setMapOn(true);
             }}
           >
-            Show the street map
+            {t('Show the street map')}
           </Button>
         </div>
       )}
@@ -512,12 +519,12 @@ export function LivePanel({ appealId }: { appealId: string }) {
 
       {view.me.role === 'DONOR' && view.me.offerId && view.me.canBookRide && (view.me.rideOptions?.length ?? 0) > 0 && (
         <div>
-          <h3 className="font-semibold text-slate-950">A free ride to the hospital</h3>
+          <h3 className="font-semibold text-slate-950">{t('A free ride to the hospital')}</h3>
           <BookRide
             options={view.me.rideOptions!}
             partners={view.partners}
-            title="From where you are now. Choose a ride:"
-            button="Book my ride"
+            title={t('From where you are now. Choose a ride:')}
+            button={t('Book my ride')}
             onBook={(partner) => act(`/offers/${view.me.offerId}/ride`, { partner })}
           />
         </div>
@@ -525,7 +532,7 @@ export function LivePanel({ appealId }: { appealId: string }) {
 
       {view.me.role === 'OWNER' && waiting.length > 0 && (
         <div>
-          <h3 className="font-semibold text-slate-950">Send a ride for a donor</h3>
+          <h3 className="font-semibold text-slate-950">{t('Send a ride for a donor')}</h3>
           <ul className="mt-2 divide-y divide-slate-200 border-y border-slate-200">
             {waiting.map((donor) => (
               <li key={donor.offerId} className="py-3">
@@ -534,8 +541,8 @@ export function LivePanel({ appealId }: { appealId: string }) {
                   <BookRide
                     options={donor.rideOptions}
                     partners={view.partners}
-                    title={`From where ${donor.name} is now, to ${view.appeal.hospitalName}. Choose a ride:`}
-                    button={`Send the ride for ${donor.name}`}
+                    title={t('From where {name} is now, to {hospital}. Choose a ride:', { name: donor.name, hospital: view.appeal.hospitalName })}
+                    button={t('Send the ride for {name}', { name: donor.name })}
                     onBook={(partner) => act(`/offers/${donor.offerId}/ride`, { partner })}
                   />
                 ) : (

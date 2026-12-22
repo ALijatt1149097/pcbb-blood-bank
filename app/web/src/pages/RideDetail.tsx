@@ -3,6 +3,8 @@
 //
 // While a ride is under way the screen asks the server for news every few
 // seconds, so the donor can watch it without touching anything.
+import { ltr } from '../lib/compatibility';
+import { rich, t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
@@ -22,18 +24,18 @@ function nextStep(ride: Ride): string {
   switch (ride.status) {
     case 'BOOKED':
       return new Date(ride.pickupAt).getTime() - Date.now() > 2 * 60 * 1000
-        ? `A driver is found shortly before ${formatDateTime(ride.pickupAt)}. You can close this page and come back.`
-        : 'This usually takes a few moments.';
+        ? t('A driver is found shortly before {when}. You can close this page and come back.', { when: formatDateTime(ride.pickupAt) })
+        : t('This usually takes a few moments.');
     case 'DRIVER_ASSIGNED':
-      return toCentre ? 'Please be ready at the door.' : 'Please wait at the entrance of the centre.';
+      return toCentre ? t('Please be ready at the door.') : t('Please wait at the entrance of the centre.');
     case 'ARRIVED':
-      return `Look for the ${ride.driver?.vehicle ?? 'vehicle'} with the number plate ${ride.driver?.plate ?? ''}.`;
+      return t('Look for the {vehicle} with the number plate {plate}.', { vehicle: ride.driver?.vehicle ?? t('vehicle'), plate: ltr(ride.driver?.plate ?? '') });
     case 'ON_TRIP':
-      return `About ${ride.minutes} minutes on a real road.`;
+      return t('About {n} minutes on a real road.', { n: ride.minutes });
     case 'COMPLETED':
-      return toCentre ? 'Thank you for coming to donate. The staff at the desk are expecting you.' : 'Thank you for donating. Rest, and drink plenty of water today.';
+      return toCentre ? t('Thank you for coming to donate. The staff at the desk are expecting you.') : t('Thank you for donating. Rest, and drink plenty of water today.');
     case 'CANCELLED':
-      return 'Nothing was charged. You can book another ride whenever you like.';
+      return t('Nothing was charged. You can book another ride whenever you like.');
   }
 }
 
@@ -64,13 +66,13 @@ export function RideDetail() {
         <Alert>{error}</Alert>
         <p className="mt-4">
           <Link to="/rides" className="font-medium text-blue-800 underline">
-            Back to rides
+            {t('Back to rides')}
           </Link>
         </p>
       </>
     );
   }
-  if (!ride) return <p className="text-slate-600">Loading…</p>;
+  if (!ride) return <p className="text-slate-600">{t('Loading…')}</p>;
 
   async function cancel() {
     setProblem('');
@@ -87,21 +89,23 @@ export function RideDetail() {
   }
 
   const toCentre = ride.direction === 'TO_CENTRE';
-  const doorstep = ride.address ?? 'Hidden for your role';
-  const headline = isDonor ? rideHeadline(ride) : `${DIRECTION_LABELS[ride.direction]}${ride.donor ? `, ${ride.donor.fullName}` : ''}`;
+  const doorstep = ride.address ?? t('Hidden for your role');
+  const headline = isDonor ? rideHeadline(ride) : `${t(DIRECTION_LABELS[ride.direction])}${ride.donor ? `, ${ride.donor.fullName}` : ''}`;
   const arrivedToDonate = ride.status === 'COMPLETED' && toCentre;
 
   return (
     <>
       <p className="mb-2 text-sm">
         <Link to="/rides" className="font-medium text-blue-800 underline">
-          ← Rides
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('Rides')}
         </Link>
       </p>
-      <PageTitle title={`Ride ${ride.number}`} tabTitle="Ride" />
+      <PageTitle title={t('Ride {number}', { number: ltr(ride.number) })} tabTitle={t('Ride')} />
 
       <div className="space-y-6">
-        {justBooked && ride.status === 'BOOKED' && <Alert kind="success">Ride booked. There is nothing to pay.</Alert>}
+        {justBooked && ride.status === 'BOOKED' && <Alert kind="success">{t('Ride booked. There is nothing to pay.')}</Alert>}
 
         <section aria-labelledby="ride-now" className="rounded-2xl border border-slate-200 bg-white p-6">
           {/* Read out when it changes, so the ride can be followed without looking. */}
@@ -119,10 +123,10 @@ export function RideDetail() {
               </span>
               <div>
                 <p className="font-semibold">
-                  {ride.driver.name} <span className="font-normal text-slate-700">is {isDonor ? 'your' : 'the'} driver</span>
+                  {rich(isDonor ? '{name} is your driver' : '{name} is the driver', { name: <bdi>{ride.driver.name}</bdi> })}
                 </p>
                 <p className="text-slate-700">
-                  {ride.driver.vehicle} · <span className="font-mono font-semibold tracking-wide text-slate-900">{ride.driver.plate}</span>
+                  <bdi>{ride.driver.vehicle}</bdi> · <bdi className="font-mono font-semibold tracking-wide text-slate-900">{ride.driver.plate}</bdi>
                 </p>
               </div>
             </div>
@@ -133,8 +137,7 @@ export function RideDetail() {
           </div>
           {live && (
             <p className="mt-5 text-sm text-slate-600">
-              This page keeps itself up to date. Time is sped up in the demo: a whole ride plays in about {Math.round(ride.simulatedSeconds / 10) * 10}{' '}
-              seconds.
+              {t('This page keeps itself up to date. Time is sped up in the demo: a whole ride plays in about {n} seconds.', { n: Math.round(ride.simulatedSeconds / 10) * 10 })}
             </p>
           )}
         </section>
@@ -142,42 +145,44 @@ export function RideDetail() {
         {arrivedToDonate && canBookRides(user.role) && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-green-300 bg-green-50 px-6 py-4">
             <p className="text-green-900">
-              <strong>Done donating?</strong> The ride home is free too.
+              <strong>{t('Done donating?')}</strong> {t('The ride home is free too.')}
             </p>
-            <ButtonLink to={isDonor ? '/rides/new' : `/rides/new?donor=${ride.donor?.id ?? ''}`}>Book the ride home</ButtonLink>
+            <ButtonLink to={isDonor ? '/rides/new' : `/rides/new?donor=${ride.donor?.id ?? ''}`}>{t('Book the ride home')}</ButtonLink>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card title="The trip">
+          <Card title={t('The trip')}>
             <TripRoute toCentre={toCentre} doorstep={doorstep} centre={ride.centre} />
             <div className="mt-5 border-t border-slate-200 pt-4">
               <Facts
                 rows={[
-                  ['Pickup', formatDateTime(ride.pickupAt)],
-                  ['Ride', `${ride.partner.vehicleLabel}, ${ride.partner.name} (simulated)`],
-                  ['Distance', `${kilometres(ride.distanceKm)}, about ${ride.minutes} minutes`],
-                  ['Fare', ride.status === 'CANCELLED' ? 'Nothing charged' : `${rupees(ride.fareRupees)}, paid by PCBB`],
-                  ['Booked', `${formatDateTime(ride.createdAt)}${ride.bookedByStaff ? ', by blood bank staff' : ''}`],
+                  [t('Pickup'), formatDateTime(ride.pickupAt)],
+                  [t('Ride'), t('{vehicle}, {company} (simulated)', { vehicle: t(ride.partner.vehicleLabel), company: ride.partner.name })],
+                  [t('Distance'), t('{km}, about {n} minutes', { km: ltr(kilometres(ride.distanceKm)), n: ride.minutes })],
+                  [t('Fare'), ride.status === 'CANCELLED' ? t('Nothing charged') : t('{amount}, paid by PCBB', { amount: ltr(rupees(ride.fareRupees)) })],
+                  [t('Booked'), ride.bookedByStaff ? t('{when}, by blood bank staff', { when: formatDateTime(ride.createdAt) }) : formatDateTime(ride.createdAt)],
                 ]}
               />
             </div>
           </Card>
 
           <div className="space-y-6">
-            <Card title="What the ride company was told">
-              <ul className="list-disc space-y-1 pl-5 text-sm">
+            <Card title={t('What the ride company was told')}>
+              <ul className="list-disc space-y-1 ps-5 text-sm">
                 {ride.sharedWithPartner.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{t(item)}</li>
                 ))}
               </ul>
               <p className="mt-3 text-sm text-slate-700">
-                Nothing else. The driver is not told the CNIC, the blood group or anything about {isDonor ? 'your' : "the donor's"} health.
+                {isDonor
+                  ? t('Nothing else. The driver is not told the CNIC, the blood group or anything about your health.')
+                  : t("Nothing else. The driver is not told the CNIC, the blood group or anything about the donor's health.")}
               </p>
             </Card>
 
             {ride.can.cancel && (
-              <Card title="Change of plan?">
+              <Card title={t('Change of plan?')}>
                 {problem && (
                   <div className="mb-3">
                     <Alert>{problem}</Alert>
@@ -185,23 +190,23 @@ export function RideDetail() {
                 )}
                 {confirming ? (
                   <div>
-                    <p className="font-medium">Cancel this ride?</p>
-                    <p className="mt-1 text-sm text-slate-700">{ride.driver ? 'The driver is told at once. ' : ''}Nothing is charged.</p>
+                    <p className="font-medium">{t('Cancel this ride?')}</p>
+                    <p className="mt-1 text-sm text-slate-700">{ride.driver ? `${t('The driver is told at once.')} ` : ''}{t('Nothing is charged.')}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Button type="button" disabled={busy} onClick={cancel}>
-                        {busy ? 'Cancelling…' : 'Yes, cancel the ride'}
+                        {busy ? t('Cancelling…') : t('Yes, cancel the ride')}
                       </Button>
                       <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-                        Keep the ride
+                        {t('Keep the ride')}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <p className="text-sm text-slate-700">The ride can be cancelled until the trip starts. Nothing is charged.</p>
+                    <p className="text-sm text-slate-700">{t('The ride can be cancelled until the trip starts. Nothing is charged.')}</p>
                     <div className="mt-3">
                       <Button type="button" variant="secondary" onClick={() => setConfirming(true)}>
-                        Cancel this ride
+                        {t('Cancel this ride')}
                       </Button>
                     </div>
                   </>

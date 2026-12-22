@@ -786,10 +786,7 @@ export function AppealPage() {
 
             {/* Where everyone in this request is right now. Only for the people in it. */}
             {open && user && viewer && (viewer.isOwner || viewer.offer?.status === 'OFFERED' || user.role === 'BANK_STAFF' || user.role === 'SUPER_ADMIN') && (
-              // The live map is still in English (it goes with the ride screens), so it is marked as English and kept left to right.
-              <div lang="en" dir="ltr" className="text-start">
-                <LivePanel key={`${appeal.id}-${viewer.offer?.status ?? ''}`} appealId={appeal.id} />
-              </div>
+              <LivePanel key={`${appeal.id}-${viewer.offer?.status ?? ''}`} appealId={appeal.id} />
             )}
 
             {givers.length > 0 && (
