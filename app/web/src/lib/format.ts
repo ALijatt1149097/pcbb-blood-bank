@@ -1,4 +1,8 @@
 // Small helpers for showing and checking values the same way on every screen.
+import { msg, screenLang } from './i18n';
+
+/** Dates use Urdu month names in Urdu, with the same digits as in English (0-9), as Pakistani forms and cards do. */
+export const dateLocale = () => (screenLang() === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB');
 
 /** Adds the dashes while typing: 3520212345671 becomes 35202-1234567-1. */
 export function formatCnic(value: string): string {
@@ -19,7 +23,7 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return '–';
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return date.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 /** 2026-12-22T06:24:00Z becomes 22 Dec 2026, 11:24, in the reader's own time zone. */
@@ -27,7 +31,7 @@ export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '–';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 /** How long a bag may still be used, in words. */
@@ -46,8 +50,8 @@ export const bags = (count: number): string => `${count} ${count === 1 ? 'bag' :
  */
 export function passwordChecks(password: string) {
   return [
-    { label: 'At least 10 characters', ok: password.length >= 10 },
-    { label: 'At least one letter', ok: /\p{L}/u.test(password) },
-    { label: 'At least one number', ok: /\d/.test(password) },
+    { label: msg('At least 10 characters'), ok: password.length >= 10 },
+    { label: msg('At least one letter'), ok: /\p{L}/u.test(password) },
+    { label: msg('At least one number'), ok: /\d/.test(password) },
   ];
 }

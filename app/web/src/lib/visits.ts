@@ -2,12 +2,13 @@
 // and the calendar file a donor can save.
 import type { Visit } from '../api';
 import { FULL_NAME } from './brand';
+import { dateLocale } from './format';
 
 const asDate = (day: string): Date => new Date(`${day.slice(0, 10)}T00:00:00Z`);
 // Some browsers put a comma after the weekday ("Thursday, 24 December") and some do not. It is taken
 // out, so everyone reads the same words.
 const words = (day: string, options: Intl.DateTimeFormatOptions): string =>
-  asDate(day).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' }).replace(/,/g, '');
+  asDate(day).toLocaleDateString(dateLocale(), { ...options, timeZone: 'UTC' }).replace(/[,،]/g, '');
 
 /** 10:30 becomes 10:30 am, 13:00 becomes 1:00 pm. The 12-hour clock is the one people here use. */
 export function timeText(slot: string): string {

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { errorMessage } from '../api';
@@ -35,13 +36,13 @@ export function Login() {
   }
 
   return (
-    <AuthShell title="Sign in" subtitle="Use your login ID and password">
+    <AuthShell title={t('Sign in')} subtitle={t('Use your login ID and password')}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        {arrived.notice && !error && <Alert kind="success">{arrived.notice}</Alert>}
+        {arrived.notice && !error && <Alert kind="success">{t(arrived.notice)}</Alert>}
         {error ? <Alert>{error}</Alert> : <GoogleNote />}
         <Field
           id="email"
-          label="Login ID (your email)"
+          label={t('Login ID (your email)')}
           type="email"
           autoComplete="username"
           required
@@ -50,33 +51,33 @@ export function Login() {
         />
         <PasswordField
           id="password"
-          label="Password"
+          label={t('Password')}
           autoComplete="current-password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <Button type="submit" disabled={busy} className="w-full">
-          {busy ? 'Signing in…' : 'Sign in'}
+          {busy ? t('Signing in…') : t('Sign in')}
         </Button>
       </form>
       <GoogleSignIn status={google} next={next} />
       <div className="mt-6 space-y-2 border-t border-slate-200 pt-4 text-center text-sm">
         <p>
           <Link to="/recover" className="font-medium text-blue-800 underline">
-            Forgot password or login ID?
+            {t('Forgot password or login ID?')}
           </Link>
         </p>
         <p>
-          Staff with a one-time code?{' '}
+          {t('Staff with a one-time code?')}{' '}
           <Link to="/set-password" className="font-medium text-blue-800 underline">
-            Set your password with a code
+            {t('Set your password with a code')}
           </Link>
         </p>
         <p>
-          New here?{' '}
+          {t('New here?')}{' '}
           <Link to="/register" className="font-medium text-blue-800 underline">
-            Create an account
+            {t('Create an account')}
           </Link>
         </p>
       </div>

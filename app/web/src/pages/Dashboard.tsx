@@ -14,6 +14,7 @@ import { isPartnerShop } from '../lib/care';
 import { DonorShortcuts } from '../components/visits';
 import { ForecastNotice } from '../components/ForecastNotice';
 import { useLoad } from '../lib/hooks';
+import { rich, t } from '../lib/i18n';
 import { canSeeForecast } from '../lib/outreach';
 
 interface Stats {
@@ -34,9 +35,9 @@ function MyRecord() {
   }, []);
 
   if (error) return <Alert>{error}</Alert>;
-  if (!info) return <p className="text-slate-600">Loading your record…</p>;
+  if (!info) return <p className="text-slate-600">{t('Loading your record…')}</p>;
   if (!info.donor) {
-    return <Alert kind="info">There is no donor record linked to this account yet.</Alert>;
+    return <Alert kind="info">{t('There is no donor record linked to this account yet.')}</Alert>;
   }
   return (
     <div className="space-y-6">
@@ -45,17 +46,19 @@ function MyRecord() {
       <MyCare />
       <DonorShortcuts />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <Card title="Your donor record">
+        <Card title={t('Your donor record')}>
           <DonorFacts donor={info.donor} />
           <p className="mt-4 text-sm text-slate-600">
-            Something wrong? Your mobile number can be changed under{' '}
-            <Link to="/account" className="font-medium text-blue-800 underline">
-              My account
-            </Link>
-            . For anything else, ask the blood bank staff.
+            {rich('Something wrong? Your mobile number can be changed under {link}. For anything else, ask the blood bank staff.', {
+              link: (
+                <Link to="/account" className="font-medium text-blue-800 underline">
+                  {t('My account')}
+                </Link>
+              ),
+            })}
           </p>
         </Card>
-        <Card title={`Your donations (${info.donations.length})`}>
+        <Card title={t('Your donations ({n})', { n: info.donations.length })}>
           <DonationTable donations={info.donations} />
         </Card>
       </div>
@@ -86,7 +89,7 @@ export function Dashboard() {
 
   return (
     <>
-      <PageTitle title={`Welcome, ${user.fullName}`} tabTitle={role === 'DONOR' ? 'My record' : 'Dashboard'}>
+      <PageTitle title={t('Welcome, {name}', { name: user.fullName })} tabTitle={role === 'DONOR' ? t('My record') : t('Dashboard')}>
         {canRegisterDonors(role) && <ButtonLink to="/donors/new">Register a donor</ButtonLink>}
         {isHospital && <ButtonLink to="/requests/new">Request blood</ButtonLink>}
       </PageTitle>

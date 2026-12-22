@@ -1,6 +1,8 @@
 // Small helper for calling the API. Every screen uses this instead of
 // calling fetch directly, so errors are handled the same way everywhere.
 
+import { msg, t } from './lib/i18n';
+
 export type Role = 'SUPER_ADMIN' | 'BANK_STAFF' | 'HOSPITAL_STAFF' | 'LAB_TECH' | 'DONOR' | 'AUDITOR' | 'PARTNER_SHOP';
 
 export interface User {
@@ -389,13 +391,13 @@ export interface Page<T> {
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
-  SUPER_ADMIN: 'Super admin',
-  BANK_STAFF: 'Blood bank staff',
-  HOSPITAL_STAFF: 'Hospital staff',
-  LAB_TECH: 'Lab technician',
-  DONOR: 'Donor',
-  AUDITOR: 'Auditor',
-  PARTNER_SHOP: 'Partner shop',
+  SUPER_ADMIN: msg('Super admin'),
+  BANK_STAFF: msg('Blood bank staff'),
+  HOSPITAL_STAFF: msg('Hospital staff'),
+  LAB_TECH: msg('Lab technician'),
+  DONOR: msg('Donor'),
+  AUDITOR: msg('Auditor'),
+  PARTNER_SHOP: msg('Partner shop'),
 };
 
 export class ApiError extends Error {
@@ -410,7 +412,7 @@ export class ApiError extends Error {
 }
 
 /** The message to show for anything a call to the API can throw. */
-export const errorMessage = (e: unknown): string => (e instanceof ApiError ? e.message : 'Something went wrong');
+export const errorMessage = (e: unknown): string => t(e instanceof ApiError ? e.message : 'Something went wrong');
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let response: Response;
@@ -422,7 +424,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
       credentials: 'same-origin', // send the session cookie
     });
   } catch {
-    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again');
+    throw new ApiError(0, msg('Cannot reach the server. Check your connection and try again'));
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({}));

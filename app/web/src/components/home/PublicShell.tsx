@@ -2,6 +2,8 @@
 // that this is a demonstration, the bar at the top and the footer. A page
 // puts its own content inside.
 import type { ReactNode } from 'react';
+import { contentLanguage, EnglishOnlyNote, tc } from '../../lib/i18n';
+import { Container } from './parts';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader, type PublicPage } from './SiteHeader';
 
@@ -11,16 +13,19 @@ export function PublicShell({ page, children }: { page: PublicPage; children: Re
     <div className="bg-white">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:shadow-lg"
       >
-        Skip to content
+        {tc('Skip to content')}
       </a>
       {/* Said first and plainly, so nobody mistakes the demonstration for a real service. */}
-      <aside aria-label="Demo notice" className="bg-slate-950 px-4 py-1.5 text-center text-sm text-slate-200">
-        <strong className="font-semibold text-white">Demo system.</strong> The organisation, people and records are all made up.
+      <aside aria-label={tc('Demo notice')} className="bg-slate-950 px-4 py-1.5 text-center text-sm text-slate-200">
+        <strong className="font-semibold text-white">{tc('Demo system.')}</strong> {tc('The organisation, people and records are all made up.')}
       </aside>
       <SiteHeader page={page} />
-      <main id="main" tabIndex={-1} className="outline-none">
+      <main id="main" tabIndex={-1} className="outline-none" {...contentLanguage()}>
+        <Container className="pt-4 empty:hidden">
+          <EnglishOnlyNote />
+        </Container>
         {children}
       </main>
       <SiteFooter page={page} />

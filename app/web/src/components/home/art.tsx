@@ -49,7 +49,7 @@ const layer = 'absolute inset-0 h-full w-full';
 
 export function DropCluster({ className = '' }: { className?: string }) {
   return (
-    <div className={`relative aspect-[524/520] ${className}`} aria-hidden="true">
+    <div dir="ltr" className={`relative aspect-[524/520] ${className}`} aria-hidden="true">
       {/* A soft glow and three fine rings, so the drops read as one group. These stay still. */}
       <svg viewBox={VIEW} className={layer} focusable="false">
         <defs>
