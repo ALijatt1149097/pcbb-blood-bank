@@ -151,6 +151,18 @@ A hospital sees only its own requests. The API adds "and the hospital is yours" 
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](software-engineering/STOCK-AND-REQUESTS.md).
 
+## Appointments, the donor card and rewards
+
+A donor books a visit under **Appointments**: a centre, a day and a half-hour time (`app/web/src/pages/AppointmentNew.tsx`). The screen shows how many places are free before anything is chosen. Each time has four chairs, and the database itself refuses to give the same chair twice, so a time can never be overbooked, even when two people press "Book" in the same instant.
+
+Under **My card** the donor has a QR code. Inside it is a random card number and a signature that only the server can make. There is no name and no CNIC in it. At the **Desk** screen staff scan it with a camera or a handheld scanner, see the donor's record and check them in. The code is drawn and read inside the browser, with no other website involved.
+
+Under **Rewards** the donor sees points (100 for a donation, 20 more for a visit that was booked and kept), a level, badges and a certificate to print. None of that is stored: it is worked out from the donation records each time, so it can never disagree with them.
+
+A visit closes by itself. When staff record a donation, the visit of that day becomes "gave blood". When the day passes without one, it becomes "missed". There is no nightly job.
+
+The rules, the security decisions and the tests are in [`docs/software-engineering/APPOINTMENTS-CARD-REWARDS.md`](software-engineering/APPOINTMENTS-CARD-REWARDS.md).
+
 ## How personal data is protected
 
 A CNIC, a phone number and an address are personal data. If the database were copied by an attacker, we do not want them readable. So before saving, the API **encrypts** them: it scrambles them with a secret key that is kept outside the database. In the tables these columns end in `Enc`, and they look like `v1.vQRy_H-CcJ…`.

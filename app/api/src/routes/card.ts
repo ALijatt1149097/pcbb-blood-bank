@@ -46,6 +46,8 @@ async function ownDonor(userId: string): Promise<Donor> {
  */
 async function cardView(card: DonorCard, donor: Donor) {
   const rewards = await rewardsFor(donor.id);
+  // A person can have given blood before their record was entered here, so the earlier of the two years counts.
+  const firstYear = Math.min(donor.createdAt.getUTCFullYear(), ...(rewards?.history ?? []).map((line) => new Date(line.on).getUTCFullYear()));
   return {
     code: cardCode(card.id),
     reference: cardReference(card.id),
@@ -55,7 +57,7 @@ async function cardView(card: DonorCard, donor: Donor) {
       fullName: donor.fullName,
       bloodGroup: donor.bloodGroup,
       city: donor.city,
-      donorSince: donor.createdAt.getUTCFullYear(),
+      donorSince: firstYear,
       donations: rewards?.donations ?? 0,
       level: rewards?.level.name ?? null,
     },
