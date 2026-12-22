@@ -7,6 +7,9 @@ import { config } from './config.js';
 import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
 import { donorsRouter } from './routes/donors.js';
+import { drivesRouter } from './routes/drives.js';
+import { forecastRouter } from './routes/forecast.js';
+import { mapRouter } from './routes/map.js';
 import { publicRouter } from './routes/public.js';
 import { requestsRouter } from './routes/requests.js';
 import { stockRouter } from './routes/stock.js';
@@ -30,6 +33,10 @@ export function createApp() {
   app.use('/api/donors', donorsRouter);
   app.use('/api/stock', stockRouter);
   app.use('/api/requests', requestsRouter);
+  // Blood drives and the map have a part anyone may read, and say so route by route.
+  app.use('/api/drives', drivesRouter);
+  app.use('/api/map', mapRouter);
+  app.use('/api/forecast', forecastRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
