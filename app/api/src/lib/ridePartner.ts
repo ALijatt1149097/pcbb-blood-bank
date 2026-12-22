@@ -80,7 +80,11 @@ export interface Quote {
 
 /** "What would this trip cost?" One answer per partner, cheapest first. */
 export function quote(address: string, centreId: string): Quote[] {
-  const km = distanceKm(address, centreId);
+  return quoteForKm(distanceKm(address, centreId));
+}
+
+/** Prices for a trip of a known length: used when both ends are points on a map. */
+export function quoteForKm(km: number): Quote[] {
   return RIDE_PARTNERS.map((partner) => ({
     partner: partner.id,
     distanceKm: km,
@@ -178,4 +182,30 @@ export function track(booking: Booking, now: Date = new Date()): Tracking {
 /** How long a whole simulated ride takes from the search for a driver to the drop-off, in seconds. */
 export function simulatedSeconds(booking: Pick<Booking, 'partnerRef' | 'distanceKm'>): number {
   return FIND_DRIVER_SECONDS + toPickupSeconds(booking.partnerRef) + BOARDING_SECONDS + tripSeconds(booking.distanceKm);
+}
+
+/**
+ * How far along the ride is, for drawing the driver on a map.
+ *   leg       'TO_PICKUP' while the driver comes to the donor, 'TRIP' while
+ *             the donor is on board, null before a driver is found.
+ *   fraction  0 at the start of that leg, 1 at its end.
+ */
+export function progress(booking: Booking, now: Date = new Date()): { status: Tracking['status']; leg: 'TO_PICKUP' | 'TRIP' | null; fraction: number } {
+  const approach = toPickupSeconds(booking.partnerRef);
+  const searchFrom = Math.max(booking.bookedAt.getTime(), booking.pickupAt.getTime() - (FIND_DRIVER_SECONDS + approach) * 1000);
+  const seconds = (now.getTime() - searchFrom) / 1000;
+  const { status } = track(booking, now);
+  const within = (from: number, length: number): number => Math.min(1, Math.max(0, (seconds - from) / length));
+  switch (status) {
+    case 'BOOKED':
+      return { status, leg: null, fraction: 0 };
+    case 'DRIVER_ASSIGNED':
+      return { status, leg: 'TO_PICKUP', fraction: within(FIND_DRIVER_SECONDS, approach) };
+    case 'ARRIVED':
+      return { status, leg: 'TO_PICKUP', fraction: 1 };
+    case 'ON_TRIP':
+      return { status, leg: 'TRIP', fraction: within(FIND_DRIVER_SECONDS + approach + BOARDING_SECONDS, tripSeconds(booking.distanceKm)) };
+    case 'COMPLETED':
+      return { status, leg: 'TRIP', fraction: 1 };
+  }
 }

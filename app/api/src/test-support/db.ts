@@ -30,6 +30,10 @@ export async function emptySupply(): Promise<void> {
 
 /** Removes every public appeal with its offers and reports. An appeal can point at a request, so it goes first. */
 export async function emptyAppeals(): Promise<void> {
+  // Live positions and the rides sent for an offer point at appeals and offers.
+  await prisma.livePosition.deleteMany();
+  await prisma.rideEvent.deleteMany({ where: { ride: { offerId: { not: null } } } });
+  await prisma.ride.deleteMany({ where: { offerId: { not: null } } });
   await prisma.appealCheck.deleteMany();
   await prisma.appealReport.deleteMany();
   await prisma.appealOffer.deleteMany();
