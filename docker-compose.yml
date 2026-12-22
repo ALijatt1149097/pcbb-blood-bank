@@ -44,6 +44,11 @@ services:
       # Plain HTTP on localhost: allow the login cookie without HTTPS.
       # The cloud deployment sets NODE_ENV=production instead.
       NODE_ENV: development
+      # The address you open in the browser. Google sends people back to it.
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      # "Continue with Google". Optional: leave both empty and the button is not shown.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     # Encrypt data left by an older version (if any), create or update the
     # tables, then start the server.
     command: sh -c "node dist/prepare-db.js && npx prisma db push --skip-generate && node dist/server.js"

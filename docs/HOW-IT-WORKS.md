@@ -213,6 +213,7 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/api/src/lib/credentials.ts` | Password rules, recovery codes |
 | `app/api/src/lib/rules.ts` | Who may donate and how often, how long a bag keeps, the limits on a request |
 | `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
+| `app/api/src/routes/google.ts`, `lib/google.ts` | "Continue with Google": optional second way to sign in. See `docs/network-security/GOOGLE-SIGN-IN.md` |
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts`, `seed-supply.ts` | Create the demo data: accounts and donors, then stock and requests |
 | `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts` | Automated tests of the API |
