@@ -144,6 +144,11 @@ model Donor {
   donations   Donation[]
   createdAt   DateTime   @default(now())
 
+  // Invites, university and updates: see the Community models at the end.
+  community   CommunityProfile?
+  invitesSent Referral[]        @relation("ReferralInviter")
+  invitedBy   Referral?         @relation("ReferralInvitee")
+
   @@index([bloodGroup])
   @@index([fullName])
 }
@@ -423,4 +428,45 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ---------------------------------------------------------------- Community
+//
+// What a donor adds on top of their record to take part in invites and the
+// university leaderboard. One row per donor, made the first time they open
+// the Community screen. Nothing here is personal data: a random code, the
+// key of a university from a fixed list, and two times.
+model CommunityProfile {
+  id         String @id @default(cuid())
+  donor      Donor  @relation(fields: [donorId], references: [id])
+  donorId    String @unique
+  // The code in the donor's invite link. It is random, so it says nothing
+  // about the person and cannot be guessed from their name or CNIC.
+  inviteCode String @unique
+
+  // The university the donor gives blood for: a key of src/lib/campuses.ts.
+  // `campusChangedAt` is the last time it was chosen, changed or left.
+  campusId        String?
+  campusChangedAt DateTime?
+
+  // The last time the donor read their "reached a hospital" updates. Newer
+  // ones are shown as new.
+  impactSeenAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([campusId])
+}
+
+// "This person joined through that person's invite." A person can be invited
+// once (inviteeId is unique). Whether the friend has given blood since is not
+// stored: it is read from the donations, so it can never disagree with them.
+model Referral {
+  id        String   @id @default(cuid())
+  inviter   Donor    @relation("ReferralInviter", fields: [inviterId], references: [id])
+  inviterId String
+  invitee   Donor    @relation("ReferralInvitee", fields: [inviteeId], references: [id])
+  inviteeId String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([inviterId])
 }

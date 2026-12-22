@@ -13,6 +13,7 @@ import type { Citizen } from './lib/nadra.js';
 import { cnicFingerprint, encrypt } from './lib/pii.js';
 import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
 import { seedCare } from './seed-care.js';
+import { seedCommunity } from './seed-community.js';
 import { seedSupply } from './seed-supply.js';
 
 const prisma = new PrismaClient();
@@ -156,11 +157,14 @@ async function main() {
   const supply = await seedSupply(prisma, chosen);
   // Partner fruit shops, thank-you gifts and donor rides, built on the donations above.
   const care = await seedCare(prisma, { passwordHash });
+  // Universities, invited friends and "reached a hospital" updates, built on both.
+  const community = await seedCommunity(prisma, chosen, demoCitizen);
 
   console.log(
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
       `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ` +
-      `${care.shops} new partner shops, ${care.gifts} new gifts, ${care.rides} new rides.`,
+      `${care.shops} new partner shops, ${care.gifts} new gifts, ${care.rides} new rides, ` +
+      `${community.members} donors in a university, ${community.friends} invited friends, ${community.reached} donations that reached a hospital.`,
   );
 }
 

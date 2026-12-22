@@ -88,7 +88,7 @@ Here is everything that happens when blood bank staff register a donor.
 
 ## The home page
 
-The first screen anyone sees, at the address `/`, is the home page (`app/web/src/pages/Home.tsx`). It needs no login. It is an overview of the platform, the way a product's own website is: what PCBB does, who it is for, how it works, how it protects data and how it is run, with the ways in (sign in, create an account, get back into an account) always close by. It shows no records. Anything about a person is behind the sign-in.
+The first screen anyone sees, at the address `/`, is the home page (`app/web/src/pages/Home.tsx`). It needs no login. It is an overview of the platform, the way a product's own website is: its three sides (donors, blood bank, hospitals), how it works, how it protects data and how it is run, with the ways in (sign in, create an account, get back into an account) always close by. It says each of these in a heading and a few words, and it shows no records. Anything about a person is behind the sign-in.
 
 A second public page, the donor guide at `/donate` (`app/web/src/pages/DonorGuide.tsx`), holds the donation rules and two small tools: a check of whether you can donate today, and a chart of which blood groups can give to which. Both pages share one frame (`components/home/PublicShell.tsx`): the demo notice, the top bar and the footer.
 
