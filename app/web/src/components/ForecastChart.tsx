@@ -10,12 +10,13 @@
 // numbers for anyone who prefers them that way.
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatDay, type ForecastGroup } from '../lib/outreach';
+import { t } from '../lib/i18n';
 
 // One series, so one colour: the first blue of the chart palette. Words stay in the text colours.
 const LINE = '#257de0';
 const WASH = 'rgba(37, 125, 224, 0.10)';
 
-const bagsText = (stock: number): string => `${stock} ${stock === 1 ? 'bag' : 'bags'}`;
+const bagsText = (stock: number): string => (stock === 1 ? t('1 bag') : t('{n} bags', { n: stock }));
 
 export function ForecastChart({ group, low }: { group: ForecastGroup; low: number }) {
   const [at, setAt] = useState<number | null>(null);
@@ -42,7 +43,7 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
   }
 
   return (
-    <div className="relative mt-3 pb-5 pl-7">
+    <div className="relative mt-3 pb-5 pl-7" dir="ltr">
       {/* The height scale: nothing at the bottom, the tallest value at the top. */}
       <span className="absolute left-0 top-0 -translate-y-1/2 text-[11px] tabular-nums text-slate-600" aria-hidden="true">{top}</span>
       <span className="absolute bottom-5 left-0 translate-y-1/2 text-[11px] tabular-nums text-slate-600" aria-hidden="true">0</span>
@@ -50,7 +51,7 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
       <div
         role="slider"
         tabIndex={0}
-        aria-label={`${group.bloodGroup}: expected bags in stock, day by day`}
+        aria-label={t('{group}: expected bags in stock, day by day', { group: group.bloodGroup })}
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={at ?? 0}
@@ -76,7 +77,7 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
           style={{ top: `${y(low)}%` }}
           aria-hidden="true"
         >
-          low mark {low}
+          {t('low mark {n}', { n: low })}
         </span>
 
         {/* Where the line ends, with its value. */}
@@ -93,15 +94,15 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
               style={{ left: `${x(at)}%` }}
               aria-hidden="true"
             >
-              {formatDay(shown.day).replace(/ \d{4}$/, '')}: <strong className="font-semibold tabular-nums">{bagsText(shown.stock)}</strong>
+              <bdi>{formatDay(shown.day).replace(/[،,]? \d{4}$/, '')}: <strong className="font-semibold tabular-nums">{bagsText(shown.stock)}</strong></bdi>
             </span>
           </>
         )}
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex justify-between pl-7 text-[11px] text-slate-600" aria-hidden="true">
-        <span>Today</span>
-        <span>+{Math.round(last / 2)} days</span>
+        <span>{t('Today')}</span>
+        <span>{t('+{n} days', { n: Math.round(last / 2) })}</span>
         <span>+{last}</span>
       </div>
     </div>

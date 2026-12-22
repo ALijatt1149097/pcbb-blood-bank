@@ -4,6 +4,7 @@
 // tablet or phone, or a handheld scanner, which simply types the code into
 // the box and presses Enter. If neither works, the donor is found by CNIC
 // under "Donors", as before.
+import { rich, t } from '../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage, type ScanResult, type Visit } from '../api';
@@ -37,12 +38,12 @@ function VisitToday({ visit, code, donorId, onChange }: { visit: Visit | null; c
   if (!visit) {
     return (
       <div>
-        <p className="font-semibold">No visit booked.</p>
-        <p className="mt-1 text-sm text-slate-700">A donor without a booking can still give blood today if a chair is free. Record the donation on their record.</p>
+        <p className="font-semibold">{t('No visit booked.')}</p>
+        <p className="mt-1 text-sm text-slate-700">{t('A donor without a booking can still give blood today if a chair is free. Record the donation on their record.')}</p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <ButtonLink to={`/donors/${donorId}`}>Open the donor record</ButtonLink>
+          <ButtonLink to={`/donors/${donorId}`}>{t('Open the donor record')}</ButtonLink>
           <ButtonLink to={`/appointments/new?donor=${donorId}`} variant="secondary">
-            Book a visit
+            {t('Book a visit')}
           </ButtonLink>
         </div>
       </div>
@@ -57,7 +58,7 @@ function VisitToday({ visit, code, donorId, onChange }: { visit: Visit | null; c
         <VisitChip status={visit.status} />
       </div>
       <p className="mt-1 text-sm text-slate-700">
-        {visit.centre.name}, appointment <span className="tabular-nums">{visit.number}</span>
+        {rich('{centre}, appointment {number}', { centre: <bdi>{visit.centre.name}</bdi>, number: <bdi dir="ltr" className="tabular-nums">{visit.number}</bdi> })}
       </p>
       {error && (
         <div className="mt-3">
@@ -67,22 +68,23 @@ function VisitToday({ visit, code, donorId, onChange }: { visit: Visit | null; c
       <div className="mt-3" role="status">
         {visit.status === 'ARRIVED' && (
           <Alert kind="success">
-            Checked in{visit.arrivedAt ? ` at ${clockText(visit.arrivedAt)}` : ''}
-            {visit.checkedInWith === 'CARD' ? ', by card' : ''}. Next: record the donation on the donor record.
+            {visit.arrivedAt ? t('Checked in at {time}', { time: clockText(visit.arrivedAt) }) : t('Checked in')}
+            {visit.checkedInWith === 'CARD' ? t(', by card') : ''}
+            {t('.')} {t('Next: record the donation on the donor record.')}
           </Alert>
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-3">
         {visit.can.arrive && (
           <Button type="button" onClick={checkIn} disabled={busy}>
-            {busy ? 'Checking in…' : 'Check in'}
+            {busy ? t('Checking in…') : t('Check in')}
           </Button>
         )}
         <ButtonLink to={`/donors/${donorId}`} variant={visit.can.arrive ? 'secondary' : 'primary'}>
-          Open the donor record
+          {t('Open the donor record')}
         </ButtonLink>
       </div>
-      {visit.status === 'BOOKED' && !visit.can.arrive && <p className="mt-3 text-sm text-slate-700">This visit is on another day. It can be checked in on that day.</p>}
+      {visit.status === 'BOOKED' && !visit.can.arrive && <p className="mt-3 text-sm text-slate-700">{t('This visit is on another day. It can be checked in on that day.')}</p>}
     </div>
   );
 }
@@ -113,7 +115,7 @@ export function Desk() {
   /** Called for every QR code the camera sees. Other QR codes are named as such, and the camera keeps looking. */
   function fromCamera(text: string): boolean {
     if (!LOOKS_LIKE_A_CARD.test(text)) {
-      setError('The camera sees a QR code, but it is not a PCBB donor card. Ask the donor to open "My card" in PCBB.');
+      setError(t('The camera sees a QR code, but it is not a PCBB donor card. Ask the donor to open "My card" in PCBB.'));
       return false;
     }
     void lookUp(text);
@@ -123,7 +125,7 @@ export function Desk() {
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!typed.trim()) {
-      setError('Scan a card, or type its code into the box');
+      setError(t('Scan a card, or type its code into the box'));
       focusBox();
       return;
     }
@@ -143,18 +145,20 @@ export function Desk() {
     <>
       <p className="mb-2 text-sm">
         <Link to="/appointments" className="font-medium text-blue-800 underline">
-          ← Appointments
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('Appointments')}
         </Link>
       </p>
-      <PageTitle title="Donation desk" />
+      <PageTitle title={t('Donation desk')} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card title="Scan a donor card">
+        <Card title={t('Scan a donor card')}>
           {!found && <CardScanner onRead={fromCamera} />}
           <form onSubmit={submit} noValidate className="mt-5 space-y-3">
             <Field
               id="code"
-              label="Card code"
-              hint="A handheld scanner types the code here by itself. Click in the box first, then scan."
+              label={t('Card code')}
+              hint={t('A handheld scanner types the code here by itself. Click in the box first, then scan.')}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -162,23 +166,25 @@ export function Desk() {
               onChange={(e) => setTyped(e.target.value)}
             />
             <Button type="submit" variant="secondary" disabled={busy}>
-              {busy ? 'Looking up…' : 'Look up this card'}
+              {busy ? t('Looking up…') : t('Look up this card')}
             </Button>
           </form>
           <p className="mt-4 text-sm text-slate-600">
-            No card? Find the donor by CNIC under{' '}
-            <Link to="/donors" className="font-medium text-blue-800 underline">
-              Donors
-            </Link>
-            . The camera picture stays on this device.
+            {rich('No card? Find the donor by CNIC under {link}. The camera picture stays on this device.', {
+              link: (
+                <Link to="/donors" className="font-medium text-blue-800 underline">
+                  {t('Donors')}
+                </Link>
+              ),
+            })}
           </p>
         </Card>
 
         <div className="space-y-4" aria-live="polite">
           {error && <Alert>{error}</Alert>}
           {!found && !error && (
-            <Card title="Who is at the desk?">
-              <p className="text-slate-700">The donor's record and today's visit appear here after a scan.</p>
+            <Card title={t('Who is at the desk?')}>
+              <p className="text-slate-700">{t('The donor\'s record and today\'s visit appear here after a scan.')}</p>
             </Card>
           )}
           {found && donor && (
@@ -186,9 +192,9 @@ export function Desk() {
               <Card>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-2xl font-bold">{donor.fullName}</h2>
+                    <h2 className="font-display text-2xl font-bold"><bdi>{donor.fullName}</bdi></h2>
                     <p className="mt-1 text-sm text-slate-700">
-                      {found.result.level ?? 'Donor'}, {found.result.donations} {found.result.donations === 1 ? 'donation' : 'donations'} so far
+                      {t(found.result.level ?? 'Donor')}{t(', ')}{found.result.donations === 1 ? t('1 donation so far') : t('{n} donations so far', { n: found.result.donations })}
                     </p>
                   </div>
                   <BloodBadge group={donor.bloodGroup} />
@@ -196,18 +202,18 @@ export function Desk() {
                 <div className="mt-4">
                   <Facts
                     rows={[
-                      ['CNIC', <span className="tabular-nums">{donor.cnic}</span>],
-                      ['Mobile', <span className="tabular-nums">{donor.phone}</span>],
-                      ['City', donor.city],
+                      [t('CNIC'), <bdi dir="ltr" className="tabular-nums">{donor.cnic}</bdi>],
+                      [t('Mobile'), <bdi dir="ltr" className="tabular-nums">{donor.phone}</bdi>],
+                      [t('City'), <bdi>{donor.city}</bdi>],
                     ]}
                   />
                 </div>
-                <p className="mt-3 text-sm text-slate-600">Check that this is the person in front of you: compare the name and these digits with their CNIC card.</p>
+                <p className="mt-3 text-sm text-slate-600">{t('Check that this is the person in front of you: compare the name and these digits with their CNIC card.')}</p>
                 <div className="mt-4">
                   <EligibilityNote donor={donor} />
                 </div>
               </Card>
-              <Card title="Their visit">
+              <Card title={t('Their visit')}>
                 <VisitToday
                   visit={found.result.visit}
                   code={found.code}
@@ -216,7 +222,7 @@ export function Desk() {
                 />
               </Card>
               <Button type="button" variant="secondary" onClick={next}>
-                Scan the next card
+                {t('Scan the next card')}
               </Button>
             </>
           )}

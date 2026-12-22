@@ -139,7 +139,7 @@ export const hasUrdu = (english: string): boolean => Boolean(urdu && english in 
 // keeps its English words and its left-to-right layout, with one line in
 // Urdu saying so. This list is the screens that are done. Add an address
 // here when its screen (and everything drawn on it) uses t().
-const URDU_PAGES = new Set(['/', '/donate', '/login', '/register', '/recover', '/set-password', '/account', '/appeals', '/appeals/mine', '/appeals/new', '/leaderboard', '/register/google', '/map', '/drives', '/drives/host', '/drives/mine', '/dashboard', '/donors', '/donors/new', '/stock', '/requests', '/requests/new']);
+const URDU_PAGES = new Set(['/', '/donate', '/login', '/register', '/recover', '/set-password', '/account', '/appeals', '/appeals/mine', '/appeals/new', '/leaderboard', '/register/google', '/map', '/drives', '/drives/host', '/drives/mine', '/dashboard', '/donors', '/donors/new', '/stock', '/requests', '/requests/new', '/desk', '/forecast', '/drives/manage', '/appeals/manage']);
 // Addresses with a changing part, such as the page of one appeal. ("/appeals/manage" is a staff screen, still in English.)
 const URDU_PAGE_SHAPES = [/^\/appeals\/(?!manage$)[^/]+$/, /^\/invite\/[^/]+$/, /^\/drives\/(?!manage$)[^/]+$/, /^\/donors\/[^/]+$/, /^\/stock\/[^/]+$/, /^\/requests\/[^/]+$/];
 // Done for a donor only: staff dashboards are still in English.

@@ -221,15 +221,15 @@ export interface Forecast {
 export function forecastText(group: ForecastGroup): string {
   switch (group.status) {
     case 'OUT':
-      return group.recoversIn !== null ? `None in stock. Expected back ${inDaysText(group.recoversIn)}` : 'None in stock';
+      return group.recoversIn !== null ? t('None in stock. Expected back {when}', { when: inDaysText(group.recoversIn) }) : t('None in stock');
     case 'LOW':
-      if (group.recoversIn !== null) return `Low now. Expected back above the mark ${inDaysText(group.recoversIn)}`;
-      return group.outIn !== null ? `Low now. Expected to run out ${inDaysText(group.outIn)}` : 'Low now, and not expected to recover';
+      if (group.recoversIn !== null) return t('Low now. Expected back above the mark {when}', { when: inDaysText(group.recoversIn) });
+      return group.outIn !== null ? t('Low now. Expected to run out {when}', { when: inDaysText(group.outIn) }) : t('Low now, and not expected to recover');
     case 'WARNING':
     case 'WATCH':
-      return `Expected to run low ${inDaysText(group.lowIn ?? 0)}`;
+      return t('Expected to run low {when}', { when: inDaysText(group.lowIn ?? 0) });
     case 'OK':
-      return 'Not expected to run low';
+      return t('Not expected to run low');
   }
 }
 
