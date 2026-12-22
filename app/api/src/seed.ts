@@ -1,7 +1,9 @@
 // Fills an empty database with demo data: hospitals, one account per role,
 // donors taken from the simulated ID service's citizens, a donation history
-// for them, and (in seed-supply.ts) blood stock and hospital requests. All
-// of it is fake. Running it twice does no harm: whatever already exists is
+// for them, (in seed-supply.ts) blood stock and hospital requests, and (in
+// seed-matching.ts) donor alerts, thalassaemia care plans and a family
+// circle, and (in seed-outreach.ts) blood drives and the history the forecast
+// learns from. All of it is fake. Running it twice does no harm: whatever already exists is
 // left alone.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,8 +15,12 @@ import type { Citizen } from './lib/nadra.js';
 import { cnicFingerprint, encrypt } from './lib/pii.js';
 import { ageOn, DONOR_MIN_AGE, isDonorAge } from './lib/rules.js';
 import { seedAppeals } from './seed-appeals.js';
+import { seedCare } from './seed-care.js';
 import { seedCommunity } from './seed-community.js';
+import { seedMatching } from './seed-matching.js';
+import { seedOutreach } from './seed-outreach.js';
 import { seedSupply } from './seed-supply.js';
+import { seedVisits } from './seed-visits.js';
 
 const prisma = new PrismaClient();
 const here = dirname(fileURLToPath(import.meta.url));
@@ -51,6 +57,7 @@ async function main() {
   }
   const city = await prisma.hospital.findUniqueOrThrow({ where: { name: 'City General Hospital' } });
   const rehman = await prisma.hospital.findUniqueOrThrow({ where: { name: 'Rehman Medical Centre' } });
+  const seaview = await prisma.hospital.findUniqueOrThrow({ where: { name: 'Seaview Teaching Hospital' } });
 
   const passwordHash = await bcrypt.hash(password!, 12);
   const users: { email: string; fullName: string; role: Role; hospitalId?: string }[] = [
@@ -60,6 +67,8 @@ async function main() {
     { email: 'hospital@pcbb.test', fullName: 'Demo Hospital Staff', role: 'HOSPITAL_STAFF', hospitalId: city.id },
     // A second hospital, to show that one hospital cannot see another's requests.
     { email: 'hospital2@pcbb.test', fullName: 'Demo Hospital Staff (Rehman)', role: 'HOSPITAL_STAFF', hospitalId: rehman.id },
+    // A third, so every demo hospital has someone who can register its thalassaemia patients.
+    { email: 'hospital3@pcbb.test', fullName: 'Demo Hospital Staff (Seaview)', role: 'HOSPITAL_STAFF', hospitalId: seaview.id },
     { email: 'donor@pcbb.test', fullName: 'Demo Donor', role: 'DONOR' },
     { email: 'auditor@pcbb.test', fullName: 'Demo Auditor', role: 'AUDITOR' },
   ];
@@ -155,18 +164,30 @@ async function main() {
 
   // Blood stock and hospital requests, built on the donors above.
   const supply = await seedSupply(prisma, chosen);
+  // Partner fruit shops, thank-you gifts and donor rides, built on the donations above.
+  const care = await seedCare(prisma, { passwordHash });
+  // Appointments, built on the donors and their donations.
+  const diary = await seedVisits(prisma, chosen, demoCitizen);
+  // Blood drives, four weeks of blood sent to hospitals, and a centre for every bag.
+  const outreach = await seedOutreach(prisma, chosen);
   // Universities, invited friends and "reached a hospital" updates, built on both.
   const community = await seedCommunity(prisma, chosen, demoCitizen);
 
   // Public appeals for donors, and accounts for a few donors so that there
   // are people to offer. After the requests: one appeal goes with a request.
   const appeals = await seedAppeals(prisma, chosen, passwordHash);
+  // Regular donors, thalassaemia care plans, donor alerts and a family circle, built on both.
+  const matching = await seedMatching(prisma, chosen);
 
   console.log(
     `Seeded ${hospitals.length} hospitals, ${users.length} users, ${result.count} new donors, ${donationCount} new donations, ` +
-      `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ` +
+      `${supply.bags} new blood bags, ${supply.requests} new hospital requests, ${diary.visits} new appointments, ` +
+      `${outreach.drives} new blood drives with ${outreach.signups} sign-ups, ` +
+      `${outreach.history} bags of earlier use, ${outreach.moved} bags shared out to other centres, ` +
       `${community.members} donors in a university, ${community.friends} invited friends, ${community.reached} donations that reached a hospital, ` +
-      `${appeals.people} demo people with an account, ${appeals.appeals} new public appeals.`,
+      `${appeals.people} demo people with an account, ${appeals.appeals} new public appeals, ` +
+      `${care.shops} new partner shops, ${care.gifts} new gifts, ${care.rides} new rides, ` +
+      `${matching.regularDonors} regular donors, ${matching.plans} care plans, ${matching.alerts} donor alerts, ${matching.family} family circle entries.`,
   );
 }
 

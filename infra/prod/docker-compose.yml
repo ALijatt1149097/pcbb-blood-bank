@@ -84,6 +84,8 @@ services:
       NODE_ENV: production # HTTPS-only login cookie
       DATABASE_URL: postgresql://pcbb:${DB_PASSWORD:?Set DB_PASSWORD}@db:5432/pcbb
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      # The commit that is live. The admin control panel shows it under System health.
+      APP_VERSION: ${IMAGE_TAG}
       NADRA_URL: http://fake-nadra:4100
       NADRA_API_KEY: ${NADRA_API_KEY:?Set NADRA_API_KEY}
       # The keys that keep CNICs, phone numbers and addresses encrypted in the
@@ -92,6 +94,19 @@ services:
       PII_INDEX_KEY: ${PII_INDEX_KEY:?Set PII_INDEX_KEY (run infra/prod/deploy.sh once, it creates the key)}
       # Two proxies stand in front of the API here: Caddy, then Nginx.
       TRUST_PROXY_HOPS: "2"
+      # The address people type to reach the site. After a Google sign-in,
+      # Google sends the person back to this address.
+      WEB_ORIGIN: https://${SITE_ADDRESS}
+      # "Continue with Google". Optional: while these two are empty the Google
+      # button is not shown. deploy.sh copies them from Parameter Store. See
+      # docs/network-security/GOOGLE-SIGN-IN.md for how to get them.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # The API has no internet access (see networks below). Its two requests
+      # to Google leave through a narrow door in the web container, which
+      # leads to those two Google addresses only (see app/web/nginx.conf).
+      GOOGLE_TOKEN_URL: http://web:8081/google/token
+      GOOGLE_CERTS_URL: http://web:8081/google/certs
       # The API has no internet access (see networks below), so do not let
       # Prisma try to phone home for update notices.
       CHECKPOINT_DISABLE: "1"
@@ -170,6 +185,8 @@ services:
 #   data: API   <-> database, ID service
 # "internal: true" means containers on that network cannot open connections
 # to the internet at all. So even a compromised API could not send data out.
+# The one exception is deliberate and narrow: for "Continue with Google" the
+# API may ask the web container to fetch two fixed addresses at Google.
 networks:
   edge:
   app:

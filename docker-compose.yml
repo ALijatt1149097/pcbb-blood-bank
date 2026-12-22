@@ -37,6 +37,8 @@ services:
       DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       NADRA_URL: http://fake-nadra:4100
+      # Shown in the admin control panel under System health.
+      APP_VERSION: ${IMAGE_TAG:-dev}
       NADRA_API_KEY: ${NADRA_API_KEY}
       # The keys that keep CNICs, phone numbers and addresses encrypted in the database.
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in .env}
@@ -44,6 +46,11 @@ services:
       # Plain HTTP on localhost: allow the login cookie without HTTPS.
       # The cloud deployment sets NODE_ENV=production instead.
       NODE_ENV: development
+      # The address you open in the browser. Google sends people back to it.
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      # "Continue with Google". Optional: leave both empty and the button is not shown.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     # Encrypt data left by an older version (if any), create or update the
     # tables, then start the server.
     command: sh -c "node dist/prepare-db.js && npx prisma db push --skip-generate && node dist/server.js"

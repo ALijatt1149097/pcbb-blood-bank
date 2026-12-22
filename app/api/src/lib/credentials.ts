@@ -56,9 +56,17 @@ export const hashPassword = (password: string): Promise<string> => bcrypt.hash(p
 // which accounts exist.
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomUUID(), BCRYPT_ROUNDS);
 
-/** Checks a password. Takes the same time whether or not the account exists. */
+/**
+ * Checks a password. Takes the same time whether or not the account exists.
+ * An empty hash means "no password yet": a staff account that an
+ * administrator created or reset, waiting for its owner to choose one. No
+ * password opens such an account.
+ */
 export const checkPassword = (password: string, hash: string | null | undefined): Promise<boolean> =>
-  bcrypt.compare(password, hash ?? DUMMY_HASH).then((ok) => ok && Boolean(hash));
+  bcrypt.compare(password, hash || DUMMY_HASH).then((ok) => ok && Boolean(hash));
+
+/** Stored in place of a password hash while an account waits for its owner to choose a password. */
+export const NO_PASSWORD_YET = '';
 
 // Letters and digits that are hard to mix up when copied by hand
 // (no 0 and O, no 1, I and L).
@@ -75,6 +83,15 @@ export const newRecoveryCode = (): string => randomCode(4, 5);
 /** The short code staff hand over at the counter. Valid for a few minutes, usable once. */
 export const newResetCode = (): string => randomCode(2, 4);
 export const RESET_CODE_MINUTES = 15;
+
+// The code an administrator gives a member of staff so they can choose their
+// own password: for a new account, or after a reset. A donor's code above is
+// only half of the proof (the card details are the other half) and lives 15
+// minutes. This one stands alone and may be passed on by phone, so it is
+// longer (about 59 bits), lives a day, and dies after a few wrong tries.
+export const newStaffCode = (): string => randomCode(3, 4);
+export const STAFF_CODE_HOURS = 24;
+export const STAFF_CODE_MAX_TRIES = 5;
 
 /** People type codes in lower case, with spaces, or without the dashes. Accept all of those. */
 const tidyCode = (code: string): string => code.toUpperCase().replace(/[^A-Z0-9]/g, '');

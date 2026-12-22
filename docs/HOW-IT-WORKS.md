@@ -163,6 +163,30 @@ A signed-in donor presses **I can donate** and agrees to share their name and nu
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/PUBLIC-APPEALS.md`](software-engineering/PUBLIC-APPEALS.md).
 
+## Rides and gifts
+
+A donor can book a free ride to the donation centre and home, and gets a thank-you gift after donating, which a partner fruit shop hands over against a one-time code. The ride companies and the shops are simulated inside the app. See [`docs/software-engineering/RIDES-AND-GIFTS.md`](software-engineering/RIDES-AND-GIFTS.md).
+
+## Appointments, the donor card and rewards
+
+A donor books a visit under **Appointments**: a centre, a day and a half-hour time (`app/web/src/pages/AppointmentNew.tsx`). The screen shows how many places are free before anything is chosen. Each time has four chairs, and the database itself refuses to give the same chair twice, so a time can never be overbooked, even when two people press "Book" in the same instant.
+
+Under **My card** the donor has a QR code. Inside it is a random card number and a signature that only the server can make. There is no name and no CNIC in it. At the **Desk** screen staff scan it with a camera or a handheld scanner, see the donor's record and check them in. The code is drawn and read inside the browser, with no other website involved.
+
+Under **Rewards** the donor sees points (100 for a donation, 20 more for a visit that was booked and kept), a level, badges and a certificate to print. None of that is stored: it is worked out from the donation records each time, so it can never disagree with them.
+
+A visit closes by itself. When staff record a donation, the visit of that day becomes "gave blood". When the day passes without one, it becomes "missed". There is no nightly job.
+
+The rules, the security decisions and the tests are in [`docs/software-engineering/APPOINTMENTS-CARD-REWARDS.md`](software-engineering/APPOINTMENTS-CARD-REWARDS.md).
+
+## Blood drives, the map and the forecast
+
+- **Blood drives.** Anyone with an account can propose a day at their university or company (`/drives/host`). The blood bank approves it, and then donors take a place on `/drives`. The server checks the donor's own record for that day before giving a place.
+- **The map** (`/map`) is drawn by the app itself as an SVG picture, because the site may not load map tiles from another website. A visitor sees "enough, low or none" per blood group. Staff see numbers.
+- **The shortage forecast** (`/forecast`) walks the stock forward day by day: take away what expires, add what is expected to arrive, take away what is expected to be sent. The function that does it (`project` in `app/api/src/lib/forecast.ts`) has no database in it, so its tests are plain sums.
+
+More in [`software-engineering/DRIVES-MAP-FORECAST.md`](software-engineering/DRIVES-MAP-FORECAST.md).
+
 ## How personal data is protected
 
 A CNIC, a phone number and an address are personal data. If the database were copied by an attacker, we do not want them readable. So before saving, the API **encrypts** them: it scrambles them with a secret key that is kept outside the database. In the tables these columns end in `Enc`, and they look like `v1.vQRy_H-CcJ…`.
@@ -227,9 +251,10 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/api/src/lib/credentials.ts` | Password rules, recovery codes |
 | `app/api/src/lib/rules.ts` | Who may donate and how often, how long a bag keeps, the limits on a request |
 | `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
+| `app/api/src/routes/google.ts`, `lib/google.ts` | "Continue with Google": optional second way to sign in. See `docs/network-security/GOOGLE-SIGN-IN.md` |
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts`, `seed-supply.ts` | Create the demo data: accounts and donors, then stock and requests |
-| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts` | Automated tests of the API |
+| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts`, `rides.test.ts`, `gifts.test.ts` | Automated tests of the API |
 | `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including accessibility checks of the home page, the donor guide and the stock and request screens |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
 | `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |

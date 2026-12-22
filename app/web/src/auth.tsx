@@ -61,5 +61,15 @@ export const canRequestBlood = (role: Role) => role === 'HOSPITAL_STAFF';
 export const hasOwnAppeals = (role: Role) => ['DONOR', 'HOSPITAL_STAFF'].includes(role);
 /** Sees every public appeal and its reports. Only the blood bank can take one down; the server decides that. */
 export const canOverseeAppeals = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR'].includes(role);
+/** Has a place on the appointment screens: donors for their own visits, staff for the day's list. */
+export const canSeeVisits = (role: Role) => ['DONOR', 'SUPER_ADMIN', 'BANK_STAFF', 'AUDITOR'].includes(role);
+export const canBookVisits = (role: Role) => ['DONOR', 'SUPER_ADMIN', 'BANK_STAFF'].includes(role);
+/** Works at the donation desk: scans donor cards and checks people in. */
+export const canWorkDesk = (role: Role) => ['SUPER_ADMIN', 'BANK_STAFF'].includes(role);
+export const isDonor = (role: Role) => role === 'DONOR';
+/** May open the admin control panel. */
+export const isSuperAdmin = (role: Role) => role === 'SUPER_ADMIN';
+/** May read the activity log. */
+export const canSeeActivity = (role: Role) => ['SUPER_ADMIN', 'AUDITOR'].includes(role);
 /** Invites, the donor's university and "reached a hospital" updates belong to donors. */
 export const hasCommunity = (role: Role) => role === 'DONOR';

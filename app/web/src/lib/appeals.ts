@@ -20,6 +20,8 @@ export interface Appeal {
   hospitalName: string;
   city: string;
   postedBy: 'HOSPITAL' | 'PERSON';
+  /** True when the blood bank's staff confirmed the appeal with the hospital. */
+  checkedByBank: boolean;
   donorsOffered: number;
   takingOffers: boolean;
   state: AppealState;
@@ -169,6 +171,12 @@ export function neededByText(neededBy: string, todayString: string): string {
 
 /** The address of an appeal, for sharing. */
 export const appealLink = (id: string): string => `${window.location.origin}/appeals/${id}`;
+
+/**
+ * The short link for passing an appeal on. It leads to the same page, and
+ * unlike the page itself it lets WhatsApp show a title and a picture.
+ */
+export const shareLink = (id: string): string => `${window.location.origin}/s/${id}`;
 
 /** The message a share starts with. It repeats only what is on the public page. */
 export function shareText(appeal: Appeal): string {

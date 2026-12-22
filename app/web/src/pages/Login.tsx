@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { errorMessage } from '../api';
 import { useAuth } from '../auth';
+import { GoogleNote, GoogleSignIn } from '../components/GoogleButton';
 import { Alert, AuthShell, Button, Field, PasswordField } from '../components/ui';
+import { useGoogleStatus } from '../lib/google';
 
 export function Login() {
   const { user, signIn } = useAuth();
@@ -13,6 +15,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const google = useGoogleStatus();
 
   // Only an address inside this app is accepted, never a link to another website.
   const next = arrived.from?.startsWith('/') && !arrived.from.startsWith('//') ? arrived.from : '/dashboard';
@@ -35,7 +38,7 @@ export function Login() {
     <AuthShell title="Sign in" subtitle="Use your login ID and password">
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {arrived.notice && !error && <Alert kind="success">{arrived.notice}</Alert>}
-        {error && <Alert>{error}</Alert>}
+        {error ? <Alert>{error}</Alert> : <GoogleNote />}
         <Field
           id="email"
           label="Login ID (your email)"
@@ -57,10 +60,17 @@ export function Login() {
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
+      <GoogleSignIn status={google} next={next} />
       <div className="mt-6 space-y-2 border-t border-slate-200 pt-4 text-center text-sm">
         <p>
           <Link to="/recover" className="font-medium text-blue-800 underline">
             Forgot password or login ID?
+          </Link>
+        </p>
+        <p>
+          Staff with a one-time code?{' '}
+          <Link to="/set-password" className="font-medium text-blue-800 underline">
+            Set your password with a code
           </Link>
         </p>
         <p>

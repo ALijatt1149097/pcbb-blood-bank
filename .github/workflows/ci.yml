@@ -108,6 +108,12 @@ jobs:
           SMOKE_CURL_OPTS: --insecure --resolve localhost:443:127.0.0.1 --resolve localhost:80:127.0.0.1
         run: |
           live() { docker compose --env-file .env -f infra/prod/docker-compose.yml "$@"; }
+          # Made-up Google values, so the "Continue with Google" checks run
+          # with it switched on here (and switched off in the laptop setup).
+          {
+            echo "GOOGLE_CLIENT_ID=ci-only.apps.googleusercontent.com"
+            echo "GOOGLE_CLIENT_SECRET=ci-only-not-a-real-secret"
+          } >> .env
           live up --detach --wait --wait-timeout 180
           live --profile seed run --rm seed
           infra/prod/smoke-test.sh https://localhost "$(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
@@ -126,6 +132,31 @@ jobs:
             exit 1
           fi
           echo "Database port is closed to the outside, as intended."
+
+          # The API has no internet access, except its narrow door to Google.
+          # 1. Through the door it can fetch Google's public keys...
+          live exec -T api wget -qO- http://web:8081/google/certs | grep -q '"keys"'
+          echo "The API can fetch Google's public keys through the web container."
+          # 2. ...and reach Google's code swap. A made-up code is refused by
+          #    Google itself, which proves the request arrived there.
+          live exec -T api node -e "
+            fetch('http://web:8081/google/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code: 'made-up' }) })
+              .then(async (r) => { const b = await r.json(); console.log('Google answered', r.status, b.error); process.exit(b.error ? 0 : 1); })
+              .catch((e) => { console.error(e); process.exit(1); });"
+          # 3. The door leads nowhere else.
+          test "$(live exec -T api wget -qO- http://web:8081/google/tokeninfo 2>&1 | grep -c '"')" = 0
+          # 4. Without the door, the API reaches nothing on the internet.
+          if live exec -T api wget -q -T 5 -O /dev/null http://example.com 2>/dev/null; then
+            echo "The API container can reach the internet directly. It must not." >&2
+            exit 1
+          fi
+          echo "The API cannot reach the internet directly, as intended."
+          # 5. The door is not open to the outside.
+          if (exec 3<>/dev/tcp/127.0.0.1/8081) 2>/dev/null; then
+            echo "The API's way out to Google is reachable from outside. It must not be." >&2
+            exit 1
+          fi
+          echo "The way out to Google is closed to the outside, as intended."
 
       - name: Live setup - logs if it failed
         if: failure()

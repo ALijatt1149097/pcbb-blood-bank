@@ -2,8 +2,24 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
-import { canOverseeAppeals, canReadDonors, canSeeRequests, canSeeStock, hasCommunity, hasOwnAppeals, useAuth } from '../auth';
+import {
+  canOverseeAppeals,
+  canReadDonors,
+  canSeeActivity,
+  canSeeRequests,
+  canSeeStock,
+  canSeeVisits,
+  canWorkDesk,
+  hasCommunity,
+  hasOwnAppeals,
+  isDonor,
+  isSuperAdmin,
+  useAuth,
+} from '../auth';
+import { canSeeGifts, canSeeRides, isPartnerShop } from '../lib/care';
+import { canSeeForecast } from '../lib/outreach';
 import { InviteCarryOver, useUnseenUpdates } from './community';
+import { MatchingLinks } from './matching';
 import { Button } from './ui';
 
 export function Layout() {
@@ -22,14 +38,25 @@ export function Layout() {
       </a>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/dashboard" className="flex items-center gap-2 rounded-lg font-display text-lg font-extrabold tracking-tight text-brand-700" aria-label="PCBB, your dashboard">
+          <Link
+            to={isPartnerShop(user.role) ? '/gifts/till' : '/dashboard'}
+            className="flex items-center gap-2 rounded-lg font-display text-lg font-extrabold tracking-tight text-brand-700"
+            aria-label={isPartnerShop(user.role) ? 'PCBB, your till' : 'PCBB, your dashboard'}
+          >
             <img src="/drop.svg" alt="" className="h-6 w-6" />
             PCBB
           </Link>
           <nav aria-label="Main" className="flex flex-wrap gap-1">
-            <NavLink to="/dashboard" end className={link}>
-              {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
-            </NavLink>
+            {/* A partner shop has one screen, its till, so that is its first entry. */}
+            {isPartnerShop(user.role) ? (
+              <NavLink to="/gifts/till" className={link}>
+                Gift till
+              </NavLink>
+            ) : (
+              <NavLink to="/dashboard" end className={link}>
+                {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
+              </NavLink>
+            )}
             {canReadDonors(user.role) && (
               <NavLink to="/donors" className={link}>
                 Donors
@@ -45,6 +72,22 @@ export function Layout() {
                 Requests
               </NavLink>
             )}
+            {canSeeForecast(user.role) && (
+              <NavLink to="/forecast" className={link}>
+                Forecast
+              </NavLink>
+            )}
+            {/* A partner shop's menu stays its till and nothing else. */}
+            {!isPartnerShop(user.role) && (
+              <>
+                <NavLink to="/drives" className={link}>
+                  Drives
+                </NavLink>
+                <NavLink to="/map" className={link}>
+                  Map
+                </NavLink>
+              </>
+            )}
             {hasOwnAppeals(user.role) && (
               <NavLink to="/appeals/mine" className={link}>
                 Appeals
@@ -53,6 +96,37 @@ export function Layout() {
             {canOverseeAppeals(user.role) && (
               <NavLink to="/appeals/manage" className={link}>
                 Appeals
+              </NavLink>
+            )}
+            {canSeeRides(user.role) && (
+              <NavLink to="/rides" className={link}>
+                Rides
+              </NavLink>
+            )}
+            {canSeeGifts(user.role) && (
+              <NavLink to="/gifts" className={link}>
+                Gifts
+              </NavLink>
+            )}
+            <MatchingLinks role={user.role} className={link} />
+            {canSeeVisits(user.role) && (
+              <NavLink to="/appointments" className={link}>
+                Appointments
+              </NavLink>
+            )}
+            {canWorkDesk(user.role) && (
+              <NavLink to="/desk" className={link}>
+                Desk
+              </NavLink>
+            )}
+            {isDonor(user.role) && (
+              <NavLink to="/card" className={link}>
+                My card
+              </NavLink>
+            )}
+            {isDonor(user.role) && (
+              <NavLink to="/rewards" className={link}>
+                Rewards
               </NavLink>
             )}
             {hasCommunity(user.role) && (
@@ -64,6 +138,17 @@ export function Layout() {
                     <span className="sr-only"> new {unseen === 1 ? 'update' : 'updates'}</span>
                   </span>
                 )}
+              </NavLink>
+            )}
+            {/* The auditor reads the activity log. The super admin finds it inside Admin. */}
+            {canSeeActivity(user.role) && !isSuperAdmin(user.role) && (
+              <NavLink to="/activity" className={link}>
+                Activity log
+              </NavLink>
+            )}
+            {isSuperAdmin(user.role) && (
+              <NavLink to="/admin" className={link}>
+                Admin
               </NavLink>
             )}
             <NavLink to="/account" className={link}>

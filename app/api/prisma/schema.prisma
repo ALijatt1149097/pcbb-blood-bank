@@ -17,6 +17,9 @@ enum Role {
   LAB_TECH
   DONOR
   AUDITOR
+  // A partner fruit shop. It can check and redeem thank-you gift codes, and
+  // nothing else.
+  PARTNER_SHOP
 }
 
 // Where a bag of blood is in its life.
@@ -88,17 +91,23 @@ model Hospital {
   users     User[]
   requests  BloodRequest[]
   appeals   Appeal[]
+  carePlans CarePlan[]
   createdAt DateTime       @default(now())
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
+  id           String       @id @default(cuid())
+  email        String       @unique
+  // Empty for a person who only signs in with Google and has not added a
+  // password. Nobody can sign in with a password to such an account.
+  passwordHash String?
   fullName     String
   role         Role
-  hospital     Hospital? @relation(fields: [hospitalId], references: [id])
+  hospital     Hospital?    @relation(fields: [hospitalId], references: [id])
   hospitalId   String?
+  // Set for a partner shop's account: the shop it redeems gift codes for.
+  shop         PartnerShop? @relation(fields: [shopId], references: [id])
+  shopId       String?
 
   // Filled in for people who created their own account. Their identity was
   // checked with the ID service first.
@@ -116,24 +125,58 @@ model User {
   resetCodeHash      String?
   resetCodeExpiresAt DateTime?
 
+  // "Continue with Google". googleSub is the number Google gives a Google
+  // account. It never changes, even when the person changes their Gmail
+  // address, so it is what ties a Google account to this user. It is unique:
+  // one Google account opens one PCBB account. googleEmail is only kept to
+  // show the person which Google account is connected.
+  googleSub      String?   @unique
+  googleEmail    String?
+  googleLinkedAt DateTime?
+
   // Goes up by one whenever the password changes. A login token made before
   // that carries the old number and stops working.
   tokenVersion      Int       @default(0)
   passwordChangedAt DateTime?
 
-  donor          Donor?         @relation("DonorAccount")
-  donors         Donor[]        @relation("DonorCreatedBy")
+  // The admin control panel (src/routes/admin.ts).
+  //   disabledAt         set when an administrator turns the account off. It
+  //                      cannot sign in, and whoever is signed in with it is
+  //                      signed out at once.
+  //   resetCodeFailures  wrong one-time codes tried since an administrator
+  //                      last issued one for a staff account. After a few,
+  //                      the code stops working (see STAFF_CODE_MAX_TRIES).
+  disabledAt        DateTime?
+  disabledReason    String?
+  resetCodeFailures Int       @default(0)
+  lastLoginAt       DateTime?
+
+  donor          Donor?          @relation("DonorAccount")
+  ridesBooked    Ride[]          @relation("RideBookedBy")
+  giftsRedeemed  GiftVoucher[]   @relation("GiftRedeemedBy")
+  donors         Donor[]         @relation("DonorCreatedBy")
   donations      Donation[]
-  unitsTested    BloodUnit[]    @relation("UnitTestedBy")
-  unitsDiscarded BloodUnit[]    @relation("UnitDiscardedBy")
+  unitsTested    BloodUnit[]     @relation("UnitTestedBy")
+  unitsDiscarded BloodUnit[]     @relation("UnitDiscardedBy")
   requests       BloodRequest[]
   requestEvents  RequestEvent[]
-  appeals        Appeal[]       @relation("AppealPostedBy")
-  appealsRemoved Appeal[]       @relation("AppealRemovedBy")
+  drivesProposed BloodDrive[]    @relation("DriveProposedBy")
+  drivesDecided  BloodDrive[]    @relation("DriveDecidedBy")
+  appeals        Appeal[]        @relation("AppealPostedBy")
+  appealsRemoved Appeal[]        @relation("AppealRemovedBy")
   appealOffers   AppealOffer[]
   appealReports  AppealReport[]
+  appealChecks   AppealCheck[]
   auditLogs      AuditLog[]
-  createdAt      DateTime       @default(now())
+  alertsSent     DonorAlert[]
+  familyMembers  FamilyMember[]
+  carePlans      CarePlan[]
+  panelInvites   CarePlanDonor[]
+  createdAt      DateTime        @default(now())
+
+  // Booked visits this person made, or checked in at the desk (see Appointment).
+  appointmentsBooked    Appointment[] @relation("AppointmentBookedBy")
+  appointmentsCheckedIn Appointment[] @relation("AppointmentCheckedInBy")
 }
 
 // One row per person, found by their CNIC. Everything about that person's
@@ -163,15 +206,27 @@ model Donor {
   // blood group and city, never the name or the number.
   openToRequests Boolean   @default(false)
 
+  // The free rides this person took to donate, and their thank-you gifts.
+  rides Ride[]
+  gifts GiftVoucher[]
+
   // The person's own login, when they have one.
-  user        User?         @relation("DonorAccount", fields: [userId], references: [id])
-  userId      String?       @unique
+  user         User?            @relation("DonorAccount", fields: [userId], references: [id])
+  userId       String?          @unique
   // The staff member who added the record, when staff did.
-  createdBy   User?         @relation("DonorCreatedBy", fields: [createdById], references: [id])
-  createdById String?
-  donations   Donation[]
-  offers      AppealOffer[]
-  createdAt   DateTime      @default(now())
+  createdBy    User?            @relation("DonorCreatedBy", fields: [createdById], references: [id])
+  createdById  String?
+  donations    Donation[]
+  offers       AppealOffer[]
+  preference   DonorPreference?
+  alerts       AlertDelivery[]
+  carePanels   CarePlanDonor[]
+  driveSignups DriveSignup[]
+  createdAt    DateTime         @default(now())
+
+  // Booked visits and donor cards (see Appointment and DonorCard).
+  appointments Appointment[]
+  cards        DonorCard[]
 
   // Invites, university and updates: see the Community models at the end.
   community   CommunityProfile?
@@ -185,23 +240,28 @@ model Donor {
 
 // One row per blood donation, always tied to a donor and so to one CNIC.
 model Donation {
-  id           String     @id @default(cuid())
+  id           String       @id @default(cuid())
   // Counts 1, 2, 3... and becomes the number printed on the blood bag.
-  serial       Int        @unique @default(autoincrement())
-  donor        Donor      @relation(fields: [donorId], references: [id])
+  serial       Int          @unique @default(autoincrement())
+  donor        Donor        @relation(fields: [donorId], references: [id])
   donorId      String
-  donatedAt    DateTime   @db.Date
+  donatedAt    DateTime     @db.Date
   volumeMl     Int
   // Haemoglobin measured before the donation, in g/dL.
   hemoglobin   Float?
   location     String
   notes        String?
-  recordedBy   User?      @relation(fields: [recordedById], references: [id])
+  // The thank-you gift this donation earned, if it earned one.
+  gift         GiftVoucher?
+  recordedBy   User?        @relation(fields: [recordedById], references: [id])
   recordedById String?
   // The bag this donation filled. Donations recorded before stock tracking
   // existed, and already past their shelf life by then, have none.
   unit         BloodUnit?
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime     @default(now())
+
+  // The booked visit this donation was given at, when there was one.
+  appointment Appointment?
 
   @@index([donorId, donatedAt])
 }
@@ -219,6 +279,10 @@ model BloodUnit {
   // The last day the blood may be used. See SHELF_LIFE_DAYS in rules.ts.
   expiresOn   DateTime   @db.Date
   status      UnitStatus @default(QUARANTINE)
+  // Which PCBB centre's fridge the bag is in: an id from src/lib/centres.ts.
+  // Empty on bags from before centres were tracked; those count as held at
+  // the main bank (see MAIN_CENTRE_ID in src/lib/geo.ts).
+  centreId    String?
 
   // The lab's screening. `screeningEnc` holds the list of tests that
   // reacted (empty when all were clear), encrypted: it is health
@@ -277,6 +341,7 @@ model BloodRequest {
   events    RequestEvent[]
   // The public appeal for donors that the hospital posted for this request, if it did.
   appeal    Appeal?
+  alerts    DonorAlert[]
   createdAt DateTime       @default(now())
 
   @@index([hospitalId, status])
@@ -348,6 +413,7 @@ model Appeal {
 
   offers    AppealOffer[]
   reports   AppealReport[]
+  check     AppealCheck?
   createdAt DateTime       @default(now())
 
   @@index([status, neededBy, urgency])
@@ -391,6 +457,143 @@ model AppealReport {
   @@unique([appealId, userId])
 }
 
+// ------------------------------------------------- Donor rides and gifts
+//
+// Two ways PCBB thanks a donor: a free ride to the donation centre and back
+// home, and a gift to collect at a partner fruit shop after donating.
+//
+// The ride companies and the shops are SIMULATED (see src/lib/ridePartner.ts
+// and docs/software-engineering/RIDES-AND-GIFTS.md). No real ride is booked
+// and no real company or shop is involved.
+
+enum RideDirection {
+  TO_CENTRE
+  HOME
+}
+
+// Where a ride is on its way. The order matters: a ride only moves forward.
+//   BOOKED           the partner has the booking and is finding a driver
+//   DRIVER_ASSIGNED  a driver is on the way to the pickup point
+//   ARRIVED          the driver is waiting at the pickup point
+//   ON_TRIP          the donor is on the way
+//   COMPLETED        the donor was dropped off
+//   CANCELLED        called off before the trip started
+enum RideStatus {
+  BOOKED
+  DRIVER_ASSIGNED
+  ARRIVED
+  ON_TRIP
+  COMPLETED
+  CANCELLED
+}
+
+// One row per ride. PCBB pays the fare, so the donor is never asked for money.
+model Ride {
+  id         String        @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the ride number, for example RIDE-2026-000012.
+  serial     Int           @unique @default(autoincrement())
+  donor      Donor         @relation(fields: [donorId], references: [id])
+  donorId    String
+  // Who made the booking: the donor's own account, or staff at the counter.
+  bookedBy   User?         @relation("RideBookedBy", fields: [bookedById], references: [id])
+  bookedById String?
+  direction  RideDirection
+  // The donation centre at one end of the trip (see src/lib/centres.ts).
+  centreId   String
+  // The donor's end of the trip: where to pick them up, or where to drop
+  // them. A home address is personal data, so it is stored encrypted.
+  addressEnc String
+  // The ride company (see src/lib/ridePartner.ts) and its own booking number.
+  partner    String
+  partnerRef String        @unique
+  pickupAt   DateTime
+  distanceKm Float
+  // What the trip costs PCBB, in rupees.
+  fareRupees Int
+  // When the donor agreed that their first name, mobile number and this
+  // address may go to the ride company for this one trip.
+  consentAt  DateTime
+
+  status      RideStatus  @default(BOOKED)
+  // Known once the partner has found a driver.
+  driverName  String?
+  vehicle     String?
+  plate       String?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  events      RideEvent[]
+  createdAt   DateTime    @default(now())
+
+  @@index([donorId, createdAt])
+  @@index([status, pickupAt])
+}
+
+// The history of a ride: one row each time it moved on, with the time the
+// ride company reported. The progress line on the ride screen is drawn from
+// these rows. A ride reaches each stage once, which the unique rule enforces.
+model RideEvent {
+  id     String     @id @default(cuid())
+  ride   Ride       @relation(fields: [rideId], references: [id])
+  rideId String
+  status RideStatus
+  at     DateTime
+
+  @@unique([rideId, status])
+}
+
+// A fruit shop where donors collect their thank-you gift. All of them are made up.
+model PartnerShop {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  city      String
+  area      String
+  address   String
+  users     User[]
+  gifts     GiftVoucher[]
+  createdAt DateTime      @default(now())
+
+  @@index([city])
+}
+
+enum GiftStatus {
+  ISSUED
+  REDEEMED
+}
+
+// A thank-you gift for one donation, collected with a code at a partner
+// shop. A donation earns at most one gift (donationId is unique).
+//
+// The code works like cash, so it is kept the way a password would be:
+//   codeHash  a keyed fingerprint, used to find the voucher when a shop
+//             types the code in. The database cannot be searched for codes.
+//   codeEnc   the code itself, encrypted, so the donor can look it up again
+//             in their own account.
+// "Expired" is worked out from expiresOn. Nothing has to run at midnight.
+model GiftVoucher {
+  id           String       @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the gift number, for example GIFT-2026-000031.
+  serial       Int          @unique @default(autoincrement())
+  donor        Donor        @relation(fields: [donorId], references: [id])
+  donorId      String
+  donation     Donation     @relation(fields: [donationId], references: [id])
+  donationId   String       @unique
+  codeHash     String       @unique
+  codeEnc      String
+  // The last day the gift can be collected.
+  expiresOn    DateTime     @db.Date
+  status       GiftStatus   @default(ISSUED)
+  redeemedAt   DateTime?
+  shop         PartnerShop? @relation(fields: [shopId], references: [id])
+  shopId       String?
+  redeemedBy   User?        @relation("GiftRedeemedBy", fields: [redeemedById], references: [id])
+  redeemedById String?
+  createdAt    DateTime     @default(now())
+
+  @@index([donorId, createdAt])
+  @@index([status, expiresOn])
+  @@index([shopId, redeemedAt])
+}
+
 // One row per failed identity check, kept for a day. Too many for the same
 // CNIC in an hour and the API stops answering for that CNIC for a while.
 model FailedIdentityCheck {
@@ -399,6 +602,17 @@ model FailedIdentityCheck {
   createdAt DateTime @default(now())
 
   @@index([cnicHash, createdAt])
+}
+
+// What an administrator can change while the site is running, without a
+// new version being deployed: the announcement on every page, and whether
+// new accounts may be created. One row per setting, the value kept as JSON
+// (see src/lib/settings.ts).
+model Setting {
+  key         String   @id
+  value       String
+  updatedAt   DateTime @updatedAt
+  updatedById String?
 }
 
 model AuditLog {
@@ -413,6 +627,359 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Emergency alerts, the family circle and thalassaemia care plans.
+// The numbers behind them (how near is "nearby", how many donors a patient
+// needs) are in src/lib/matchRules.ts.
+
+// What a donor chose about being contacted. No row means the defaults: yes
+// to emergency alerts (being asked for blood is what the donor registry is
+// for), no to the regular donor programme (that is a standing promise, so
+// the donor has to say yes first).
+model DonorPreference {
+  donor           Donor    @relation(fields: [donorId], references: [id])
+  donorId         String   @id
+  emergencyAlerts Boolean  @default(true)
+  regularDonor    Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+enum AlertStatus {
+  OPEN
+  CLOSED
+}
+
+// What a donor answered to an alert.
+enum AlertResponse {
+  NONE
+  COMING
+  DECLINED
+}
+
+// A call for donors: "B- blood is needed urgently at this hospital". It is
+// sent to donors whose blood is safe for the patient, who live in or near
+// that city and who may donate today.
+//
+// It carries the blood group, the place and how urgent it is, and nothing
+// about the patient: no number, no reason, no ward.
+model DonorAlert {
+  id          String        @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the alert number, for example ALT-2026-000003.
+  serial      Int           @unique @default(autoincrement())
+  // The hospital request behind the alert, when there is one.
+  request     BloodRequest? @relation(fields: [requestId], references: [id])
+  requestId   String?
+  // The group the patient needs. Donors of other safe groups may be alerted too.
+  bloodGroup  String
+  unitsNeeded Int
+  urgency     Urgency
+  city        String
+  // Where donors are asked to come.
+  place       String
+  // The words every donor on the list received.
+  message     String
+  status      AlertStatus   @default(OPEN)
+  closeReason String?
+  closedAt    DateTime?
+  // After this moment the alert no longer asks anyone for anything.
+  expiresAt   DateTime
+  // Who sent it. Empty when the system sent it by itself for an emergency.
+  createdBy   User?         @relation(fields: [createdById], references: [id])
+  createdById String?
+
+  deliveries AlertDelivery[]
+  createdAt  DateTime        @default(now())
+
+  @@index([status, expiresAt])
+  @@index([requestId])
+}
+
+// One row per donor an alert went to, with that donor's answer.
+model AlertDelivery {
+  id          String        @id @default(cuid())
+  alert       DonorAlert    @relation(fields: [alertId], references: [id])
+  alertId     String
+  donor       Donor         @relation(fields: [donorId], references: [id])
+  donorId     String
+  response    AlertResponse @default(NONE)
+  respondedAt DateTime?
+  // True when staff typed the answer in for the donor, after a phone call.
+  byStaff     Boolean       @default(false)
+  seenAt      DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@unique([alertId, donorId])
+  @@index([donorId, createdAt])
+}
+
+// A relative or friend whose blood group someone keeps at hand, so that a
+// match can be found quickly when that person needs blood. It belongs to
+// the account that saved it, and nobody else can read it: not staff, not
+// the administrator. The name is encrypted like the other personal data.
+model FamilyMember {
+  id         String   @id @default(cuid())
+  owner      User     @relation(fields: [ownerId], references: [id])
+  ownerId    String
+  nameEnc    String
+  // One of FAMILY_RELATIONS in matchRules.ts.
+  relation   String
+  // Empty until the person knows it.
+  bloodGroup String?
+  city       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+enum CarePlanStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+// Where a donor stands on a patient's panel.
+//   INVITED   the blood bank proposed the match; the donor has not answered.
+//   ACTIVE    the donor said yes and gives for this patient in turn.
+//   DECLINED  the donor said no.
+//   LEFT      the donor was on the panel and stepped down.
+//   REMOVED   the blood bank took the donor off the panel.
+enum PanelStatus {
+  INVITED
+  ACTIVE
+  DECLINED
+  LEFT
+  REMOVED
+}
+
+// A patient who needs blood again and again, such as a child with
+// thalassaemia who is transfused every three or four weeks. The plan says
+// how much blood, how often, and when the next transfusion is due. A small
+// panel of regular donors is matched to it, so the blood is promised ahead
+// of time instead of being looked for each month.
+//
+// As with requests, the patient is known only by the hospital's own number.
+model CarePlan {
+  id            String         @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the plan number, for example PLAN-2026-000004.
+  serial        Int            @unique @default(autoincrement())
+  hospital      Hospital       @relation(fields: [hospitalId], references: [id])
+  hospitalId    String
+  createdBy     User           @relation(fields: [createdById], references: [id])
+  createdById   String
+  patientRef    String
+  bloodGroup    String
+  unitsPerVisit Int
+  // Days from one transfusion to the next.
+  intervalDays  Int
+  nextVisitOn   DateTime       @db.Date
+  lastVisitOn   DateTime?      @db.Date
+  visitsDone    Int            @default(0)
+  status        CarePlanStatus @default(ACTIVE)
+  notes         String?
+
+  panel     CarePlanDonor[]
+  createdAt DateTime        @default(now())
+
+  // One plan per patient per hospital. A plan that ended can be started again.
+  @@unique([hospitalId, patientRef])
+  @@index([status, nextVisitOn])
+}
+
+// One donor on one patient's panel. The donor never learns who the patient
+// is, and the hospital never learns who the donors are: the blood bank
+// stands between them.
+model CarePlanDonor {
+  id          String      @id @default(cuid())
+  plan        CarePlan    @relation(fields: [planId], references: [id])
+  planId      String
+  donor       Donor       @relation(fields: [donorId], references: [id])
+  donorId     String
+  status      PanelStatus @default(INVITED)
+  invitedBy   User        @relation(fields: [invitedById], references: [id])
+  invitedById String
+  respondedAt DateTime?
+  // True when staff typed the answer in for the donor, at the counter or after a phone call.
+  byStaff     Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  @@unique([planId, donorId])
+  @@index([donorId, status])
+}
+
+// ------------------------------------------ Appointments and donor cards
+
+// Where a booked visit to a donation centre stands.
+//   BOOKED     a place is held for the donor.
+//   ARRIVED    the donor is at the desk and was checked in.
+//   DONATED    a donation was recorded for that day. The visit is done.
+//   DEFERRED   the donor came but did not give blood that day.
+//   CANCELLED  called off before the visit. The place went back to others.
+//   MISSED     the day passed and the donor did not come.
+enum AppointmentStatus {
+  BOOKED
+  ARRIVED
+  DONATED
+  DEFERRED
+  CANCELLED
+  MISSED
+}
+
+// A donor's booked visit: one centre, one day, one time slot.
+//
+// Two columns exist only so that the database itself enforces two rules,
+// even when two people press "Book" in the same instant:
+//
+//   place    the chair the donor will sit in, counted 1, 2, 3... The same
+//            chair cannot be given twice for the same centre, day and time
+//            (see the @@unique line), so a slot can never be overbooked.
+//            It is emptied when the appointment is cancelled, which frees
+//            the chair for someone else.
+//   openFor  the donor's id for as long as the visit is still ahead of
+//            them (BOOKED or ARRIVED), empty afterwards. It is unique, so
+//            a donor holds at most one open appointment at a time.
+model Appointment {
+  id       String   @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the appointment number, for example APT-2026-000012.
+  serial   Int      @unique @default(autoincrement())
+  donor    Donor    @relation(fields: [donorId], references: [id])
+  donorId  String
+  // One of the centres listed in src/lib/centres.ts.
+  centreId String
+  day      DateTime @db.Date
+  // The time the slot starts on the blood bank's clock, for example 10:30.
+  slot     String
+  place    Int?
+  openFor  String?  @unique
+
+  status     AppointmentStatus @default(BOOKED)
+  // Who made the booking: the donor, or staff on the donor's behalf.
+  bookedBy   User?             @relation("AppointmentBookedBy", fields: [bookedById], references: [id])
+  bookedById String?
+
+  // Filled in at the desk. `checkedInWith` says how staff found the person:
+  // CARD (the donor card was scanned) or MANUAL (looked up by name or CNIC).
+  arrivedAt     DateTime?
+  checkedInBy   User?     @relation("AppointmentCheckedInBy", fields: [checkedInById], references: [id])
+  checkedInById String?
+  checkedInWith String?
+
+  // The donation given at this visit, once one is on record.
+  donation   Donation? @relation(fields: [donationId], references: [id])
+  donationId String?   @unique
+
+  // When and why the visit ended without a donation (cancelled, missed, deferred).
+  closedAt   DateTime?
+  closedNote String?
+  createdAt  DateTime  @default(now())
+
+  @@unique([centreId, day, slot, place])
+  @@index([donorId, day])
+  @@index([status, day])
+}
+
+// A donor's digital card: the QR code staff scan at the desk.
+//
+// Nothing secret is stored here. The QR code holds this row's id and a
+// signature made from it with a key that lives outside the database (see
+// src/lib/donorCard.ts). A copy of this table is therefore not enough to
+// make a card that the desk accepts.
+//
+// A replaced card keeps its row, with `replacedAt` filled in, so that the
+// desk can say "this card was replaced" instead of "unknown card".
+model DonorCard {
+  // 24 random characters, made by the API. It says nothing about the donor.
+  id            String    @id
+  donor         Donor     @relation(fields: [donorId], references: [id])
+  donorId       String
+  // The donor's id while this is their current card, empty once replaced.
+  // Unique, so a donor has exactly one working card.
+  currentFor    String?   @unique
+  issuedAt      DateTime  @default(now())
+  replacedAt    DateTime?
+  // Shown to the donor, so they can notice a scan they did not expect.
+  lastScannedAt DateTime?
+
+  @@index([donorId])
+}
+
+// Where a blood drive stands. A drive is a day on which the blood bank's
+// team collects blood at a university, a company or another host.
+//   PROPOSED   someone offered to host one. The blood bank has not answered yet.
+//   APPROVED   the blood bank agreed. It is on the public list and donors can sign up.
+//   DECLINED   the blood bank said no, with a reason.
+//   CANCELLED  called off, by the host or by the blood bank.
+//   COMPLETED  it took place.
+enum DriveStatus {
+  PROPOSED
+  APPROVED
+  DECLINED
+  CANCELLED
+  COMPLETED
+}
+
+// One blood drive. The public list shows the organisation, the place and the
+// time. It never shows who proposed it: that person's name and phone number
+// are for the blood bank only.
+model BloodDrive {
+  id               String   @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the drive number, for example DRV-2026-0007.
+  serial           Int      @unique @default(autoincrement())
+  organisation     String
+  // UNIVERSITY, COMPANY, COMMUNITY or OTHER. See src/lib/drives.ts.
+  organisationType String
+  city             String
+  venue            String
+  day              DateTime @db.Date
+  // The hours of the drive on that day, as 09:00 and 15:00 (Pakistan time).
+  startTime        String
+  endTime          String
+  // How many donors the host expects. The blood bank sets the real number of places.
+  expectedDonors   Int
+  capacity         Int?
+  // The PCBB centre whose team runs the drive and takes the bags: an id from src/lib/centres.ts.
+  centreId         String
+  notes            String?
+  // A phone number for the blood bank to reach the host on, encrypted like other personal data.
+  contactPhoneEnc  String?
+
+  status        DriveStatus @default(PROPOSED)
+  // What the blood bank told the host: why not, or a note with the approval.
+  decisionNote  String?
+  // Filled in when the drive is completed.
+  bagsCollected Int?
+
+  proposedBy   User      @relation("DriveProposedBy", fields: [proposedById], references: [id])
+  proposedById String
+  decidedBy    User?     @relation("DriveDecidedBy", fields: [decidedById], references: [id])
+  decidedById  String?
+  decidedAt    DateTime?
+
+  signups   DriveSignup[]
+  createdAt DateTime      @default(now())
+
+  @@index([status, day])
+  @@index([proposedById])
+}
+
+// One donor's place at one drive. A donor can hold one place per drive.
+// `status` is SIGNED_UP, CANCELLED, ATTENDED or NO_SHOW.
+model DriveSignup {
+  id          String     @id @default(cuid())
+  drive       BloodDrive @relation(fields: [driveId], references: [id])
+  driveId     String
+  donor       Donor      @relation(fields: [donorId], references: [id])
+  donorId     String
+  status      String     @default("SIGNED_UP")
+  createdAt   DateTime   @default(now())
+  cancelledAt DateTime?
+
+  @@unique([driveId, donorId])
+  @@index([donorId, status])
 }
 
 // ---------------------------------------------------------------- Community
@@ -454,4 +1021,16 @@ model Referral {
   createdAt DateTime @default(now())
 
   @@index([inviterId])
+}
+
+// "Checked by the blood bank": a member of the blood bank's staff phoned the
+// hospital (or otherwise made sure) and confirms the appeal is real. One row
+// per appeal. Taking the tick back deletes the row; the audit log remembers.
+model AppealCheck {
+  id          String   @id @default(cuid())
+  appeal      Appeal   @relation(fields: [appealId], references: [id])
+  appealId    String   @unique
+  checkedBy   User     @relation(fields: [checkedById], references: [id])
+  checkedById String
+  createdAt   DateTime @default(now())
 }

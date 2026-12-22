@@ -42,10 +42,10 @@ export function stateOf(appeal: Pick<Appeal, 'status' | 'neededBy'>, today: Date
 // --------------------------------------------------------- Counting offers
 
 type OfferCount = Pick<AppealOffer, 'status'>;
-export type AppealRow = Appeal & { offers: OfferCount[] };
+export type AppealRow = Appeal & { offers: OfferCount[]; check?: { createdAt: Date } | null };
 
 /** Every query that feeds publicAppeal() loads this much and no more. */
-export const appealInclude = { offers: { select: { status: true } } } satisfies Prisma.AppealInclude;
+export const appealInclude = { offers: { select: { status: true } }, check: { select: { createdAt: true } } } satisfies Prisma.AppealInclude;
 
 export function progressOf(appeal: AppealRow, today: Date = bankToday()) {
   const donated = appeal.offers.filter((offer) => offer.status === 'DONATED').length;
@@ -83,6 +83,8 @@ export function publicAppeal(row: AppealRow, today: Date = bankToday()) {
     city: row.city,
     // "Posted by the hospital" or "Posted by a verified person". Never who.
     postedBy: row.hospitalId ? ('HOSPITAL' as const) : ('PERSON' as const),
+    // True when the blood bank's staff confirmed the appeal with the hospital. Never who checked.
+    checkedByBank: Boolean(row.check),
     donorsOffered: progress.offered,
     takingOffers: progress.takingOffers,
     state: stateOf(row, today),
