@@ -2,6 +2,7 @@
 // and the small helpers their screens share. The server's side of each is in
 // app/api/src/lib: drives.ts, forecast.ts, and routes/map.ts.
 import type { Role, StockLevel } from '../api';
+import { msg, screenLang, t } from './i18n';
 
 // The server enforces permissions. These helpers only decide what to show.
 /** May approve, decline and close drives, and mark who came. */
@@ -17,10 +18,10 @@ export type OrganisationType = 'UNIVERSITY' | 'COMPANY' | 'COMMUNITY' | 'OTHER';
 export type SignupStatus = 'SIGNED_UP' | 'CANCELLED' | 'ATTENDED' | 'NO_SHOW';
 
 export const ORGANISATION_LABELS: Record<OrganisationType, string> = {
-  UNIVERSITY: 'University or college',
-  COMPANY: 'Company',
-  COMMUNITY: 'Community group',
-  OTHER: 'Something else',
+  UNIVERSITY: msg('University or college'),
+  COMPANY: msg('Company'),
+  COMMUNITY: msg('Community group'),
+  OTHER: msg('Something else'),
 };
 
 /** What anyone may read about a drive. No person is named in it. */
@@ -115,14 +116,16 @@ export interface DriveCounts {
 export function formatDay(day: string): string {
   const date = new Date(`${day.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
+  if (screenLang() === 'ur') return date.toLocaleDateString('ur-PK-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
 }
 
 /** The parts of a day, for the date block beside a drive. */
 export function dayParts(day: string): { weekday: string; date: string; month: string } {
   const date = new Date(`${day.slice(0, 10)}T00:00:00Z`);
-  const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });
-  return { weekday: part({ weekday: 'short' }), date: part({ day: 'numeric' }), month: part({ month: 'short' }) };
+  const urdu = screenLang() === 'ur';
+  const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(urdu ? 'ur-PK-u-nu-latn' : 'en-GB', { ...options, timeZone: 'UTC' });
+  return { weekday: part({ weekday: urdu ? 'long' : 'short' }), date: part({ day: 'numeric' }), month: part({ month: urdu ? 'long' : 'short' }) };
 }
 
 /** How many whole days from `today` to `day`, both as YYYY-MM-DD. */
@@ -131,17 +134,17 @@ export const daysUntil = (today: string, day: string): number =>
 
 /** today, tomorrow, in 5 days, yesterday, 3 days ago. */
 export function inDaysText(days: number): string {
-  if (days === 0) return 'today';
-  if (days === 1) return 'tomorrow';
-  if (days === -1) return 'yesterday';
-  return days > 0 ? `in ${days} days` : `${-days} days ago`;
+  if (days === 0) return t('today');
+  if (days === 1) return t('tomorrow');
+  if (days === -1) return t('yesterday');
+  return days > 0 ? t('in {n} days', { n: days }) : t('{n} days ago', { n: -days });
 }
 
 /** 1 place left, 12 places left, Full. */
 export function placesText(drive: Pick<DrivePublic, 'placesLeft'>): string {
   if (drive.placesLeft === null) return '';
-  if (drive.placesLeft === 0) return 'Full';
-  return `${drive.placesLeft} ${drive.placesLeft === 1 ? 'place' : 'places'} left`;
+  if (drive.placesLeft === 0) return t('Full');
+  return drive.placesLeft === 1 ? t('1 place left') : t('{n} places left', { n: drive.placesLeft });
 }
 
 // ------------------------------------------------------------------ The map

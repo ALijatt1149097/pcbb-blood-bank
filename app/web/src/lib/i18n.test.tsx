@@ -136,14 +136,16 @@ describe('switching language', () => {
   });
 
   it('leaves a screen that is not translated yet wholly in English, and says so', async () => {
+    // Every public screen is in Urdu now. The staff screens are not, so a staff member's first screen is the example.
+    fakeApi({ user: { id: 's1', email: 'staff@example.com', fullName: 'Bilal Ahmed', role: 'BANK_STAFF', hospital: null, nadraVerified: true } });
     await setLang('ur');
-    renderAt('/drives');
+    renderAt('/dashboard');
     const main = await screen.findByRole('main');
     await waitFor(() => expect(main).toHaveAttribute('lang', 'en'));
     expect(main).toHaveAttribute('dir', 'ltr');
     expect(screen.getByText('یہ صفحہ فی الحال انگریزی میں ہے۔ اردو جلد آ رہی ہے۔')).toBeInTheDocument();
     // The frame around it is in Urdu all the same.
-    expect(screen.getAllByRole('link', { name: 'سائن اِن' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'سائن آؤٹ' })).toBeInTheDocument();
     // Its own words, and anything shared that it draws, stay English.
     expect(t('Sign in')).toBe('Sign in');
     expect(tc('Sign in')).toBe('سائن اِن');

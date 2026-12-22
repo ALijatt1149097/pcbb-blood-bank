@@ -1,5 +1,6 @@
 // The drives this person is part of: those they have a place at, and those
 // they offered to host.
+import { t } from '../lib/i18n';
 import { DriveChip, DriveRow, SignupChip } from '../components/drives';
 import { Alert, ButtonLink, PageTitle } from '../components/ui';
 import { useLoad } from '../lib/hooks';
@@ -9,12 +10,12 @@ export function DrivesMine() {
   const { data, error } = useLoad<MyDrives>('/drives/mine');
   return (
     <>
-      <PageTitle title="My drives">
+      <PageTitle title={t('My drives')}>
         <div className="flex flex-wrap gap-2">
           <ButtonLink to="/drives" variant="secondary">
-            Find a drive
+            {t('Find a drive')}
           </ButtonLink>
-          <ButtonLink to="/drives/host">Host a drive</ButtonLink>
+          <ButtonLink to="/drives/host">{t('Host a drive')}</ButtonLink>
         </div>
       </PageTitle>
       {error && <Alert>{error}</Alert>}
@@ -23,10 +24,10 @@ export function DrivesMine() {
           {data.hasDonorRecord && (
             <section aria-labelledby="my-places">
               <h2 id="my-places" className="text-lg font-semibold">
-                Your places
+                {t('Your places')}
               </h2>
               {data.signups.length === 0 ? (
-                <p className="mt-2 text-slate-700">You have not signed up for a drive yet.</p>
+                <p className="mt-2 text-slate-700">{t('You have not signed up for a drive yet.')}</p>
               ) : (
                 <ul className="mt-2 divide-y divide-slate-200 border-y border-slate-200">
                   {data.signups.map((drive) => (
@@ -39,10 +40,10 @@ export function DrivesMine() {
 
           <section aria-labelledby="my-hosting">
             <h2 id="my-hosting" className="text-lg font-semibold">
-              Drives you proposed
+              {t('Drives you proposed')}
             </h2>
             {data.hosting.length === 0 ? (
-              <p className="mt-2 text-slate-700">You have not proposed a drive. Any university, company or group can host one.</p>
+              <p className="mt-2 text-slate-700">{t('You have not proposed a drive. Any university, company or group can host one.')}</p>
             ) : (
               <ul className="mt-2 divide-y divide-slate-200 border-y border-slate-200">
                 {data.hosting.map((drive) => (
@@ -54,7 +55,7 @@ export function DrivesMine() {
                         <DriveChip drive={drive} />
                         {drive.capacity !== null && (
                           <span className="text-sm text-slate-700">
-                            {drive.signedUp} of {drive.capacity} places taken
+                            {t('{n} of {limit} places taken', { n: drive.signedUp, limit: drive.capacity })}
                           </span>
                         )}
                       </>

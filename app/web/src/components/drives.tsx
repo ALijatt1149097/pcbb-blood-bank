@@ -1,5 +1,7 @@
 // Pieces shared by the blood drive screens: the label that says what state a
 // drive is in, the date block, and one line of a list of drives.
+import { msg, t } from '../lib/i18n';
+import { timeText } from '../lib/visits';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Ban, CalendarCheck, CircleCheck, CircleX, Clock, Hourglass, UserCheck, UserX, Users, type LucideIcon } from 'lucide-react';
@@ -12,17 +14,17 @@ type Tone = 'green' | 'amber' | 'red' | 'blue' | 'grey';
 export function driveState(drive: Pick<DrivePublic, 'status' | 'day' | 'placesLeft'>): { label: string; tone: Tone; icon: LucideIcon } {
   switch (drive.status) {
     case 'PROPOSED':
-      return { label: 'Waiting for the blood bank', tone: 'amber', icon: Clock };
+      return { label: msg('Waiting for the blood bank'), tone: 'amber', icon: Clock };
     case 'DECLINED':
-      return { label: 'Not approved', tone: 'red', icon: CircleX };
+      return { label: msg('Not approved'), tone: 'red', icon: CircleX };
     case 'CANCELLED':
-      return { label: 'Cancelled', tone: 'grey', icon: Ban };
+      return { label: msg('Cancelled'), tone: 'grey', icon: Ban };
     case 'COMPLETED':
-      return { label: 'Took place', tone: 'green', icon: CircleCheck };
+      return { label: msg('Took place'), tone: 'green', icon: CircleCheck };
     case 'APPROVED':
-      if (daysUntil(bankToday(), drive.day) < 0) return { label: 'Day has passed, to be closed', tone: 'amber', icon: Hourglass };
-      if (drive.placesLeft === 0) return { label: 'Full', tone: 'blue', icon: Users };
-      return { label: 'Open for sign-up', tone: 'green', icon: CalendarCheck };
+      if (daysUntil(bankToday(), drive.day) < 0) return { label: msg('Day has passed, to be closed'), tone: 'amber', icon: Hourglass };
+      if (drive.placesLeft === 0) return { label: msg('Full'), tone: 'blue', icon: Users };
+      return { label: msg('Open for sign-up'), tone: 'green', icon: CalendarCheck };
   }
 }
 
@@ -30,23 +32,23 @@ export function DriveChip({ drive }: { drive: Pick<DrivePublic, 'status' | 'day'
   const { label, tone, icon } = driveState(drive);
   return (
     <Chip tone={tone} icon={icon}>
-      {label}
+      {t(label)}
     </Chip>
   );
 }
 
 const SIGNUP_LOOK: Record<SignupStatus, { label: string; tone: Tone; icon: LucideIcon }> = {
-  SIGNED_UP: { label: 'Has a place', tone: 'blue', icon: CalendarCheck },
-  ATTENDED: { label: 'Came', tone: 'green', icon: UserCheck },
-  NO_SHOW: { label: 'Did not come', tone: 'grey', icon: UserX },
-  CANCELLED: { label: 'Cancelled', tone: 'grey', icon: Ban },
+  SIGNED_UP: { label: msg('Has a place'), tone: 'blue', icon: CalendarCheck },
+  ATTENDED: { label: msg('Came'), tone: 'green', icon: UserCheck },
+  NO_SHOW: { label: msg('Did not come'), tone: 'grey', icon: UserX },
+  CANCELLED: { label: msg('Cancelled'), tone: 'grey', icon: Ban },
 };
 
 export function SignupChip({ status }: { status: SignupStatus }) {
   const look = SIGNUP_LOOK[status];
   return (
     <Chip tone={look.tone} icon={look.icon}>
-      {look.label}
+      {t(look.label)}
     </Chip>
   );
 }
@@ -77,15 +79,15 @@ export function DriveRow({ drive, aside, level = 3 }: { drive: DrivePublic; asid
       <div className="min-w-0 flex-1 basis-56">
         <Heading className="font-display text-xl font-bold tracking-tight text-slate-950">
           <Link to={`/drives/${drive.id}`} className="after:absolute after:inset-0 hover:underline">
-            {drive.organisation}
+            <bdi>{drive.organisation}</bdi>
           </Link>
         </Heading>
         <p className="mt-0.5 text-slate-700">
-          {drive.venue}, {drive.city}
+          <bdi>{drive.venue}, {drive.city}</bdi>
         </p>
         <p className="text-sm text-slate-600">
           <span className="sr-only">{dayParts(drive.day).weekday} {dayParts(drive.day).date} {dayParts(drive.day).month}, </span>
-          {drive.startTime} to {drive.endTime}, {inDaysText(days)}
+          {t('{from} to {to}', { from: timeText(drive.startTime), to: timeText(drive.endTime) })}, {inDaysText(days)}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">

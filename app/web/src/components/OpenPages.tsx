@@ -4,6 +4,7 @@
 // A visitor gets them inside the public site (the bar with "Sign in"). A
 // signed-in person gets them inside the app, with the app's menu, so they do
 // not seem to have left it. The screen itself is the same.
+import { t } from '../lib/i18n';
 import { Suspense, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
@@ -12,7 +13,7 @@ import { Container } from './home/parts';
 import { PublicShell } from './home/PublicShell';
 import { Layout } from './Layout';
 
-const Loading = () => <p className="p-8 text-center text-slate-600">Loading…</p>;
+const Loading = () => <p className="p-8 text-center text-slate-600">{t('Loading…')}</p>;
 
 export function OpenPages() {
   const { user, loading } = useAuth();

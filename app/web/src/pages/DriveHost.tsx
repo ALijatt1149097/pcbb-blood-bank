@@ -1,5 +1,6 @@
 // The form for offering to host a blood drive. Anyone with an account may
 // send it. The blood bank then approves or declines the drive.
+import { t } from '../lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError, errorMessage } from '../api';
@@ -38,21 +39,24 @@ export function DriveHost() {
   function check() {
     const found: typeof problems = {};
     const donors = Number(form.expectedDonors);
-    if (form.organisation.trim().length < 3) found.organisation = 'Enter the name of the organisation, at least 3 letters';
-    if (!form.organisationType) found.organisationType = 'Choose what kind of organisation it is';
-    if (!form.city) found.city = 'Choose the city';
-    if (form.venue.trim().length < 5) found.venue = 'Say where the drive will be held, for example "Main hall, Block B"';
+    if (form.organisation.trim().length < 3) found.organisation = t('Enter the name of the organisation, at least 3 letters');
+    if (!form.organisationType) found.organisationType = t('Choose what kind of organisation it is');
+    if (!form.city) found.city = t('Choose the city');
+    if (form.venue.trim().length < 5) found.venue = t('Say where the drive will be held, for example "Main hall, Block B"');
     if (!form.day || form.day < firstDay || form.day > lastDay) {
-      found.day = `Choose a day at least ${minAhead === 1 ? 'a day' : `${minAhead} days`} ahead, and within ${rules.maxDaysAhead} days`;
+      found.day =
+        minAhead === 1
+          ? t('Choose a day at least a day ahead, and within {max} days', { max: rules.maxDaysAhead })
+          : t('Choose a day at least {n} days ahead, and within {max} days', { n: minAhead, max: rules.maxDaysAhead });
     }
     const times = /^\d{2}:\d{2}$/;
-    if (!times.test(form.startTime) || form.startTime < rules.earliest) found.startTime = `Start at ${rules.earliest} or later`;
-    if (!times.test(form.endTime) || form.endTime > rules.latest) found.endTime = `End by ${rules.latest}`;
-    else if (!found.startTime && minutes(form.endTime) - minutes(form.startTime) < rules.minHours * 60) found.endTime = `A drive lasts at least ${rules.minHours} hours`;
+    if (!times.test(form.startTime) || form.startTime < rules.earliest) found.startTime = t('Start at {time} or later', { time: rules.earliest });
+    if (!times.test(form.endTime) || form.endTime > rules.latest) found.endTime = t('End by {time}', { time: rules.latest });
+    else if (!found.startTime && minutes(form.endTime) - minutes(form.startTime) < rules.minHours * 60) found.endTime = t('A drive lasts at least {n} hours', { n: rules.minHours });
     if (form.expectedDonors.trim() === '' || !Number.isInteger(donors) || donors < rules.minDonors || donors > rules.maxDonors) {
-      found.expectedDonors = `Enter a whole number from ${rules.minDonors} to ${rules.maxDonors}`;
+      found.expectedDonors = t('Enter a whole number from {min} to {max}', { min: rules.minDonors, max: rules.maxDonors });
     }
-    if (form.contactPhone.trim() && !PHONE.test(form.contactPhone.trim())) found.contactPhone = 'Enter a mobile number like 0300-1234567';
+    if (form.contactPhone.trim() && !PHONE.test(form.contactPhone.trim())) found.contactPhone = t('Enter a mobile number like 0300-1234567');
     return found;
   }
 
@@ -89,10 +93,12 @@ export function DriveHost() {
     <>
       <p className="mb-2 text-sm">
         <Link to="/drives" className="font-medium text-blue-800 underline">
-          ← Blood drives
+          <span aria-hidden="true" className="rtl:hidden">← </span>
+          <span aria-hidden="true" className="ltr:hidden">→ </span>
+          {t('Blood drives')}
         </Link>
       </p>
-      <PageTitle title="Host a blood drive" />
+      <PageTitle title={t('Host a blood drive')} />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
           <form onSubmit={submit} className="space-y-5" noValidate>
@@ -102,45 +108,45 @@ export function DriveHost() {
                 {existing && '. '}
                 {existing && (
                   <Link to={`/drives/${existing}`} className="font-semibold underline">
-                    Open that drive
+                    {t('Open that drive')}
                   </Link>
                 )}
               </Alert>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="organisation" label="Organisation" hint="The university, company or group hosting the drive." maxLength={100} value={form.organisation} onChange={set('organisation')} error={problems.organisation} />
-              <Select id="organisationType" label="Kind of organisation" value={form.organisationType} onChange={set('organisationType')} error={problems.organisationType}>
-                <option value="">Choose…</option>
+              <Field id="organisation" label={t('Organisation')} hint={t('The university, company or group hosting the drive.')} maxLength={100} value={form.organisation} onChange={set('organisation')} error={problems.organisation} />
+              <Select id="organisationType" label={t('Kind of organisation')} value={form.organisationType} onChange={set('organisationType')} error={problems.organisationType}>
+                <option value="">{t('Choose…')}</option>
                 {Object.entries(ORGANISATION_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </Select>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Select id="city" label="City" value={form.city} onChange={set('city')} error={problems.city}>
-                <option value="">Choose…</option>
+              <Select id="city" label={t('City')} value={form.city} onChange={set('city')} error={problems.city}>
+                <option value="">{t('Choose…')}</option>
                 {(options.data?.cities ?? []).map((city) => (
                   <option key={city}>{city}</option>
                 ))}
               </Select>
-              <Field id="venue" label="Where in the building" hint='For example "Main hall, Block B".' maxLength={160} value={form.venue} onChange={set('venue')} error={problems.venue} />
+              <Field id="venue" label={t('Where in the building')} hint={t('For example "Main hall, Block B".')} maxLength={160} value={form.venue} onChange={set('venue')} error={problems.venue} />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field id="day" label="Day" type="date" min={firstDay} max={lastDay} value={form.day} onChange={set('day')} error={problems.day} />
-              <Field id="startTime" label="From" type="time" min={rules.earliest} max={rules.latest} value={form.startTime} onChange={set('startTime')} error={problems.startTime} />
-              <Field id="endTime" label="Until" type="time" min={rules.earliest} max={rules.latest} value={form.endTime} onChange={set('endTime')} error={problems.endTime} />
+              <Field id="day" label={t('Day')} type="date" min={firstDay} max={lastDay} value={form.day} onChange={set('day')} error={problems.day} />
+              <Field id="startTime" label={t('From')} type="time" min={rules.earliest} max={rules.latest} value={form.startTime} onChange={set('startTime')} error={problems.startTime} />
+              <Field id="endTime" label={t('Until')} type="time" min={rules.earliest} max={rules.latest} value={form.endTime} onChange={set('endTime')} error={problems.endTime} />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 id="expectedDonors"
-                label="Donors you expect"
-                hint={`${rules.minDonors} to ${rules.maxDonors}. An honest guess helps the team bring enough beds.`}
+                label={t('Donors you expect')}
+                hint={t('{min} to {max}. An honest guess helps the team bring enough beds.', { min: rules.minDonors, max: rules.maxDonors })}
                 type="number"
                 inputMode="numeric"
                 min={rules.minDonors}
@@ -151,8 +157,8 @@ export function DriveHost() {
               />
               <Field
                 id="contactPhone"
-                label="Mobile number for the day (optional)"
-                hint="Only the blood bank staff who arrange the drive can see it."
+                label={t('Mobile number for the day (optional)')}
+                hint={t('Only the blood bank staff who arrange the drive can see it.')}
                 type="tel"
                 autoComplete="tel"
                 placeholder="0300-1234567"
@@ -162,32 +168,34 @@ export function DriveHost() {
               />
             </div>
 
-            <Field id="notes" label="Anything the team should know (optional)" hint="Parking, lifts, which gate to use." maxLength={500} value={form.notes} onChange={set('notes')} />
+            <Field id="notes" label={t('Anything the team should know (optional)')} hint={t('Parking, lifts, which gate to use.')} maxLength={500} value={form.notes} onChange={set('notes')} />
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" disabled={busy}>
-                {busy ? 'Sending…' : 'Send the proposal'}
+                {busy ? t('Sending…') : t('Send the proposal')}
               </Button>
               <ButtonLink to="/drives" variant="secondary">
-                Cancel
+                {t('Cancel')}
               </ButtonLink>
             </div>
           </form>
         </Card>
 
-        <Card title="What happens next">
-          <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-800">
-            <li>The blood bank reads your proposal and answers on the drive's page.</li>
-            <li>Once approved, the drive is on the public list and donors take places.</li>
-            <li>On the day a PCBB team brings the beds, the staff and the supplies.</li>
+        <Card title={t('What happens next')}>
+          <ol className="list-decimal space-y-2 ps-5 text-sm text-slate-800">
+            <li>{t('The blood bank reads your proposal and answers on the drive\'s page.')}</li>
+            <li>{t('Once approved, the drive is on the public list and donors take places.')}</li>
+            <li>{t('On the day a PCBB team brings the beds, the staff and the supplies.')}</li>
           </ol>
           <p className="mt-4 text-sm text-slate-700">
-            You need a room with space for beds and a rest area, and a day at least {minAhead === 1 ? 'one day' : `${minAhead} days`} ahead.
-            You can have {rules.maxOpenProposals} proposals waiting at a time.
+            {minAhead === 1
+              ? t('You need a room with space for beds and a rest area, and a day at least one day ahead.')
+              : t('You need a room with space for beds and a rest area, and a day at least {n} days ahead.', { n: minAhead })}{' '}
+            {t('You can have {n} proposals waiting at a time.', { n: rules.maxOpenProposals })}
           </p>
           <p className="mt-3 text-sm">
             <Link to="/drives/mine" className="font-medium text-blue-800 underline">
-              Drives you have proposed
+              {t('Drives you have proposed')}
             </Link>
           </p>
         </Card>
