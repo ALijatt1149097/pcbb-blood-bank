@@ -8,7 +8,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { api, errorMessage, REQUEST_REASONS, ROLE_LABELS, type RequestDetail as Request, type RequestEvent } from '../api';
 import { Facts, RequestChip, UnitChip, UrgencyChip } from '../components/supply';
-import { Alert, BloodBadge, Button, Card, Field, PageTitle } from '../components/ui';
+import { Alert, BloodBadge, Button, ButtonLink, Card, Field, PageTitle } from '../components/ui';
 import { bags, formatDate, formatDateTime } from '../lib/format';
 import { useLoad } from '../lib/hooks';
 
@@ -471,6 +471,32 @@ export function RequestDetail() {
                 onDone={onDone}
                 message="The approval was taken back. The bags are in stock again."
               />
+            )}
+
+            {(request.appeal || request.can.appeal) && (
+              <Card title="Ask the public for donors">
+                {request.appeal ? (
+                  <p className="text-sm text-slate-700">
+                    This request has a public appeal:{' '}
+                    <Link to={`/appeals/${request.appeal.id}`} className="font-medium text-blue-800 underline">
+                      {request.appeal.number}
+                    </Link>
+                    . Donors who offer appear there.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-slate-700">
+                      If the blood bank is short of {request.bloodGroup}, post a public appeal. It shows the blood group, your hospital and the
+                      date, and nothing about the patient.
+                    </p>
+                    <p className="mt-3">
+                      <ButtonLink to={`/appeals/new?request=${request.id}`} variant="secondary">
+                        Post a public appeal
+                      </ButtonLink>
+                    </p>
+                  </>
+                )}
+              </Card>
             )}
 
             {request.can.cancel && (

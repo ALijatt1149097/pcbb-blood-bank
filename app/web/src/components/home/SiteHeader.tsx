@@ -23,6 +23,9 @@ export const HOME_SECTIONS = [
   { id: 'faq', label: 'Questions', inTopBar: false },
 ] as const;
 
+/** The public board of blood appeals. */
+export const APPEALS = { path: '/appeals', label: 'Blood appeals' } as const;
+
 /** The public page with the two donor tools. */
 export const DONOR_GUIDE = { path: '/donate', label: 'Donor guide' } as const;
 
@@ -39,7 +42,7 @@ interface MenuItem {
 }
 
 /** `page` says which public page the bar is on, so it can mark where the visitor is. */
-export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
+export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' | 'appeals' }) {
   const { user } = useAuth();
   const active = useActiveSection(page === 'home' ? SECTION_IDS : NO_SECTIONS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,6 +69,7 @@ export function SiteHeader({ page = 'home' }: { page?: 'home' | 'guide' }) {
       current: page === 'home' && active === section.id ? ('location' as const) : undefined,
       inTopBar: section.inTopBar,
     })),
+    { key: 'appeals', label: APPEALS.label, href: APPEALS.path, current: page === 'appeals' ? ('page' as const) : undefined, inTopBar: true },
     { key: 'guide', label: DONOR_GUIDE.label, href: DONOR_GUIDE.path, current: page === 'guide' ? ('page' as const) : undefined, inTopBar: true },
   ];
 

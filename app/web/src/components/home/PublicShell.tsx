@@ -6,7 +6,7 @@ import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
 /** `page` says which public page this is, so the menus can mark where the visitor is. */
-export function PublicShell({ page, children }: { page: 'home' | 'guide'; children: ReactNode }) {
+export function PublicShell({ page, children }: { page: 'home' | 'guide' | 'appeals'; children: ReactNode }) {
   return (
     <div className="bg-white">
       <a

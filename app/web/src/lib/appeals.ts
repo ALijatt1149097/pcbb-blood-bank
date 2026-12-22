@@ -1,0 +1,177 @@
+// Public appeals for blood donors: the shapes the API sends, and the words
+// the screens use for them. See app/api/src/routes/appeals.ts.
+import type { Urgency } from '../api';
+
+export type AppealState = 'OPEN' | 'EXPIRED' | 'FULFILLED' | 'CLOSED' | 'REMOVED';
+export type OfferStatus = 'INVITED' | 'DECLINED' | 'OFFERED' | 'WITHDRAWN' | 'DONATED' | 'NOT_NEEDED';
+
+/** An appeal as anyone may see it. Nothing in here names a person. */
+export interface Appeal {
+  id: string;
+  /** For example APL-2026-000012. */
+  number: string;
+  bloodGroup: string;
+  unitsNeeded: number;
+  unitsDonated: number;
+  unitsStillNeeded: number;
+  urgency: Urgency;
+  reason: string;
+  neededBy: string;
+  hospitalName: string;
+  city: string;
+  postedBy: 'HOSPITAL' | 'PERSON';
+  donorsOffered: number;
+  takingOffers: boolean;
+  state: AppealState;
+  postedAt: string;
+}
+
+/** One donor in the list the owner of an appeal sees. Name and number only when the donor agreed. */
+export interface AppealOffer {
+  id: string;
+  status: OfferStatus;
+  /** True when the owner asked this donor directly. */
+  direct: boolean;
+  at: string;
+  name: string | null;
+  bloodGroup: string | null;
+  city: string;
+  phone: string | null;
+}
+
+/** What the signed-in person gets on top of the public part. The server decides every line of it. */
+export interface AppealViewer {
+  isOwner: boolean;
+  offer: { status: OfferStatus; direct: boolean; at: string } | null;
+  canOffer: boolean;
+  whyNot: string | null;
+  contact: { name: string; phone: string; note: string | null } | null;
+  offers: AppealOffer[] | null;
+  directRequestsLeft: number | null;
+  reported: boolean;
+  removeNote: string | null;
+  request: { id: string; number: string } | null;
+  moderation: {
+    postedByName: string;
+    contactPhone: string;
+    removedBy: string | null;
+    closedAt: string | null;
+    reports: { reason: string; note: string | null; at: string }[];
+  } | null;
+  can: { edit: boolean; close: boolean; withdraw: boolean; decline: boolean; askDonors: boolean; report: boolean; remove: boolean; restore: boolean };
+}
+
+export interface AppealDetail extends Appeal {
+  viewer: AppealViewer | null;
+}
+
+export interface AppealBoard {
+  total: number;
+  page: number;
+  pageSize: number;
+  /** Every open appeal, whatever the filters say. */
+  open: number;
+  cities: { city: string; open: number }[];
+  items: Appeal[];
+}
+
+/** A donor the owner of an appeal may ask directly. No name, no number, no id. */
+export interface MatchingDonor {
+  handle: string;
+  bloodGroup: string;
+  city: string;
+  sameCity: boolean;
+  sameGroup: boolean;
+  experience: 'NEW' | 'SOME' | 'REGULAR';
+}
+export interface MatchingDonors {
+  canAsk: boolean;
+  whyNot: string | null;
+  total: number;
+  donors: MatchingDonor[];
+}
+
+export interface AppealOptions {
+  canPost: boolean;
+  whyNot: string | null;
+  kind: 'PERSON' | 'HOSPITAL' | null;
+  name: string | null;
+  ownHospital: { id: string; name: string; city: string } | null;
+  phone: string | null;
+  hospitals: { id: string; name: string; city: string }[];
+  cities: string[];
+  requests: { id: string; number: string; bloodGroup: string; unitsRequested: number; urgency: Urgency; reason: string; neededBy: string }[];
+  limits: { maxUnits: number; maxDaysAhead: number; maxOpen: number; daysShownAfter: number };
+}
+
+export interface MyAppeals {
+  canPost: boolean;
+  posted: Appeal[];
+  offers: { status: OfferStatus; direct: boolean; at: string; appeal: Appeal }[];
+  /** Null for an account with no donor record. */
+  openToRequests: boolean | null;
+}
+
+export interface AppealCounts {
+  open: number;
+  emergencies: number;
+  forYou?: { bloodGroup: string | null; canHelp: number | null; requests: number };
+  mine?: { open: number; offersWaiting: number };
+  reported?: number;
+}
+
+export interface ManagedAppeal extends Appeal {
+  postedByName: string;
+  reports: number;
+}
+
+export const APPEAL_STATE_LABELS: Record<AppealState, string> = {
+  OPEN: 'Open',
+  EXPIRED: 'Date has passed',
+  FULFILLED: 'Blood found',
+  CLOSED: 'Closed',
+  REMOVED: 'Taken down',
+};
+
+export const REPORT_REASONS: Record<string, string> = {
+  FAKE: 'It looks made up',
+  ASKS_FOR_MONEY: 'Someone asked for money',
+  WRONG_DETAILS: 'The details are wrong',
+  ALREADY_SOLVED: 'The blood was already found',
+  OTHER: 'Something else',
+};
+
+export const EXPERIENCE_LABELS: Record<MatchingDonor['experience'], string> = {
+  NEW: 'New donor',
+  SOME: 'Has given before',
+  REGULAR: 'Regular donor',
+};
+
+/** "Posted 3 hours ago", in the fewest words that are still true. */
+export function timeAgo(value: string, now: Date = new Date()): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - new Date(value).getTime()) / 60000));
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+}
+
+/** "today", "tomorrow", or the date: when the blood is needed, counted from the reader's own day. */
+export function neededByText(neededBy: string, todayString: string): string {
+  const days = Math.round((Date.parse(`${neededBy}T00:00:00Z`) - Date.parse(`${todayString}T00:00:00Z`)) / 86400000);
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days === -1) return 'yesterday';
+  return new Date(`${neededBy}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
+/** The address of an appeal, for sharing. */
+export const appealLink = (id: string): string => `${window.location.origin}/appeals/${id}`;
+
+/** The message a share starts with. It repeats only what is on the public page. */
+export function shareText(appeal: Appeal): string {
+  const bagsWord = appeal.unitsStillNeeded === 1 ? 'bag' : 'bags';
+  return `${appeal.bloodGroup} blood needed: ${appeal.unitsStillNeeded} ${bagsWord} at ${appeal.hospitalName}, ${appeal.city}. Can you donate, or pass this on?`;
+}

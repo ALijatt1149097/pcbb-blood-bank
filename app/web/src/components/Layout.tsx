@@ -2,7 +2,7 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
-import { canReadDonors, canSeeRequests, canSeeStock, useAuth } from '../auth';
+import { canOverseeAppeals, canReadDonors, canSeeRequests, canSeeStock, hasOwnAppeals, useAuth } from '../auth';
 import { Button } from './ui';
 
 export function Layout() {
@@ -40,6 +40,16 @@ export function Layout() {
             {canSeeRequests(user.role) && (
               <NavLink to="/requests" className={link}>
                 Requests
+              </NavLink>
+            )}
+            {hasOwnAppeals(user.role) && (
+              <NavLink to="/appeals/mine" className={link}>
+                Appeals
+              </NavLink>
+            )}
+            {canOverseeAppeals(user.role) && (
+              <NavLink to="/appeals/manage" className={link}>
+                Appeals
               </NavLink>
             )}
             <NavLink to="/account" className={link}>

@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth';
 import { FULL_NAME, SHORT_NAME } from '../../lib/brand';
 import { Container } from './parts';
-import { DONOR_GUIDE, HOME_SECTIONS } from './SiteHeader';
+import { APPEALS, DONOR_GUIDE, HOME_SECTIONS } from './SiteHeader';
 
 const footerLink = 'inline-flex min-h-9 items-center text-slate-700 underline-offset-4 hover:text-brand-700 hover:underline';
 const columnTitle = 'text-sm font-semibold uppercase tracking-widest text-slate-950';
 
 /** `page` says which public page the footer is on: from the donor guide, the platform links lead back to the home page. */
-export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' }) {
+export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' | 'appeals' }) {
   const { user } = useAuth();
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
@@ -48,6 +48,11 @@ export function SiteFooter({ page = 'home' }: { page?: 'home' | 'guide' }) {
         <nav aria-label="For donors">
           <h2 className={columnTitle}>For donors</h2>
           <ul className="mt-3 text-sm">
+            <li>
+              <Link to={APPEALS.path} className={footerLink} aria-current={page === 'appeals' ? 'page' : undefined}>
+                {APPEALS.label}
+              </Link>
+            </li>
             <li>
               <Link to={DONOR_GUIDE.path} className={footerLink} aria-current={page === 'guide' ? 'page' : undefined}>
                 {DONOR_GUIDE.label}
