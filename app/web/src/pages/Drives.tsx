@@ -65,7 +65,7 @@ export function Drives() {
           ) : (
             <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200" aria-label="Coming blood drives">
               {shown.map((drive) => (
-                <DriveRow key={drive.id} drive={drive} />
+                <DriveRow key={drive.id} drive={drive} level={2} />
               ))}
             </ul>
           )}

@@ -65,7 +65,8 @@ export function DriveDetail() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [notice, setNotice] = useState(justSent ? 'Your proposal was sent. The blood bank will answer here.' : '');
-  const [places, setPlaces] = useState('');
+  // null until the staff member types, so the field starts at the host's number and can still be emptied.
+  const [places, setPlaces] = useState<string | null>(null);
   const [centreId, setCentreId] = useState('');
   const [note, setNote] = useState('');
   const [collected, setCollected] = useState('');
@@ -323,7 +324,7 @@ export function DriveDetail() {
                 noValidate
                 onSubmit={(event) => {
                   event.preventDefault();
-                  const capacity = Number(places || drive.expectedDonors);
+                  const capacity = Number(places ?? drive.expectedDonors);
                   if (!Number.isInteger(capacity) || capacity < 5 || capacity > 500) {
                     setProblem('Enter a whole number of places from 5 to 500');
                     document.getElementById('places')?.focus();
@@ -340,7 +341,7 @@ export function DriveDetail() {
                   inputMode="numeric"
                   min={5}
                   max={500}
-                  value={places || String(drive.expectedDonors ?? '')}
+                  value={places ?? String(drive.expectedDonors ?? '')}
                   onChange={(event) => setPlaces(event.target.value)}
                 />
                 <Select id="team" label="Centre that sends the team" value={centreId || drive.centre?.id || ''} onChange={(event) => setCentreId(event.target.value)}>

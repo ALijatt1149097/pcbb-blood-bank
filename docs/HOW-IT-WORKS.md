@@ -151,6 +151,14 @@ A hospital sees only its own requests. The API adds "and the hospital is yours" 
 
 The rules, the security decisions and the tests are in [`docs/software-engineering/STOCK-AND-REQUESTS.md`](software-engineering/STOCK-AND-REQUESTS.md).
 
+## Blood drives, the map and the forecast
+
+- **Blood drives.** Anyone with an account can propose a day at their university or company (`/drives/host`). The blood bank approves it, and then donors take a place on `/drives`. The server checks the donor's own record for that day before giving a place.
+- **The map** (`/map`) is drawn by the app itself as an SVG picture, because the site may not load map tiles from another website. A visitor sees "enough, low or none" per blood group. Staff see numbers.
+- **The shortage forecast** (`/forecast`) walks the stock forward day by day: take away what expires, add what is expected to arrive, take away what is expected to be sent. The function that does it (`project` in `app/api/src/lib/forecast.ts`) has no database in it, so its tests are plain sums.
+
+More in [`software-engineering/DRIVES-MAP-FORECAST.md`](software-engineering/DRIVES-MAP-FORECAST.md).
+
 ## How personal data is protected
 
 A CNIC, a phone number and an address are personal data. If the database were copied by an attacker, we do not want them readable. So before saving, the API **encrypts** them: it scrambles them with a secret key that is kept outside the database. In the tables these columns end in `Enc`, and they look like `v1.vQRy_H-CcJ…`.

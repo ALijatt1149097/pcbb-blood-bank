@@ -10,10 +10,12 @@ export function DrivesMine() {
   return (
     <>
       <PageTitle title="My drives">
-        <ButtonLink to="/drives" variant="secondary">
-          Find a drive
-        </ButtonLink>
-        <ButtonLink to="/drives/host">Host a drive</ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/drives" variant="secondary">
+            Find a drive
+          </ButtonLink>
+          <ButtonLink to="/drives/host">Host a drive</ButtonLink>
+        </div>
       </PageTitle>
       {error && <Alert>{error}</Alert>}
       {data && (

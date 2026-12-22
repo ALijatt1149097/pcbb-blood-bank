@@ -70,7 +70,12 @@ export function ForecastChart({ group, low }: { group: ForecastGroup; low: numbe
           <line x1="0" x2="100" y1={y(low)} y2={y(low)} stroke="#475569" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           <path d={line} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="absolute right-0 -translate-y-full pb-0.5 text-[11px] font-medium leading-none text-slate-700" style={{ top: `${y(low)}%` }} aria-hidden="true">
+        {/* The label sits on the side of the dashed line that the blue line ends away from. */}
+        <span
+          className={`absolute right-0 text-[11px] font-medium leading-none text-slate-700 ${points[last]!.stock >= low ? 'pt-1' : '-translate-y-full pb-1'}`}
+          style={{ top: `${y(low)}%` }}
+          aria-hidden="true"
+        >
           low mark {low}
         </span>
 

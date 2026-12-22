@@ -137,7 +137,7 @@ export function PlaceMap({
     const box = view === 'fit' ? boxAround(flat) : COUNTRY;
     // As fractions of the box: 0 is the left or top edge, 1 the right or bottom.
     const at = flat.map((p) => ({ x: (p.x - box.x) / box.width, y: (p.y - box.y) / box.height }));
-    return { box, at: spread(at, 0.075) };
+    return { box, at: spread(at, 0.06) };
   }, [markers, view]);
   const { box, at } = placed;
 
@@ -179,8 +179,8 @@ export function PlaceMap({
         const spot = at[index]!;
         const selected = marker.id === selectedId;
         const Icon = marker.icon;
-        // The label goes on the side with more room.
-        const labelLeft = spot.x > 0.62;
+        // The label goes to the right, unless the edge of the map or another marker is in the way there.
+        const labelLeft = spot.x > (marker.label.length > 12 ? 0.55 : 0.8) || at.some((other) => other !== spot && other.x > spot.x && other.x - spot.x < 0.22 && Math.abs(other.y - spot.y) < 0.05);
         const name = marker.detail ? `${marker.label}: ${marker.detail}` : marker.label;
         const look = `grid h-8 w-8 place-items-center rounded-full shadow-sm ring-2 ${TONES[marker.tone]} ${selected ? 'scale-125 ring-slate-950' : 'ring-white'}`;
         const inside = (

@@ -8,7 +8,9 @@ import { canReadDonors, canRegisterDonors, canRemoveBags, canRequestBlood, canSe
 import { DonationTable, DonorFacts, EligibilityNote } from '../components/DonorRecord';
 import { GroupBars, StockGrid } from '../components/supply';
 import { Alert, ButtonLink, Card, PageTitle } from '../components/ui';
+import { ForecastNotice } from '../components/ForecastNotice';
 import { useLoad } from '../lib/hooks';
+import { canSeeForecast } from '../lib/outreach';
 
 interface Stats {
   total: number;
@@ -121,6 +123,7 @@ export function Dashboard() {
         {isHospital && <ButtonLink to="/requests/new">Request blood</ButtonLink>}
       </PageTitle>
 
+      {canSeeForecast(role) && <ForecastNotice />}
       {role === 'DONOR' && <MyRecord />}
       {error && <Alert>{error}</Alert>}
 

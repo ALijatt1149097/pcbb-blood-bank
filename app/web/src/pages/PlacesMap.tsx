@@ -101,6 +101,9 @@ function inWords(place: CityPlaces): string {
 }
 
 const HERE = 'here';
+const TOGETHER_KM = 40;
+/** Joins the names of cities that share a marker into the marker's id. */
+const JOIN = ' + ';
 
 export function PlacesMap() {
   const { data, error } = useLoad<PlacesMapData>('/map');
@@ -118,17 +121,28 @@ export function PlacesMap() {
   const places = useMemo(() => (data ? byCity(data, kind, origin) : []), [data, kind, origin]);
 
   const markers: MapMarker[] = useMemo(() => {
-    const list: MapMarker[] = places.map((place) => {
-      const total = place.centres.length + place.hospitals.length + place.drives.length;
+    // Cities closer together than this share a marker: Islamabad and Rawalpindi
+    // are 15 km apart, which is one spot on a map of the whole country.
+    const clusters: CityPlaces[][] = [];
+    for (const place of places) {
+      const near = clusters.find((cluster) => distanceKm(cluster[0]!, place) < TOGETHER_KM);
+      if (near) near.push(place);
+      else clusters.push([place]);
+    }
+    const list: MapMarker[] = clusters.map((cluster) => {
+      const sum = (pick: (place: CityPlaces) => number) => cluster.reduce((total, place) => total + pick(place), 0);
+      const centres = sum((place) => place.centres.length);
+      const hospitals = sum((place) => place.hospitals.length);
+      const total = centres + hospitals + sum((place) => place.drives.length);
       return {
-        id: place.city,
-        latitude: place.latitude,
-        longitude: place.longitude,
-        label: place.city,
-        detail: inWords(place),
+        id: cluster.map((place) => place.city).join(JOIN),
+        latitude: sum((place) => place.latitude) / cluster.length,
+        longitude: sum((place) => place.longitude) / cluster.length,
+        label: cluster.map((place) => place.city).join(' and '),
+        detail: cluster.map(inWords).join(', '),
         // Each kind of place has its own shape and colour. A city with a centre shows the centre.
-        icon: place.centres.length > 0 ? Droplet : place.hospitals.length > 0 ? Hospital : CalendarHeart,
-        tone: place.centres.length > 0 ? 'red' : place.hospitals.length > 0 ? 'blue' : 'amber',
+        icon: centres > 0 ? Droplet : hospitals > 0 ? Hospital : CalendarHeart,
+        tone: centres > 0 ? 'red' : hospitals > 0 ? 'blue' : 'amber',
         badge: total > 1 ? String(total) : undefined,
       };
     });
@@ -161,8 +175,11 @@ export function PlacesMap() {
   if (!data) return <p className="text-slate-600">Loading the map…</p>;
 
   const nearestCentre = origin ? places.find((place) => place.centres.length > 0) : undefined;
-  const shown = selected ? places.filter((place) => place.city === selected) : places;
-  const originId = markers.some((marker) => marker.id === HERE) ? HERE : places[0]?.city;
+  const selectedCities = selected ? selected.split(JOIN) : null;
+  const shown = selectedCities ? places.filter((place) => selectedCities.includes(place.city)) : places;
+  const markerOf = (city: string | undefined) => markers.find((marker) => marker.id.split(JOIN).includes(city ?? ''))?.id;
+  const originId = markers.some((marker) => marker.id === HERE) ? HERE : markerOf(places[0]?.city);
+  const nearestId = markerOf(nearestCentre?.city);
 
   return (
     <>
@@ -243,7 +260,7 @@ export function PlacesMap() {
           <PlaceMap
             label="Map of Pakistan with PCBB centres, hospitals and blood drives"
             markers={markers}
-            lines={nearestCentre && originId && originId !== nearestCentre.city ? [{ from: originId, to: nearestCentre.city }] : []}
+            lines={originId && nearestId && originId !== nearestId ? [{ from: originId, to: nearestId }] : []}
             selectedId={selected}
             onSelect={(id) => setSelected(id === HERE || id === selected ? null : id)}
           />
@@ -270,7 +287,7 @@ export function PlacesMap() {
         <section aria-labelledby="places-title">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="places-title" className="text-lg font-semibold">
-              {selected ? `In ${selected}` : origin ? 'Nearest first' : 'All places'}
+              {selectedCities ? `In ${selectedCities.join(' and ')}` : origin ? 'Nearest first' : 'All places'}
             </h2>
             {selected && (
               <button type="button" className="min-h-11 font-medium text-blue-800 underline" onClick={() => setSelected(null)}>

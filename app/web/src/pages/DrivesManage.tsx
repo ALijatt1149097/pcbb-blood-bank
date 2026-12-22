@@ -32,10 +32,12 @@ export function DrivesManage() {
   return (
     <>
       <PageTitle title="Manage blood drives">
-        <ButtonLink to="/drives" variant="secondary">
-          Public list
-        </ButtonLink>
-        {canRunDrives(user.role) && <ButtonLink to="/drives/host">Add a drive</ButtonLink>}
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/drives" variant="secondary">
+            Public list
+          </ButtonLink>
+          {canRunDrives(user.role) && <ButtonLink to="/drives/host">Add a drive</ButtonLink>}
+        </div>
       </PageTitle>
       <p className="-mt-3 mb-5 max-w-3xl text-slate-700">
         Hosts propose a drive, and the blood bank answers. After the day, mark who came and close the drive with the number of bags.

@@ -68,17 +68,18 @@ export function DateBlock({ day }: { day: string }) {
  * places are left. The whole line leads to the drive. `aside` replaces the
  * places on the right, for lists that have something else to say there.
  */
-export function DriveRow({ drive, aside }: { drive: DrivePublic; aside?: ReactNode }) {
+export function DriveRow({ drive, aside, level = 3 }: { drive: DrivePublic; aside?: ReactNode; level?: 2 | 3 }) {
+  const Heading = level === 2 ? 'h2' : 'h3';
   const days = daysUntil(bankToday(), drive.day);
   return (
     <li className="relative flex flex-wrap items-center gap-x-5 gap-y-3 py-5 has-[a:hover]:bg-slate-50 sm:flex-nowrap">
       <DateBlock day={drive.day} />
       <div className="min-w-0 flex-1 basis-56">
-        <h3 className="font-display text-xl font-bold tracking-tight text-slate-950">
+        <Heading className="font-display text-xl font-bold tracking-tight text-slate-950">
           <Link to={`/drives/${drive.id}`} className="after:absolute after:inset-0 hover:underline">
             {drive.organisation}
           </Link>
-        </h3>
+        </Heading>
         <p className="mt-0.5 text-slate-700">
           {drive.venue}, {drive.city}
         </p>
