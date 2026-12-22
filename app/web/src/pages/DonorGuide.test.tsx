@@ -1,7 +1,7 @@
 // Tests for the donor guide: the rules it states, that its two tools give
 // the right answers, that nothing typed into them is sent anywhere, and
 // that it has no accessibility faults a machine can find.
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addDays } from '../lib/eligibility';
@@ -21,7 +21,8 @@ describe('donor guide', () => {
   it('opens without signing in, names itself in the tab, and says it is a demo', async () => {
     fakeApi();
     await openGuide();
-    expect(document.title).toBe('Donor guide · PCBB');
+    // The title is set a moment after the page is drawn, so wait for it.
+    await waitFor(() => expect(document.title).toBe('Donor guide · PCBB'));
     expect(screen.getAllByText(/organisation, people and records are all made up/).length).toBeGreaterThan(0);
   });
 
