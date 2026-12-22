@@ -38,6 +38,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 
 ## What works today
 
+- A public home page that explains PCBB, with sign in, create account and account recovery one click away, live totals from the database, a "can I donate today?" check and a blood group compatibility chart
 - Sign in and sign out, with six roles and permission checks on the server
 - Create your own account: the CNIC, date of birth and card issue date are checked with the simulated ID service (NADRA). A person who is not in it is refused, and each CNIC can hold one account
 - Forgot password (with a recovery code, or a one-time code from staff) and forgot login ID
@@ -47,13 +48,13 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Donation records kept against each person's CNIC, with rules for age, haemoglobin and time between donations
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
 - Audit log of sign-ins, lookups, new records, registrations and resets
-- 54 automated API tests, run on every pull request by GitHub Actions
+- 63 automated API tests and 34 web tests (including an accessibility check of the home page), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: blood inventory, hospital requests, simulated payment. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md).
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. The design of the home page, and how its usability and accessibility were checked, is in [`docs/hci/HOME-PAGE.md`](docs/hci/HOME-PAGE.md). How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md).
 
 ## Run it with Docker (easiest)
 
@@ -67,7 +68,7 @@ docker compose run --rm seed  # once: creates demo accounts, 300 fake donors and
 
 Two of the values in `.env` are keys that encrypt personal data. Each must be 64 hex characters. `openssl rand -hex 32` prints one (run it twice, the two keys must differ).
 
-Open http://localhost:8080 and sign in as one of the demo accounts below, using the `SEED_PASSWORD` you put in `.env`. Or choose **Create an account** and register as one of the fake citizens.
+Open http://localhost:8080. You land on the home page. Choose **Sign in** and use one of the demo accounts below with the `SEED_PASSWORD` you put in `.env`, or choose **Create account** and register as one of the fake citizens.
 
 ### The fake NADRA database
 
@@ -110,4 +111,4 @@ npm install
 npm run dev             # open http://localhost:5173
 ```
 
-Run the API tests with `npm test` inside `app/api`. Point `DATABASE_URL` at a throwaway database first, because the tests delete all rows.
+Run the API tests with `npm test` inside `app/api`. Point `DATABASE_URL` at a throwaway database first, because the tests delete all rows. Run the web tests with `npm test` inside `app/web`. They need no database.

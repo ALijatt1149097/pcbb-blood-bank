@@ -50,6 +50,7 @@ For example:
 
 | Request | What it does |
 | --- | --- |
+| `GET /api/public/summary` | Totals and donation rules for the home page. Open to everyone |
 | `POST /api/auth/login` | Check email and password, start a session |
 | `POST /api/auth/register` | Create your own account, after the ID service confirms who you are |
 | `GET /api/donors?search=khan` | Return donors matching "khan" |
@@ -81,6 +82,20 @@ Here is everything that happens when blood bank staff register a donor.
 7. The API checks those three values, asks NADRA again for the identity details (so nobody can send a made-up name), checks the age is 18 to 65, and saves the donor with Prisma.
 8. The API writes a line in the audit log: who created which donor, when, from which address.
 9. The web app shows "Donor registered".
+
+## The home page
+
+The first screen anyone sees, at the address `/`, is the home page (`app/web/src/pages/Home.tsx`). It needs no login. It says what PCBB is, offers the ways in (sign in, create an account, get back into an account), and has two small tools: a check of whether you can donate today, and a chart of which blood groups can give to which.
+
+Three things about it are worth understanding.
+
+**It asks the API for two things, and both are safe to give a stranger.** `GET /api/public/summary` returns three totals (donors, donations, hospitals) and the donation rules. It never returns a name, a CNIC or anything about one person, and a test fails if someone adds such a field later. `GET /api/auth/session` answers "is somebody signed in on this browser?", so the page can show **Open dashboard** instead of **Sign in**.
+
+**The totals are counted once a minute, not once per visitor.** Anyone on the internet can open the home page, so the API keeps the answer for 60 seconds (`app/api/src/lib/remember.ts`) and also limits how often one address may ask. A flood of visitors cannot turn into a flood of database queries.
+
+**The rules have one home.** The age limits and the 84 days between donations live in `app/api/src/lib/rules.ts`. The home page receives them from the API instead of keeping its own copy, so what it tells visitors always matches what the server enforces. The "can I donate?" check itself runs in the browser: what you type there is never sent anywhere.
+
+Why the page looks and behaves the way it does (layout, wording, colours, keyboard and screen reader support, and how each was tested) is written up in [`docs/hci/HOME-PAGE.md`](hci/HOME-PAGE.md).
 
 ## Creating your own account
 
@@ -153,11 +168,15 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 
 | Path | What it is |
 | --- | --- |
+| `app/web/src/App.tsx` | The map of addresses: which one shows which screen, and who may open it |
 | `app/web/src/pages/` | One file per screen |
+| `app/web/src/pages/Home.tsx`, `components/home/` | The public home page and its parts |
 | `app/web/src/components/` | Reusable pieces (buttons, fields, layout) |
+| `app/web/src/lib/compatibility.ts`, `eligibility.ts` | The logic behind the two tools on the home page, each with its tests |
 | `app/web/src/api.ts` | The one helper every screen uses to call the API |
 | `app/web/src/auth.tsx` | Remembers who is signed in |
 | `app/api/src/routes/` | The API addresses, grouped by topic |
+| `app/api/src/routes/public.ts` | The one address that needs no login: totals for the home page |
 | `app/api/src/middleware/auth.ts` | Session and role checks |
 | `app/api/src/lib/pii.ts` | Encrypting and fingerprinting personal data |
 | `app/api/src/lib/credentials.ts` | Password rules, recovery codes |
@@ -165,7 +184,8 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/api/src/prepare-db.ts` | Runs before the API starts: encrypts data left by an older version |
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts` | Creates the demo data |
-| `app/api/src/api.test.ts`, `accounts.test.ts` | Automated tests |
+| `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts` | Automated tests of the API |
+| `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including an accessibility check of the home page |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
 | `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |
 | `.github/workflows/ci.yml` | Runs the tests on GitHub after every push |
