@@ -6,10 +6,11 @@
 //            father's name or date of birth. A list never needs them.
 //   detail   for one person. The full values, and only for roles that need
 //            them. Every such view is written to the audit log by the route.
-import type { Donation, Donor } from '@prisma/client';
+import type { BloodUnit, Donation, Donor } from '@prisma/client';
 import type { Citizen } from './nadra.js';
 import { cnicFingerprint, decrypt, encrypt, maskCnic, maskPhone } from './pii.js';
 import { eligibility, nextEligibleDate } from './rules.js';
+import { bagNumberOf } from './stock.js';
 
 /** The encrypted columns for a new donor row. */
 export function sealDonorIdentity(citizen: Citizen, phone: string) {
@@ -71,11 +72,13 @@ export function donorDetail(row: Donor, full: boolean) {
 
 export const dateOfBirthOf = (row: Donor): string => decrypt(row.dateOfBirthEnc, 'donor.dateOfBirth');
 
-export function donationView(row: Donation & { recordedBy?: { fullName: string } | null }) {
+type DonationRow = Donation & { recordedBy?: { fullName: string } | null; unit?: Pick<BloodUnit, 'id' | 'status'> | null };
+
+export function donationView(row: DonationRow) {
   return {
     id: row.id,
     // The number on the blood bag, for example PCBB-2026-000042.
-    bagNumber: `PCBB-${row.donatedAt.getUTCFullYear()}-${String(row.serial).padStart(6, '0')}`,
+    bagNumber: bagNumberOf(row),
     donatedAt: day(row.donatedAt),
     volumeMl: row.volumeMl,
     hemoglobin: row.hemoglobin,
@@ -83,4 +86,12 @@ export function donationView(row: Donation & { recordedBy?: { fullName: string }
     notes: row.notes,
     recordedBy: row.recordedBy?.fullName ?? null,
   };
+}
+
+/**
+ * The same, plus where the bag is now, for staff. This is what lets the
+ * blood bank follow a bag from the donor to the hospital and back again.
+ */
+export function donationWithUnit(row: DonationRow) {
+  return { ...donationView(row), unit: row.unit ? { id: row.unit.id, status: row.unit.status } : null };
 }

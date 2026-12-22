@@ -11,6 +11,7 @@ vi.mock('./lib/nadra.js', async (original) => {
 
 const { createApp } = await import('./app.js');
 const { prisma } = await import('./lib/prisma.js');
+const { emptyDatabase } = await import('./test-support/db.js');
 const app = createApp();
 const PASSWORD = 'Correct-Horse-42';
 
@@ -28,11 +29,7 @@ async function signIn(email: string) {
 }
 
 beforeAll(async () => {
-  await prisma.auditLog.deleteMany();
-  await prisma.failedIdentityCheck.deleteMany();
-  await prisma.donation.deleteMany();
-  await prisma.donor.deleteMany();
-  await prisma.user.deleteMany();
+  await emptyDatabase();
   const passwordHash = await bcrypt.hash(PASSWORD, 4);
   await prisma.user.createMany({
     data: [

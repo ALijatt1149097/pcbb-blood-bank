@@ -22,6 +22,24 @@ export function formatDate(value: string | null | undefined): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** 2026-12-22T06:24:00Z becomes 22 Dec 2026, 11:24, in the reader's own time zone. */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '–';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/** How long a bag may still be used, in words. */
+export function daysLeftText(daysLeft: number): string {
+  if (daysLeft < 0) return `Expired ${-daysLeft} ${daysLeft === -1 ? 'day' : 'days'} ago`;
+  if (daysLeft === 0) return 'Last day today';
+  return `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
+}
+
+/** 1 bag, 2 bags. */
+export const bags = (count: number): string => `${count} ${count === 1 ? 'bag' : 'bags'}`;
+
 /**
  * The same password rules the server applies, so people see what is wrong
  * while they type. The server checks again: this is only for convenience.

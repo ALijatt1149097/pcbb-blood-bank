@@ -16,6 +16,7 @@ const { prisma } = await import('./lib/prisma.js');
 const { cnicFingerprint, decrypt, encrypt, fingerprint } = await import('./lib/pii.js');
 const { passwordProblem } = await import('./lib/credentials.js');
 const { card, people } = await import('./test-support/fakeNadra.js');
+const { emptyDatabase } = await import('./test-support/db.js');
 const app = createApp();
 
 const STAFF_PASSWORD = 'Correct-Horse-42';
@@ -57,11 +58,7 @@ async function register(c: Citizen, extra: object = {}) {
 }
 
 beforeAll(async () => {
-  await prisma.auditLog.deleteMany();
-  await prisma.failedIdentityCheck.deleteMany();
-  await prisma.donation.deleteMany();
-  await prisma.donor.deleteMany();
-  await prisma.user.deleteMany();
+  await emptyDatabase();
   const passwordHash = await bcrypt.hash(STAFF_PASSWORD, 4);
   await prisma.user.createMany({
     data: [

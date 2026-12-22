@@ -62,14 +62,26 @@ describe('home page for a visitor', () => {
     for (const link of screen.getAllByRole('link', { name: /donor guide/i })) expect(link).toHaveAttribute('href', '/donate');
   });
 
-  it('describes the platform, and marks the parts that are not built yet', async () => {
+  it('describes the platform, and all nine parts of it are built', async () => {
     fakeApi();
     renderHome();
     const platform = within(screen.getByRole('region', { name: 'Everything a blood bank runs on, in one system' }));
-    expect(platform.getAllByRole('heading', { level: 3 })).toHaveLength(9);
-    expect(platform.getByRole('heading', { name: /Blood stock/ })).toHaveTextContent('Coming next');
-    expect(platform.getByRole('heading', { name: /Hospital requests/ })).toHaveTextContent('Coming next');
-    expect(platform.getByRole('heading', { name: /Donor register/ })).not.toHaveTextContent('Coming next');
+    const parts = platform.getAllByRole('heading', { level: 3 });
+    expect(parts).toHaveLength(9);
+    expect(platform.getByRole('heading', { name: /Blood stock/ })).toBeInTheDocument();
+    expect(platform.getByRole('heading', { name: /Hospital requests/ })).toBeInTheDocument();
+    // Stock and hospital requests were the last two. Nothing here is a promise any more.
+    for (const part of parts) expect(part).not.toHaveTextContent('Coming next');
+  });
+
+  it('still marks what is planned but not built: screens to manage staff accounts', async () => {
+    fakeApi();
+    renderHome();
+    const roles = within(screen.getByRole('region', { name: 'One workspace for each role' }));
+    expect(roles.getAllByText('Coming next')).toHaveLength(1);
+    expect(roles.getByText('Manage staff accounts on screen').closest('li')).toHaveTextContent('Coming next');
+    expect(roles.getByText('Request blood for a patient').closest('li')).not.toHaveTextContent('Coming next');
+    expect(roles.getByText('Track stock by blood group and expiry date').closest('li')).not.toHaveTextContent('Coming next');
   });
 
   it('has a workspace for each of the six roles', async () => {

@@ -2,7 +2,7 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_LABELS } from '../api';
-import { canReadDonors, useAuth } from '../auth';
+import { canReadDonors, canSeeRequests, canSeeStock, useAuth } from '../auth';
 import { Button } from './ui';
 
 export function Layout() {
@@ -23,13 +23,23 @@ export function Layout() {
             <img src="/drop.svg" alt="" className="h-6 w-6" />
             PCBB
           </Link>
-          <nav aria-label="Main" className="flex gap-1">
+          <nav aria-label="Main" className="flex flex-wrap gap-1">
             <NavLink to="/dashboard" end className={link}>
               {user.role === 'DONOR' ? 'My record' : 'Dashboard'}
             </NavLink>
             {canReadDonors(user.role) && (
               <NavLink to="/donors" className={link}>
                 Donors
+              </NavLink>
+            )}
+            {canSeeStock(user.role) && (
+              <NavLink to="/stock" className={link}>
+                Stock
+              </NavLink>
+            )}
+            {canSeeRequests(user.role) && (
+              <NavLink to="/requests" className={link}>
+                Requests
               </NavLink>
             )}
             <NavLink to="/account" className={link}>

@@ -19,21 +19,54 @@ enum Role {
   AUDITOR
 }
 
+// Where a bag of blood is in its life.
+//   QUARANTINE  collected, waiting for the lab's tests. Not usable yet.
+//   AVAILABLE   tested and safe: this is the stock.
+//   RESERVED    set aside for an approved hospital request.
+//   ISSUED      sent to a hospital.
+//   DISCARDED   removed: a test reacted, it expired, or the bag was damaged.
+enum UnitStatus {
+  QUARANTINE
+  AVAILABLE
+  RESERVED
+  ISSUED
+  DISCARDED
+}
+
+// Where a hospital's request is on its way from asking to receiving.
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  DISPATCHED
+  DELIVERED
+}
+
+// Least urgent first. The database sorts by this order, so "most urgent
+// first" is simply this list read backwards.
+enum Urgency {
+  ROUTINE
+  URGENT
+  EMERGENCY
+}
+
 model Hospital {
-  id        String   @id @default(cuid())
-  name      String   @unique
+  id        String         @id @default(cuid())
+  name      String         @unique
   city      String
   users     User[]
-  createdAt DateTime @default(now())
+  requests  BloodRequest[]
+  createdAt DateTime       @default(now())
 }
 
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   passwordHash String
   fullName     String
   role         Role
-  hospital     Hospital?  @relation(fields: [hospitalId], references: [id])
+  hospital     Hospital? @relation(fields: [hospitalId], references: [id])
   hospitalId   String?
 
   // Filled in for people who created their own account. Their identity was
@@ -57,11 +90,15 @@ model User {
   tokenVersion      Int       @default(0)
   passwordChangedAt DateTime?
 
-  donor     Donor?     @relation("DonorAccount")
-  donors    Donor[]    @relation("DonorCreatedBy")
-  donations Donation[]
-  auditLogs AuditLog[]
-  createdAt DateTime   @default(now())
+  donor          Donor?         @relation("DonorAccount")
+  donors         Donor[]        @relation("DonorCreatedBy")
+  donations      Donation[]
+  unitsTested    BloodUnit[]    @relation("UnitTestedBy")
+  unitsDiscarded BloodUnit[]    @relation("UnitDiscardedBy")
+  requests       BloodRequest[]
+  requestEvents  RequestEvent[]
+  auditLogs      AuditLog[]
+  createdAt      DateTime       @default(now())
 }
 
 // One row per person, found by their CNIC. Everything about that person's
@@ -102,22 +139,116 @@ model Donor {
 
 // One row per blood donation, always tied to a donor and so to one CNIC.
 model Donation {
-  id           String   @id @default(cuid())
+  id           String     @id @default(cuid())
   // Counts 1, 2, 3... and becomes the number printed on the blood bag.
-  serial       Int      @unique @default(autoincrement())
-  donor        Donor    @relation(fields: [donorId], references: [id])
+  serial       Int        @unique @default(autoincrement())
+  donor        Donor      @relation(fields: [donorId], references: [id])
   donorId      String
-  donatedAt    DateTime @db.Date
+  donatedAt    DateTime   @db.Date
   volumeMl     Int
   // Haemoglobin measured before the donation, in g/dL.
   hemoglobin   Float?
   location     String
   notes        String?
-  recordedBy   User?    @relation(fields: [recordedById], references: [id])
+  recordedBy   User?      @relation(fields: [recordedById], references: [id])
   recordedById String?
-  createdAt    DateTime @default(now())
+  // The bag this donation filled. Donations recorded before stock tracking
+  // existed, and already past their shelf life by then, have none.
+  unit         BloodUnit?
+  createdAt    DateTime   @default(now())
 
   @@index([donorId, donatedAt])
+}
+
+// One row per bag of blood. A bag comes from exactly one donation, so every
+// bag can be traced back to its donor, and forward to the hospital it went to.
+model BloodUnit {
+  id          String     @id @default(cuid())
+  donation    Donation   @relation(fields: [donationId], references: [id])
+  donationId  String     @unique
+  // The number printed on the bag, for example PCBB-2026-000042.
+  bagNumber   String     @unique
+  bloodGroup  String
+  collectedOn DateTime   @db.Date
+  // The last day the blood may be used. See SHELF_LIFE_DAYS in rules.ts.
+  expiresOn   DateTime   @db.Date
+  status      UnitStatus @default(QUARANTINE)
+
+  // The lab's screening. `screeningEnc` holds the list of tests that
+  // reacted (empty when all were clear), encrypted: it is health
+  // information about the donor, the most private thing PCBB stores.
+  testedAt     DateTime?
+  testedBy     User?     @relation("UnitTestedBy", fields: [testedById], references: [id])
+  testedById   String?
+  screeningEnc String?
+
+  // Filled in when the bag is removed from stock.
+  discardReason String?
+  discardNote   String?
+  discardedAt   DateTime?
+  discardedBy   User?     @relation("UnitDiscardedBy", fields: [discardedById], references: [id])
+  discardedById String?
+
+  // The hospital request the bag is reserved for or was sent with.
+  request   BloodRequest? @relation(fields: [requestId], references: [id])
+  requestId String?
+  issuedAt  DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([status, bloodGroup, expiresOn])
+  @@index([requestId])
+}
+
+// A hospital asking the blood bank for blood for one patient.
+//
+// The patient is named only by the hospital's own patient number. PCBB does
+// not need the patient's name to send the right blood, so it never asks for it.
+model BloodRequest {
+  id            String   @id @default(cuid())
+  // Counts 1, 2, 3... and becomes the request number, for example REQ-2026-000007.
+  serial        Int      @unique @default(autoincrement())
+  hospital      Hospital @relation(fields: [hospitalId], references: [id])
+  hospitalId    String
+  requestedBy   User     @relation(fields: [requestedById], references: [id])
+  requestedById String
+
+  patientRef     String
+  bloodGroup     String
+  unitsRequested Int
+  urgency        Urgency
+  reason         String
+  neededBy       DateTime @db.Date
+  ward           String?
+  notes          String?
+
+  status        RequestStatus @default(PENDING)
+  // How many bags the blood bank agreed to send. It can be fewer than asked.
+  unitsApproved Int?
+  // What the blood bank last told the hospital: why it was rejected, or a note with the approval.
+  decisionNote  String?
+
+  units     BloodUnit[]
+  events    RequestEvent[]
+  createdAt DateTime       @default(now())
+
+  @@index([hospitalId, status])
+  @@index([status, urgency, createdAt])
+}
+
+// The history of a request: one row each time it moved on (submitted,
+// approved, dispatched, ...), with who did it. The progress line on the
+// request screen is drawn from these rows.
+model RequestEvent {
+  id        String       @id @default(cuid())
+  request   BloodRequest @relation(fields: [requestId], references: [id])
+  requestId String
+  kind      String
+  note      String?
+  by        User?        @relation(fields: [byId], references: [id])
+  byId      String?
+  createdAt DateTime     @default(now())
+
+  @@index([requestId, createdAt])
 }
 
 // One row per failed identity check, kept for a day. Too many for the same

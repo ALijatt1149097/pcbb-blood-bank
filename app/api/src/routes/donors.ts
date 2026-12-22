@@ -6,11 +6,12 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { audit } from '../lib/audit.js';
 import { codeFingerprint, newResetCode, RESET_CODE_MINUTES } from '../lib/credentials.js';
-import { dateOfBirthOf, donationView, donorDetail, donorSummary, newDonorData } from '../lib/donorRecord.js';
+import { dateOfBirthOf, donationView, donationWithUnit, donorDetail, donorSummary, newDonorData } from '../lib/donorRecord.js';
 import { firstProblem, handle } from '../lib/http.js';
 import { CNIC_PATTERN, isActive, lookupCitizen } from '../lib/nadra.js';
 import { cnicFingerprint, maskEmail } from '../lib/pii.js';
 import { DONATION_VOLUME_ML, eligibility, isDonorAge, MIN_HEMOGLOBIN } from '../lib/rules.js';
+import { isPastShelfLife, newUnitData } from '../lib/stock.js';
 import { BLOOD_GROUPS, bloodGroupField, cnicField, pastDateField, phoneField } from '../lib/validation.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
@@ -132,7 +133,10 @@ donorsRouter.get('/:id', canRead, handle(async (req, res) => {
     where: { id: req.params.id },
     include: {
       user: { select: { email: true } },
-      donations: { orderBy: { donatedAt: 'desc' }, include: { recordedBy: { select: { fullName: true } } } },
+      donations: {
+        orderBy: { donatedAt: 'desc' },
+        include: { recordedBy: { select: { fullName: true } }, unit: { select: { id: true, status: true } } },
+      },
     },
   });
   if (!donor) {
@@ -145,7 +149,7 @@ donorsRouter.get('/:id', canRead, handle(async (req, res) => {
     ...donorDetail(donor, full),
     // Enough for staff to confirm "yes, that is my email" with the person.
     accountEmail: donor.user ? maskEmail(donor.user.email) : null,
-    donations: donor.donations.map(donationView),
+    donations: donor.donations.map(donationWithUnit),
   });
 }));
 
@@ -251,8 +255,10 @@ donorsRouter.post('/:id/donations', canWrite, handle(async (req, res) => {
     return;
   }
 
-  // Both writes succeed or neither does, so the donor's "last donation" date
-  // can never disagree with the list of donations.
+  // All the writes succeed or none does, so the donor's "last donation" date
+  // can never disagree with the list of donations, and a donation can never
+  // be on record without its bag.
+  const bagGroup = donor.bloodGroup ?? bloodGroup!;
   const donation = await prisma.$transaction(async (tx) => {
     const created = await tx.donation.create({
       data: {
@@ -261,14 +267,16 @@ donorsRouter.post('/:id/donations', canWrite, handle(async (req, res) => {
       },
       include: { recordedBy: { select: { fullName: true } } },
     });
-    await tx.donor.update({
-      where: { id: donor.id },
-      data: { lastDonationAt: day, bloodGroup: donor.bloodGroup ?? bloodGroup },
-    });
-    return created;
+    await tx.donor.update({ where: { id: donor.id }, data: { lastDonationAt: day, bloodGroup: bagGroup } });
+    // The bag goes into quarantine until the lab has tested it. A donation
+    // typed in from an old paper record, already past its shelf life, is
+    // history only: there is no bag to put in the fridge.
+    const inStock = !isPastShelfLife(day);
+    if (inStock) await tx.bloodUnit.create({ data: newUnitData(created, bagGroup) });
+    return { ...created, inStock };
   });
   await audit(req, 'CREATE', 'Donation', donation.id, `donor ${donor.id}`);
-  res.status(201).json(donationView(donation));
+  res.status(201).json({ ...donationView(donation), inStock: donation.inStock });
 }));
 
 // ------------------------------------------------ Help for a locked-out donor

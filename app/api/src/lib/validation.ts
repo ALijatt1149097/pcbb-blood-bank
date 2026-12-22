@@ -1,8 +1,9 @@
 // The shapes of the values people type in, checked the same way everywhere.
 import { z } from 'zod';
+import { BLOOD_GROUPS } from './bloodGroups.js';
 import { CNIC_PATTERN } from './nadra.js';
 
-export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
+export { BLOOD_GROUPS };
 
 export const cnicField = z
   .string({ message: 'Enter the CNIC number' })

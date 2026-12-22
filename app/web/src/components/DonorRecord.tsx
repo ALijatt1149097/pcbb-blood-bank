@@ -1,8 +1,10 @@
 // Pieces for showing one person's blood record. Used on the donor's own
 // dashboard and on the staff view of a donor, so both look the same.
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import type { Donation, DonorDetail } from '../api';
 import { formatDate } from '../lib/format';
+import { UnitChip } from './supply';
 import { BloodBadge } from './ui';
 
 /** Green when the person may donate today, amber with the reason when not. */
@@ -48,6 +50,10 @@ export function DonorFacts({ donor }: { donor: DonorDetail }) {
   );
 }
 
+/**
+ * A person's donations. `showStaff` adds what only staff see: who recorded
+ * each donation, and where its bag is now (with a link to the bag).
+ */
 export function DonationTable({ donations, showStaff }: { donations: Donation[]; showStaff?: boolean }) {
   if (donations.length === 0) {
     return <p className="text-sm text-slate-600">No donations on record yet.</p>;
@@ -63,13 +69,22 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
             <th scope="col" className="px-4 py-2">Haemoglobin</th>
             <th scope="col" className="px-4 py-2">Where</th>
             {showStaff && <th scope="col" className="px-4 py-2">Recorded by</th>}
+            {showStaff && <th scope="col" className="px-4 py-2">The bag now</th>}
           </tr>
         </thead>
         <tbody>
           {donations.map((d) => (
             <tr key={d.id} className="border-t border-slate-200">
               <td className="whitespace-nowrap px-4 py-2 font-medium">{formatDate(d.donatedAt)}</td>
-              <td className="whitespace-nowrap px-4 py-2 tabular-nums">{d.bagNumber}</td>
+              <td className="whitespace-nowrap px-4 py-2 tabular-nums">
+                {showStaff && d.unit ? (
+                  <Link to={`/stock/${d.unit.id}`} className="text-blue-800 underline">
+                    {d.bagNumber}
+                  </Link>
+                ) : (
+                  d.bagNumber
+                )}
+              </td>
               <td className="px-4 py-2 tabular-nums">{d.volumeMl} ml</td>
               <td className="px-4 py-2 tabular-nums">{d.hemoglobin != null ? `${d.hemoglobin.toFixed(1)} g/dL` : '–'}</td>
               <td className="px-4 py-2">
@@ -77,6 +92,12 @@ export function DonationTable({ donations, showStaff }: { donations: Donation[];
                 {d.notes && <span className="block text-slate-600">{d.notes}</span>}
               </td>
               {showStaff && <td className="px-4 py-2">{d.recordedBy ?? '–'}</td>}
+              {showStaff && (
+                <td className="px-4 py-2">
+                  {/* Whether it is in date is shown on the bag's own page. Here the stage is enough. */}
+                  {d.unit ? <UnitChip unit={{ status: d.unit.status, expired: false }} /> : <span className="text-slate-600">No bag on record</span>}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

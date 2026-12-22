@@ -1,0 +1,20 @@
+// Empties the throwaway test database, in an order the links between the
+// tables allow: what points at something goes before the thing it points at.
+import { prisma } from '../lib/prisma.js';
+
+export async function emptyDatabase(): Promise<void> {
+  await prisma.auditLog.deleteMany();
+  await prisma.failedIdentityCheck.deleteMany();
+  await emptySupply();
+  await prisma.donor.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.hospital.deleteMany();
+}
+
+/** Removes every bag, request and donation, and leaves people and hospitals alone. */
+export async function emptySupply(): Promise<void> {
+  await prisma.requestEvent.deleteMany();
+  await prisma.bloodUnit.deleteMany();
+  await prisma.bloodRequest.deleteMany();
+  await prisma.donation.deleteMany();
+}

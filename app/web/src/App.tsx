@@ -2,7 +2,7 @@
 import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from './api';
-import { canReadDonors, canRegisterDonors, useAuth } from './auth';
+import { canReadDonors, canRegisterDonors, canRequestBlood, canSeeRequests, canSeeStock, useAuth } from './auth';
 import { Layout } from './components/Layout';
 import { useScrollOnNavigate } from './lib/hooks';
 import { lazyPage } from './lib/lazyPage';
@@ -21,6 +21,11 @@ const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNe
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
 const Recover = lazyPage(() => import('./pages/Recover').then((m) => m.Recover));
 const Register = lazyPage(() => import('./pages/Register').then((m) => m.Register));
+const RequestDetail = lazyPage(() => import('./pages/RequestDetail').then((m) => m.RequestDetail));
+const RequestNew = lazyPage(() => import('./pages/RequestNew').then((m) => m.RequestNew));
+const Requests = lazyPage(() => import('./pages/Requests').then((m) => m.Requests));
+const Stock = lazyPage(() => import('./pages/Stock').then((m) => m.Stock));
+const UnitDetail = lazyPage(() => import('./pages/UnitDetail').then((m) => m.UnitDetail));
 
 const Loading = () => <p className="p-8 text-center text-slate-600">Loading…</p>;
 
@@ -59,6 +64,17 @@ export function App() {
             <Route element={<Protected allow={canReadDonors} />}>
               <Route path="/donors" element={<Donors />} />
               <Route path="/donors/:id" element={<DonorDetail />} />
+            </Route>
+            <Route element={<Protected allow={canSeeStock} />}>
+              <Route path="/stock" element={<Stock />} />
+              <Route path="/stock/:id" element={<UnitDetail />} />
+            </Route>
+            <Route element={<Protected allow={canRequestBlood} />}>
+              <Route path="/requests/new" element={<RequestNew />} />
+            </Route>
+            <Route element={<Protected allow={canSeeRequests} />}>
+              <Route path="/requests" element={<Requests />} />
+              <Route path="/requests/:id" element={<RequestDetail />} />
             </Route>
           </Route>
         </Route>

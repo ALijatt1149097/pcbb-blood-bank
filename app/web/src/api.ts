@@ -36,6 +36,8 @@ export interface Donation {
   location: string;
   notes?: string | null;
   recordedBy: string | null;
+  /** Where the bag is now. Sent to staff only, and missing for donations older than stock tracking. */
+  unit?: { id: string; status: UnitStatus } | null;
 }
 
 /** One person's full record. Some fields are null for roles that may not see them. */
@@ -69,6 +71,161 @@ export interface Citizen {
 
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
+// ------------------------------------------------------------- Blood stock
+
+/** Where a bag of blood is in its life. See app/api/prisma/schema.prisma. */
+export type UnitStatus = 'QUARANTINE' | 'AVAILABLE' | 'RESERVED' | 'ISSUED' | 'DISCARDED';
+export type StockLevel = 'OK' | 'LOW' | 'OUT';
+
+export interface GroupStock {
+  bloodGroup: string;
+  available: number;
+  /** Bags to use first. Not sent to hospitals. */
+  expiringSoon?: number;
+  level: StockLevel;
+}
+
+export interface StockSummary {
+  today: string;
+  rules: { shelfLifeDays: number; expiryWarningDays: number; lowStockUnits: number };
+  groups: GroupStock[];
+  /** How many bags are at each stage. Not sent to hospitals. */
+  totals?: { available: number; expiringSoon: number; awaitingTests: number; expired: number; reserved: number };
+}
+
+export interface UnitSummary {
+  id: string;
+  bagNumber: string;
+  bloodGroup: string;
+  collectedOn: string;
+  expiresOn: string;
+  /** 0 means today is the last day. Below 0 the bag has expired. */
+  daysLeft: number;
+  expired: boolean;
+  status: UnitStatus;
+  discardReason: string | null;
+  request: { id: string; number: string; hospital: string | null } | null;
+}
+
+export const SCREENING_TESTS = ['HIV', 'HBV', 'HCV', 'SYPHILIS', 'MALARIA'] as const;
+export type ScreeningTest = (typeof SCREENING_TESTS)[number];
+export type TestOutcome = 'NON_REACTIVE' | 'REACTIVE';
+export const SCREENING_LABELS: Record<ScreeningTest, string> = {
+  HIV: 'HIV',
+  HBV: 'Hepatitis B',
+  HCV: 'Hepatitis C',
+  SYPHILIS: 'Syphilis',
+  MALARIA: 'Malaria',
+};
+
+export interface UnitDetail extends UnitSummary {
+  donor: { id: string; fullName: string } | null;
+  screening: {
+    outcome: 'CLEAR' | 'REACTIVE';
+    testedAt: string;
+    testedBy: string | null;
+    /** Which test gave which result. Null for roles that are told only the outcome. */
+    results: Record<ScreeningTest, TestOutcome> | null;
+  } | null;
+  discardNote: string | null;
+  discardedAt: string | null;
+  discardedBy: string | null;
+  issuedAt: string | null;
+}
+
+export const DISCARD_REASONS: Record<string, string> = {
+  FAILED_SCREENING: 'A screening test was not clear',
+  EXPIRED: 'Past its expiry date',
+  DAMAGED: 'Bag damaged or leaking',
+  OTHER: 'Another reason',
+};
+
+// -------------------------------------------------------- Hospital requests
+
+export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'DISPATCHED' | 'DELIVERED';
+export type Urgency = 'ROUTINE' | 'URGENT' | 'EMERGENCY';
+
+export const URGENCY_LABELS: Record<Urgency, string> = { ROUTINE: 'Routine', URGENT: 'Urgent', EMERGENCY: 'Emergency' };
+export const URGENCY_HINTS: Record<Urgency, string> = {
+  ROUTINE: 'Planned treatment. Needed within days.',
+  URGENT: 'Needed today.',
+  EMERGENCY: 'A life is at risk now.',
+};
+
+export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
+  PENDING: 'Waiting for the blood bank',
+  APPROVED: 'Approved, being prepared',
+  DISPATCHED: 'On its way',
+  DELIVERED: 'Delivered',
+  REJECTED: 'Not approved',
+  CANCELLED: 'Cancelled',
+};
+
+export const REQUEST_REASONS: Record<string, string> = {
+  SURGERY: 'Surgery',
+  TRAUMA: 'Accident or injury',
+  CHILDBIRTH: 'Childbirth',
+  THALASSAEMIA: 'Thalassaemia',
+  ANAEMIA: 'Anaemia',
+  CANCER: 'Cancer treatment',
+  OTHER: 'Other',
+};
+
+export interface RequestSummary {
+  id: string;
+  /** For example REQ-2026-000007. */
+  number: string;
+  hospital: string;
+  hospitalCity: string;
+  /** The hospital's own number for the patient. PCBB holds no patient names. */
+  patientRef: string;
+  bloodGroup: string;
+  unitsRequested: number;
+  unitsApproved: number | null;
+  urgency: Urgency;
+  reason: string;
+  neededBy: string;
+  status: RequestStatus;
+  createdAt: string;
+}
+
+export interface RequestEvent {
+  kind: 'SUBMITTED' | 'APPROVED' | 'RELEASED' | 'REJECTED' | 'CANCELLED' | 'DISPATCHED' | 'DELIVERED';
+  at: string;
+  by: string | null;
+  byRole: Role | null;
+  note: string | null;
+}
+
+export interface RequestDetail extends RequestSummary {
+  ward: string | null;
+  notes: string | null;
+  decisionNote: string | null;
+  requestedBy: string;
+  events: RequestEvent[];
+  /** `id` is null for hospitals: they see their bags by number, without a way into the stock screens. */
+  units: { id: string | null; bagNumber: string; bloodGroup: string; expiresOn: string; status: UnitStatus }[];
+  /** What the signed-in person may do with this request right now. The server decides. */
+  can: { approve: boolean; reject: boolean; release: boolean; dispatch: boolean; cancel: boolean; deliver: boolean };
+  /** Usable bags for this patient. Sent to the blood bank while a decision is due. */
+  stock: { sameGroup: number; compatible: number; compatibleGroups: { bloodGroup: string; available: number }[] } | null;
+}
+
+export interface RequestCounts {
+  pending: number;
+  emergencies: number;
+  approved: number;
+  dispatched: number;
+}
+
+/** One page of a longer list, as the API sends it. */
+export interface Page<T> {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: T[];
+}
+
 export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: 'Super admin',
   BANK_STAFF: 'Blood bank staff',
@@ -79,7 +236,12 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string,
+    /** Anything else the API sent with the error, such as the id of a request that already exists. */
+    public data: Record<string, unknown> = {},
+  ) {
     super(message);
   }
 }
@@ -101,6 +263,6 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new ApiError(response.status, data.error ?? 'Something went wrong');
+  if (!response.ok) throw new ApiError(response.status, data.error ?? 'Something went wrong', data);
   return data as T;
 }
