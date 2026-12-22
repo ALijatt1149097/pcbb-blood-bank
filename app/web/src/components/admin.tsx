@@ -1,4 +1,5 @@
 // Pieces shared by the admin control panel and the activity log.
+import { msg, rich, t } from '../lib/i18n';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Ban, CircleAlert, CircleCheck, Clock, TriangleAlert } from 'lucide-react';
@@ -11,17 +12,17 @@ import { Alert, Button, PasswordField } from './ui';
 // ------------------------------------------------------------------- Menu
 
 const SECTIONS: { to: string; label: string; end?: boolean }[] = [
-  { to: '/admin', label: 'Overview', end: true },
-  { to: '/admin/accounts', label: 'Accounts' },
-  { to: '/admin/hospitals', label: 'Hospitals' },
-  { to: '/admin/settings', label: 'Site settings' },
-  { to: '/activity', label: 'Activity log' },
+  { to: '/admin', label: msg('Overview'), end: true },
+  { to: '/admin/accounts', label: msg('Accounts') },
+  { to: '/admin/hospitals', label: msg('Hospitals') },
+  { to: '/admin/settings', label: msg('Site settings') },
+  { to: '/activity', label: msg('Activity log') },
 ];
 
 /** The row of sections at the top of every admin screen. */
 export function AdminNav() {
   return (
-    <nav aria-label="Admin sections" className="mb-6 flex flex-wrap gap-1 border-b border-slate-200 pb-3">
+    <nav aria-label={t('Admin sections')} className="mb-6 flex flex-wrap gap-1 border-b border-slate-200 pb-3">
       {SECTIONS.map((section) => (
         <NavLink
           key={section.to}
@@ -33,7 +34,7 @@ export function AdminNav() {
             }`
           }
         >
-          {section.label}
+          {t(section.label)}
         </NavLink>
       ))}
     </nav>
@@ -43,16 +44,16 @@ export function AdminNav() {
 // ----------------------------------------------------------------- Labels
 
 const STATUS_LOOK = {
-  ACTIVE: { label: 'Active', tone: 'green', icon: CircleCheck },
-  WAITING: { label: 'No password yet', tone: 'amber', icon: Clock },
-  OFF: { label: 'Turned off', tone: 'grey', icon: Ban },
+  ACTIVE: { label: msg('Active'), tone: 'green', icon: CircleCheck },
+  WAITING: { label: msg('No password yet'), tone: 'amber', icon: Clock },
+  OFF: { label: msg('Turned off'), tone: 'grey', icon: Ban },
 } as const;
 
 export function AccountChip({ status }: { status: AccountStatus }) {
   const look = STATUS_LOOK[status];
   return (
     <Chip tone={look.tone} icon={look.icon}>
-      {look.label}
+      {t(look.label)}
     </Chip>
   );
 }
@@ -61,11 +62,11 @@ export function AccountChip({ status }: { status: AccountStatus }) {
 export function HealthChip({ ok }: { ok: boolean }) {
   return ok ? (
     <Chip tone="green" icon={CircleCheck}>
-      Working
+      {t('Working')}
     </Chip>
   ) : (
     <Chip tone="red" icon={CircleAlert}>
-      Not answering
+      {t('Not answering')}
     </Chip>
   );
 }
@@ -95,8 +96,8 @@ export function TextArea({
       <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-sm text-slate-600">
         {hint && <p id={`${id}-hint`}>{hint}</p>}
         {maxLength && (
-          <p id={`${id}-count`} className="ml-auto tabular-nums">
-            {value.length} of {maxLength} characters
+          <p id={`${id}-count`} className="ms-auto tabular-nums">
+            {t('{n} of {max} characters', { n: value.length, max: maxLength })}
           </p>
         )}
       </div>
@@ -210,26 +211,25 @@ export function ConfirmPassword({ change }: { change: ReturnType<typeof useAdmin
       <form onSubmit={submit} className="space-y-3" noValidate>
         <h2 className="flex items-center gap-2 text-base font-semibold text-amber-950">
           <TriangleAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Confirm it is you
+          {t('Confirm it is you')}
         </h2>
         <p className="text-sm text-amber-950">
-          You are about to {change.waiting.what}. This touches super admin power, so PCBB asks for your own password
-          again before it goes ahead.
+          {t('You are about to {what}. This touches super admin power, so PCBB asks for your own password again before it goes ahead.', { what: change.waiting.what })}
         </p>
         {change.error && <Alert>{change.error}</Alert>}
         <PasswordField
           id="adminPassword"
-          label="Your password"
+          label={t('Your password')}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={change.busy || !password}>
-            {change.busy ? 'Checking…' : 'Confirm and go ahead'}
+            {change.busy ? t('Checking…') : t('Confirm and go ahead')}
           </Button>
           <Button type="button" variant="secondary" onClick={change.cancel}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>
@@ -261,32 +261,32 @@ export function OneTimeCode({ code, expiresAt, validHours, fullName, email, chil
 
   return (
     <div className="rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 p-4" data-testid="one-time-code-box">
-      <h2 className="text-base font-semibold text-amber-950">One-time code for {fullName}</h2>
+      <h2 className="text-base font-semibold text-amber-950">{rich('One-time code for {name}', { name: <bdi>{fullName}</bdi> })}</h2>
       <p className="my-2 select-all break-all font-mono text-2xl font-bold tracking-wider text-slate-900" data-testid="one-time-code">
         {code}
       </p>
       <p className="text-sm text-amber-950">
-        It is shown only this once. Pass it on in person or by phone, not in an email with the login ID.
+        {t('It is shown only this once. Pass it on in person or by phone, not in an email with the login ID.')}
       </p>
-      <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-amber-950">
+      <ol className="mt-3 list-decimal space-y-1 ps-5 text-sm text-amber-950">
         <li>
-          {fullName} opens the sign-in page and chooses <strong>Set your password with a code</strong>.
+          {rich('{name} opens the sign-in page and chooses {link}.', { name: <bdi>{fullName}</bdi>, link: <strong>{t('Set your password with a code')}</strong> })}
         </li>
         <li>
-          They enter their login ID <strong className="break-all">{email}</strong>, this code, and a password of their own.
+          {rich('They enter their login ID {email}, this code, and a password of their own.', { email: <strong className="break-all"><bdi dir="ltr">{email}</bdi></strong> })}
         </li>
         <li>
-          The code works once and runs out after {validHours} hours, on {formatDateTime(expiresAt)}. Five wrong tries cancel it.
+          {t('The code works once and runs out after {n} hours, on {when}. Five wrong tries cancel it.', { n: validHours, when: formatDateTime(expiresAt) })}
         </li>
       </ol>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={copy}>
-          {copied ? 'Copied ✓' : 'Copy code'}
+          {copied ? t('Copied ✓') : t('Copy code')}
         </Button>
         {children}
       </div>
       <p className="sr-only" role="status">
-        {copied ? 'Code copied' : ''}
+        {copied ? t('Code copied') : ''}
       </p>
     </div>
   );
@@ -300,15 +300,15 @@ export function ActivityTable({ lines, who = true, linkPeople = false, empty }: 
 }) {
   return (
     // On a phone the table scrolls sideways. A keyboard user can only scroll it if it can take the focus, so it can.
-    <div tabIndex={0} role="region" aria-label="Activity" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <table className="w-full text-left text-sm">
+    <div tabIndex={0} role="region" aria-label={t('Activity')} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table className="w-full text-start text-sm">
         <thead className="bg-slate-100 text-slate-700">
           <tr>
-            <th scope="col" className="px-4 py-3">When</th>
-            {who && <th scope="col" className="px-4 py-3">Who</th>}
-            <th scope="col" className="px-4 py-3">What happened</th>
-            <th scope="col" className="px-4 py-3">Details</th>
-            <th scope="col" className="px-4 py-3">From address</th>
+            <th scope="col" className="px-4 py-3">{t('When')}</th>
+            {who && <th scope="col" className="px-4 py-3">{t('Who')}</th>}
+            <th scope="col" className="px-4 py-3">{t('What happened')}</th>
+            <th scope="col" className="px-4 py-3">{t('Details')}</th>
+            <th scope="col" className="px-4 py-3">{t('From address')}</th>
           </tr>
         </thead>
         <tbody>
@@ -321,15 +321,15 @@ export function ActivityTable({ lines, who = true, linkPeople = false, empty }: 
                     <>
                       {linkPeople ? (
                         <Link to={`/admin/accounts/${line.by.id}`} className="font-medium text-blue-800 underline">
-                          {line.by.fullName}
+                          <bdi>{line.by.fullName}</bdi>
                         </Link>
                       ) : (
-                        <span className="font-medium">{line.by.fullName}</span>
+                        <bdi className="font-medium">{line.by.fullName}</bdi>
                       )}
-                      <span className="block text-xs text-slate-600">{ROLE_LABELS[line.by.role]}</span>
+                      <span className="block text-xs text-slate-600">{t(ROLE_LABELS[line.by.role])}</span>
                     </>
                   ) : (
-                    <span className="text-slate-600">Not signed in</span>
+                    <span className="text-slate-600">{t('Not signed in')}</span>
                   )}
                 </td>
               )}
@@ -339,10 +339,10 @@ export function ActivityTable({ lines, who = true, linkPeople = false, empty }: 
                   <span className={isProblem(line.action) ? 'font-semibold text-red-800' : 'font-medium'}>{actionText(line)}</span>
                 </span>
                 {/* The name the system itself uses, for searching and for matching with the code. */}
-                <span className="block font-mono text-xs text-slate-600">{line.action}</span>
+                <bdi dir="ltr" className="block font-mono text-xs text-slate-600 rtl:text-end">{line.action}</bdi>
               </td>
-              <td className="max-w-xs break-words px-4 py-3 text-slate-700">{line.detail ?? '–'}</td>
-              <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-700">{line.ip ?? '–'}</td>
+              <td className="max-w-xs break-words px-4 py-3 text-slate-700"><bdi className="block">{line.detail ?? '–'}</bdi></td>
+              <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-700"><bdi dir="ltr">{line.ip ?? '–'}</bdi></td>
             </tr>
           ))}
           {lines.length === 0 && (

@@ -1,6 +1,8 @@
 // Admin > Accounts > one account: who it is, what it may do, and the four
 // things an admin can do to it: change it, reset its password, sign it out
 // everywhere, and turn it off or on.
+import { rich, t } from '../../lib/i18n';
+import { ltr } from '../../lib/compatibility';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ROLE_LABELS, type Role } from '../../api';
@@ -37,17 +39,17 @@ export function AdminAccountPage() {
   if (account.error) {
     return (
       <>
-        <PageTitle title="Account" />
+        <PageTitle title={t('Account')} />
         <AdminNav />
         <Alert>{account.error}</Alert>
       </>
     );
   }
-  if (!user) return <p className="text-slate-600">Loading the account…</p>;
+  if (!user) return <p className="text-slate-600">{t('Loading the account…')}</p>;
 
   const isDonor = user.role === 'DONOR';
   const path = `/admin/users/${user.id}`;
-  const about = user.role === 'SUPER_ADMIN' ? 'a super admin account' : 'this account';
+  const superAdmin = user.role === 'SUPER_ADMIN';
 
   /** Shows the account as the server now has it, with a line saying what was done. */
   function done(text: string) {
@@ -69,15 +71,15 @@ export function AdminAccountPage() {
   function save(event: FormEvent) {
     event.preventDefault();
     const body = { fullName: form.fullName.trim(), role: form.role, hospitalId: form.role === 'HOSPITAL_STAFF' ? form.hospitalId || null : null };
-    const toOrFrom = form.role === 'SUPER_ADMIN' ? 'make this account a super admin' : 'take super admin power away from this account';
-    start(toOrFrom, (adminPassword) => api<{ user: AdminUser }>(path, { method: 'PATCH', body: { ...body, adminPassword } }), 'The changes are saved.');
+    const toOrFrom = form.role === 'SUPER_ADMIN' ? t('make this account a super admin') : t('take super admin power away from this account');
+    start(toOrFrom, (adminPassword) => api<{ user: AdminUser }>(path, { method: 'PATCH', body: { ...body, adminPassword } }), t('The changes are saved.'));
   }
 
   function resetPassword() {
     setMessage('');
     setIssued(null);
     change.start(
-      `reset the password of ${about}`,
+      superAdmin ? t('reset the password of a super admin account') : t('reset the password of this account'),
       (adminPassword) => api<IssuedCode>(`${path}/reset-password`, { method: 'POST', body: { adminPassword } }),
       (answer) => {
         setIssued(answer);
@@ -93,11 +95,11 @@ export function AdminAccountPage() {
     <>
       <p className="mb-2 text-sm">
         <Link to="/admin/accounts" className="font-medium text-blue-800 underline">
-          ← Accounts
+          <span className="rtl:hidden">← </span><span className="ltr:hidden">→ </span>{t('Accounts')}
         </Link>
       </p>
       {/* The tab shows no name, so names do not pile up in the history of a shared computer. */}
-      <PageTitle title={user.fullName} tabTitle="Account">
+      <PageTitle title={ltr(user.fullName)} tabTitle={t('Account')}>
         <AccountChip status={user.status} />
       </PageTitle>
       <AdminNav />
@@ -110,84 +112,84 @@ export function AdminAccountPage() {
         )}
         {user.isYou && (
           <Alert kind="info">
-            This is your own account. You can correct your name here. Your password, login ID and recovery are under{' '}
-            <Link to="/account" className="font-semibold underline">
-              My account
-            </Link>
-            . Your own role and access can only be changed by another super admin.
+            {rich('This is your own account. You can correct your name here. Your password, login ID and recovery are under {link}. Your own role and access can only be changed by another super admin.', {
+              link: (
+                <Link to="/account" className="font-semibold underline">
+                  {t('My account')}
+                </Link>
+              ),
+            })}
           </Alert>
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card title="About this account">
+          <Card title={t('About this account')}>
             <Facts
               rows={[
-                ['Login ID', <span className="break-all">{user.email}</span>],
-                ['Role', ROLE_LABELS[user.role]],
-                ...(user.hospital ? ([['Hospital', user.hospital.name]] as [string, string][]) : []),
-                ['Created', formatDateTime(user.createdAt)],
-                ['Last sign-in', user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never'],
-                ['Password last chosen', user.passwordChangedAt ? formatDateTime(user.passwordChangedAt) : user.status === 'WAITING' ? 'Not yet' : 'Not since the account was set up'],
-                ...(isDonor ? ([['Identity', user.identityVerified ? 'Verified with the ID service' : 'Not verified']] as [string, string][]) : []),
+                [t('Login ID'), <bdi dir="ltr" className="break-all">{user.email}</bdi>],
+                [t('Role'), t(ROLE_LABELS[user.role])],
+                ...(user.hospital ? ([[t('Hospital'), ltr(user.hospital.name)]] as [string, string][]) : []),
+                [t('Created'), formatDateTime(user.createdAt)],
+                [t('Last sign-in'), user.lastLoginAt ? formatDateTime(user.lastLoginAt) : t('Never')],
+                [t('Password last chosen'), user.passwordChangedAt ? formatDateTime(user.passwordChangedAt) : user.status === 'WAITING' ? t('Not yet') : t('Not since the account was set up')],
+                ...(isDonor ? ([[t('Identity'), user.identityVerified ? t('Verified with the ID service') : t('Not verified')]] as [string, string][]) : []),
               ]}
             />
             {user.status === 'OFF' && (
               <p className="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-800">
-                Turned off on {formatDateTime(user.disabledAt)}.{user.disabledReason ? ` Reason given: ${user.disabledReason}` : ' No reason was given.'}
+                {t('Turned off on {when}.', { when: formatDateTime(user.disabledAt) })}{' '}
+                {user.disabledReason ? <>{t('Reason given:')} <bdi>{user.disabledReason}</bdi></> : t('No reason was given.')}
               </p>
             )}
             {user.status === 'WAITING' && (
               <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-950">
                 {user.codePending
-                  ? `A one-time code is out and can be used until ${formatDateTime(user.codeExpiresAt)}. Nobody can sign in to this account until its owner has chosen a password with it.`
-                  : 'This account has no password and no valid code. Reset the password to issue a new code.'}
+                  ? t('A one-time code is out and can be used until {when}. Nobody can sign in to this account until its owner has chosen a password with it.', { when: formatDateTime(user.codeExpiresAt) })
+                  : t('This account has no password and no valid code. Reset the password to issue a new code.')}
               </p>
             )}
             {user.donorId && (
               <p className="mt-4 text-sm">
                 <Link to={`/donors/${user.donorId}`} className="font-medium text-blue-800 underline">
-                  Open this person's donor record
+                  {t('Open this person\'s donor record')}
                 </Link>
               </p>
             )}
           </Card>
 
           {user.role === 'PARTNER_SHOP' ? (
-            <Card title="Name and role">
+            <Card title={t('Name and role')}>
               <p className="text-sm text-slate-700">
-                This is a partner shop account. It belongs to its shop and can only use that shop's gift till, so its name
-                and role cannot be changed here. If the shop should no longer have access, turn the account off.
+                {t('This is a partner shop account. It belongs to its shop and can only use that shop\'s gift till, so its name and role cannot be changed here. If the shop should no longer have access, turn the account off.')}
               </p>
             </Card>
           ) : isDonor ? (
-            <Card title="Name and role">
+            <Card title={t('Name and role')}>
               <p className="text-sm text-slate-700">
-                This is a donor account. Its name comes from the ID service and it belongs to one verified CNIC, so its name
-                and role cannot be changed here. If the owner is locked out, the blood bank counter issues a reset code
-                from their donor record.
+                {t('This is a donor account. Its name comes from the ID service and it belongs to one verified CNIC, so its name and role cannot be changed here. If the owner is locked out, the blood bank counter issues a reset code from their donor record.')}
               </p>
             </Card>
           ) : (
-            <Card title="Name and role">
+            <Card title={t('Name and role')}>
               <form onSubmit={save} className="space-y-4" noValidate>
-                <Field id="fullName" label="Full name" autoComplete="off" maxLength={80} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
+                <Field id="fullName" label={t('Full name')} autoComplete="off" maxLength={80} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
                 <Select
                   id="role"
-                  label="Role"
-                  hint={user.isYou ? 'You cannot change your own role.' : ROLE_HINTS[form.role]}
+                  label={t('Role')}
+                  hint={user.isYou ? t('You cannot change your own role.') : t(ROLE_HINTS[form.role])}
                   disabled={user.isYou}
                   value={form.role}
                   onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
                 >
                   {STAFF_ROLES.map((role) => (
                     <option key={role} value={role}>
-                      {ROLE_LABELS[role]}
+                      {t(ROLE_LABELS[role])}
                     </option>
                   ))}
                 </Select>
                 {form.role === 'HOSPITAL_STAFF' && (
-                  <Select id="hospitalId" label="Hospital" value={form.hospitalId} onChange={(e) => setForm({ ...form, hospitalId: e.target.value })}>
-                    <option value="">Choose…</option>
+                  <Select id="hospitalId" label={t('Hospital')} value={form.hospitalId} onChange={(e) => setForm({ ...form, hospitalId: e.target.value })}>
+                    <option value="">{t('Choose…')}</option>
                     {hospitals.data?.items.map((hospital) => (
                       <option key={hospital.id} value={hospital.id}>
                         {hospital.name}, {hospital.city}
@@ -195,9 +197,9 @@ export function AdminAccountPage() {
                     ))}
                   </Select>
                 )}
-                <p className="text-sm text-slate-600">A new role counts from the person's very next click. They do not need to sign in again.</p>
+                <p className="text-sm text-slate-600">{t('A new role counts from the person\'s very next click. They do not need to sign in again.')}</p>
                 <Button type="submit" disabled={change.busy || !changed}>
-                  Save changes
+                  {t('Save changes')}
                 </Button>
               </form>
             </Card>
@@ -205,52 +207,50 @@ export function AdminAccountPage() {
         </div>
 
         {!user.isYou && (
-          <Card title="Access">
+          <Card title={t('Access')}>
             <ul className="divide-y divide-slate-200">
               {!isDonor && (
                 <li className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0">
                   <div className="max-w-xl">
-                    <h3 className="font-semibold">Reset the password</h3>
+                    <h3 className="font-semibold">{t('Reset the password')}</h3>
                     <p className="text-sm text-slate-700">
-                      For a forgotten password, or an account that may be in the wrong hands. The current password stops
-                      working at once, every device is signed out, and you get a one-time code to pass on.
+                      {t('For a forgotten password, or an account that may be in the wrong hands. The current password stops working at once, every device is signed out, and you get a one-time code to pass on.')}
                     </p>
                   </div>
                   <Button variant="secondary" disabled={change.busy} onClick={resetPassword}>
-                    {user.status === 'WAITING' ? 'Issue a new code' : 'Reset password'}
+                    {user.status === 'WAITING' ? t('Issue a new code') : t('Reset password')}
                   </Button>
                 </li>
               )}
               <li className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0">
                 <div className="max-w-xl">
-                  <h3 className="font-semibold">Sign out everywhere</h3>
+                  <h3 className="font-semibold">{t('Sign out everywhere')}</h3>
                   <p className="text-sm text-slate-700">
-                    For a lost phone or a computer left signed in. Ends every session of this account. The password stays
-                    the same.
+                    {t('For a lost phone or a computer left signed in. Ends every session of this account. The password stays the same.')}
                   </p>
                 </div>
                 <Button
                   variant="secondary"
                   disabled={change.busy || user.status !== 'ACTIVE'}
-                  onClick={() => start('sign this account out', () => api<void>(`${path}/sign-out`, { method: 'POST' }), `${user.fullName} is signed out on every device.`)}
+                  onClick={() => start(t('sign this account out'), () => api<void>(`${path}/sign-out`, { method: 'POST' }), t('{name} is signed out on every device.', { name: ltr(user.fullName) }))}
                 >
-                  Sign out everywhere
+                  {t('Sign out everywhere')}
                 </Button>
               </li>
               <li className="py-4 last:pb-0">
                 {user.status === 'OFF' ? (
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="max-w-xl">
-                      <h3 className="font-semibold">Turn the account back on</h3>
-                      <p className="text-sm text-slate-700">The person can sign in again with the password they had.</p>
+                      <h3 className="font-semibold">{t('Turn the account back on')}</h3>
+                      <p className="text-sm text-slate-700">{t('The person can sign in again with the password they had.')}</p>
                     </div>
                     <Button
                       disabled={change.busy}
                       onClick={() =>
-                        start(`turn ${about} back on`, (adminPassword) => api<{ user: AdminUser }>(`${path}/enable`, { method: 'POST', body: { adminPassword } }), `${user.fullName} can sign in again.`)
+                        start(superAdmin ? t('turn a super admin account back on') : t('turn this account back on'), (adminPassword) => api<{ user: AdminUser }>(`${path}/enable`, { method: 'POST', body: { adminPassword } }), t('{name} can sign in again.', { name: ltr(user.fullName) }))
                       }
                     >
-                      Turn account on
+                      {t('Turn account on')}
                     </Button>
                   </div>
                 ) : turningOff ? (
@@ -260,45 +260,43 @@ export function AdminAccountPage() {
                     onSubmit={(event) => {
                       event.preventDefault();
                       start(
-                        `turn off ${about}`,
+                        superAdmin ? t('turn off a super admin account') : t('turn off this account'),
                         (adminPassword) => api<{ user: AdminUser }>(`${path}/disable`, { method: 'POST', body: { reason: reason.trim(), adminPassword } }),
-                        `${user.fullName} can no longer sign in, and was signed out everywhere.`,
+                        t('{name} can no longer sign in, and was signed out everywhere.', { name: ltr(user.fullName) }),
                       );
                     }}
                   >
-                    <h3 className="font-semibold">Turn this account off?</h3>
+                    <h3 className="font-semibold">{t('Turn this account off?')}</h3>
                     <p className="text-sm text-slate-700">
-                      {user.fullName} is signed out at once and cannot sign in until the account is turned on again. Nothing
-                      they recorded is deleted.
+                      {t('{name} is signed out at once and cannot sign in until the account is turned on again. Nothing they recorded is deleted.', { name: ltr(user.fullName) })}
                     </p>
                     <Field
                       id="reason"
-                      label="Reason (optional)"
-                      hint="Kept with the account and in the activity log, for example: Left the blood bank."
+                      label={t('Reason (optional)')}
+                      hint={t('Kept with the account and in the activity log, for example: Left the blood bank.')}
                       maxLength={200}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
                     <div className="flex flex-wrap gap-2">
                       <Button type="submit" disabled={change.busy}>
-                        Turn account off
+                        {t('Turn account off')}
                       </Button>
                       <Button type="button" variant="secondary" onClick={() => setTurningOff(false)}>
-                        Keep it on
+                        {t('Keep it on')}
                       </Button>
                     </div>
                   </form>
                 ) : (
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="max-w-xl">
-                      <h3 className="font-semibold">Turn the account off</h3>
+                      <h3 className="font-semibold">{t('Turn the account off')}</h3>
                       <p className="text-sm text-slate-700">
-                        For someone who has left, or an account that should not be used for now. It can be turned on again.
-                        Accounts are never deleted, so the activity log stays complete.
+                        {t('For someone who has left, or an account that should not be used for now. It can be turned on again. Accounts are never deleted, so the activity log stays complete.')}
                       </p>
                     </div>
                     <Button variant="secondary" disabled={change.busy} onClick={() => setTurningOff(true)}>
-                      Turn account off…
+                      {t('Turn account off…')}
                     </Button>
                   </div>
                 )}
@@ -309,12 +307,12 @@ export function AdminAccountPage() {
 
         <section aria-labelledby="activity-title">
           <h2 id="activity-title" className="mb-3 text-lg font-semibold">
-            What this account did lately
+            {t('What this account did lately')}
           </h2>
-          <ActivityTable lines={account.data?.activity ?? []} who={false} empty="Nothing yet." />
+          <ActivityTable lines={account.data?.activity ?? []} who={false} empty={t('Nothing yet.')} />
           <p className="mt-2 text-sm">
             <Link to={`/activity?userId=${user.id}`} className="font-medium text-blue-800 underline">
-              Everything by this account in the activity log
+              {t('Everything by this account in the activity log')}
             </Link>
           </p>
         </section>

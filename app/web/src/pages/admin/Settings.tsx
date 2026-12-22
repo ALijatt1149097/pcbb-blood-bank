@@ -1,6 +1,8 @@
 // Admin > Site settings: the two things an admin can change on the live site
 // without a new version being deployed. An announcement at the top of every
 // page, and whether visitors may create new accounts.
+import { t } from '../../lib/i18n';
+import { ltr } from '../../lib/compatibility';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../../api';
 import { AdminNav, TextArea } from '../../components/admin';
@@ -15,7 +17,11 @@ import { refreshSite } from '../../lib/site';
 function Changed({ entry }: { entry: AdminSettings['history']['announcement'] }) {
   return (
     <p className="text-sm text-slate-600">
-      {entry ? `Last changed${entry.updatedBy ? ` by ${entry.updatedBy}` : ''} on ${formatDateTime(entry.updatedAt)}.` : 'Never changed: this is how PCBB starts out.'}
+      {!entry
+        ? t('Never changed: this is how PCBB starts out.')
+        : entry.updatedBy
+          ? t('Last changed by {name} on {when}.', { name: ltr(entry.updatedBy), when: formatDateTime(entry.updatedAt) })
+          : t('Last changed on {when}.', { when: formatDateTime(entry.updatedAt) })}
     </p>
   );
 }
@@ -83,7 +89,7 @@ export function AdminSettingsPage() {
     const body = { ...announcement, text: announcement.text.trim() };
     notice.save(
       () => api('/admin/settings/announcement', { method: 'PUT', body }),
-      body.enabled ? 'Saved. The announcement is now at the top of every page.' : 'Saved. No announcement is showing.',
+      body.enabled ? t('Saved. The announcement is now at the top of every page.') : t('Saved. No announcement is showing.'),
       saved,
     );
   }
@@ -93,7 +99,7 @@ export function AdminSettingsPage() {
     const body = { ...registration, message: registration.message.trim() };
     signUp.save(
       () => api('/admin/settings/registration', { method: 'PUT', body }),
-      body.open ? 'Saved. Visitors can create accounts.' : 'Saved. Nobody new can create an account until you open sign-up again.',
+      body.open ? t('Saved. Visitors can create accounts.') : t('Saved. Nobody new can create an account until you open sign-up again.'),
       saved,
     );
   }
@@ -102,40 +108,39 @@ export function AdminSettingsPage() {
 
   return (
     <>
-      <PageTitle title="Site settings" />
+      <PageTitle title={t('Site settings')} />
       <AdminNav />
       <p className="-mt-2 mb-5 max-w-3xl text-slate-700">
-        These take effect on the live site as soon as you save. No new version has to be deployed, and each change is
-        written to the activity log with your name.
+        {t('These take effect on the live site as soon as you save. No new version has to be deployed, and each change is written to the activity log with your name.')}
       </p>
       {settings.error && <Alert>{settings.error}</Alert>}
       {data && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card title="Announcement">
+          <Card title={t('Announcement')}>
             <form onSubmit={saveAnnouncement} className="space-y-4" noValidate>
-              <p className="text-sm text-slate-700">A short message at the top of every page, for visitors and signed-in people alike.</p>
+              <p className="text-sm text-slate-700">{t('A short message at the top of every page, for visitors and signed-in people alike.')}</p>
               {notice.error && <Alert>{notice.error}</Alert>}
               {notice.message && <Alert kind="success">{notice.message}</Alert>}
               <TextArea
                 id="announcement"
-                label="Message"
-                hint="Plain words. Links and formatting are shown as typed."
+                label={t('Message')}
+                hint={t('Plain words. Links and formatting are shown as typed.')}
                 maxLength={limit}
                 value={announcement.text}
                 onChange={(e) => setAnnouncement({ ...announcement, text: e.target.value })}
               />
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium text-slate-800">How it looks</legend>
-                <Choice name="tone" value="INFO" current={announcement.tone} onChange={(tone) => setAnnouncement({ ...announcement, tone: tone as Tone })} title="Notice">
-                  Blue. For news, opening hours, a blood drive.
+                <legend className="text-sm font-medium text-slate-800">{t('How it looks')}</legend>
+                <Choice name="tone" value="INFO" current={announcement.tone} onChange={(tone) => setAnnouncement({ ...announcement, tone: tone as Tone })} title={t('Notice')}>
+                  {t('Blue. For news, opening hours, a blood drive.')}
                 </Choice>
-                <Choice name="tone" value="URGENT" current={announcement.tone} onChange={(tone) => setAnnouncement({ ...announcement, tone: tone as Tone })} title="Urgent">
-                  Red. For a shortage or anything people must not miss.
+                <Choice name="tone" value="URGENT" current={announcement.tone} onChange={(tone) => setAnnouncement({ ...announcement, tone: tone as Tone })} title={t('Urgent')}>
+                  {t('Red. For a shortage or anything people must not miss.')}
                 </Choice>
               </fieldset>
               {announcement.text.trim() && (
                 <div>
-                  <p className="mb-1 text-sm font-medium text-slate-800">Preview</p>
+                  <p className="mb-1 text-sm font-medium text-slate-800">{t('Preview')}</p>
                   <div className="overflow-hidden rounded-lg">
                     <AnnouncementBar announcement={{ text: announcement.text.trim(), tone: announcement.tone }} />
                   </div>
@@ -149,45 +154,45 @@ export function AdminSettingsPage() {
                   className="mt-1 h-5 w-5"
                 />
                 <span>
-                  <span className="block font-semibold">Show this announcement on the site</span>
-                  <span className="block text-sm text-slate-700">Untick to take it down. The words are kept for next time.</span>
+                  <span className="block font-semibold">{t('Show this announcement on the site')}</span>
+                  <span className="block text-sm text-slate-700">{t('Untick to take it down. The words are kept for next time.')}</span>
                 </span>
               </label>
               <Button type="submit" disabled={notice.busy}>
-                {notice.busy ? 'Saving…' : 'Save announcement'}
+                {notice.busy ? t('Saving…') : t('Save announcement')}
               </Button>
               <Changed entry={data.history.announcement} />
             </form>
           </Card>
 
-          <Card title="New accounts">
+          <Card title={t('New accounts')}>
             <form onSubmit={saveRegistration} className="space-y-4" noValidate>
               <p className="text-sm text-slate-700">
-                Whether visitors may create an account. People who already have one can always sign in.
+                {t('Whether visitors may create an account. People who already have one can always sign in.')}
               </p>
               {signUp.error && <Alert>{signUp.error}</Alert>}
               {signUp.message && <Alert kind="success">{signUp.message}</Alert>}
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium text-slate-800">Sign-up</legend>
-                <Choice name="signup" value="open" current={registration.open ? 'open' : 'paused'} onChange={() => setRegistration({ ...registration, open: true })} title="Open">
-                  Anyone whose CNIC the ID service confirms can create an account.
+                <legend className="text-sm font-medium text-slate-800">{t('Sign-up')}</legend>
+                <Choice name="signup" value="open" current={registration.open ? 'open' : 'paused'} onChange={() => setRegistration({ ...registration, open: true })} title={t('Open')}>
+                  {t('Anyone whose CNIC the ID service confirms can create an account.')}
                 </Choice>
-                <Choice name="signup" value="paused" current={registration.open ? 'open' : 'paused'} onChange={() => setRegistration({ ...registration, open: false })} title="Paused">
-                  Nobody new can sign up. Use it during maintenance, or while a wave of fake sign-ups is dealt with.
+                <Choice name="signup" value="paused" current={registration.open ? 'open' : 'paused'} onChange={() => setRegistration({ ...registration, open: false })} title={t('Paused')}>
+                  {t('Nobody new can sign up. Use it during maintenance, or while a wave of fake sign-ups is dealt with.')}
                 </Choice>
               </fieldset>
               {!registration.open && (
                 <TextArea
                   id="pausedMessage"
-                  label="What visitors are told while it is paused"
-                  hint="Leave it empty for the standard message."
+                  label={t('What visitors are told while it is paused')}
+                  hint={t('Leave it empty for the standard message.')}
                   maxLength={limit}
                   value={registration.message}
                   onChange={(e) => setRegistration({ ...registration, message: e.target.value })}
                 />
               )}
               <Button type="submit" disabled={signUp.busy}>
-                {signUp.busy ? 'Saving…' : 'Save sign-up setting'}
+                {signUp.busy ? t('Saving…') : t('Save sign-up setting')}
               </Button>
               <Changed entry={data.history.registration} />
             </form>

@@ -1,6 +1,8 @@
 // The activity log: every sign-in, every record opened, every change, with
 // who did it, when, and from which internet address. The auditor and the
 // super admin can read it. Nobody can change it.
+import { msg, t } from '../lib/i18n';
+import { ltr } from '../lib/compatibility';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Page } from '../api';
@@ -15,13 +17,13 @@ import { useLoad } from '../lib/hooks';
 const GROUPS = ['ALL', 'SIGN_IN', 'ACCOUNTS', 'DONORS', 'STOCK', 'REQUESTS', 'ADMIN'] as const;
 type Group = (typeof GROUPS)[number];
 const GROUP_LABELS: Record<Group, string> = {
-  ALL: 'Everything',
-  SIGN_IN: 'Sign-ins',
-  ACCOUNTS: 'Accounts and passwords',
-  DONORS: 'Donor records',
-  STOCK: 'Blood stock',
-  REQUESTS: 'Hospital requests',
-  ADMIN: 'Admin changes',
+  ALL: msg('Everything'),
+  SIGN_IN: msg('Sign-ins'),
+  ACCOUNTS: msg('Accounts and passwords'),
+  DONORS: msg('Donor records'),
+  STOCK: msg('Blood stock'),
+  REQUESTS: msg('Hospital requests'),
+  ADMIN: msg('Admin changes'),
 };
 const isDay = (value: string | null): value is string => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '');
 
@@ -77,16 +79,15 @@ export function Activity() {
 
   return (
     <>
-      <PageTitle title="Activity log" />
+      <PageTitle title={t('Activity log')} />
       {admin && <AdminNav />}
       <p className="-mt-2 mb-5 max-w-3xl text-slate-700">
-        What happened in PCBB, newest first: who did it, when, and from which internet address. Lines are added by the
-        system and cannot be changed or removed here. Passwords, codes and full CNICs are never written to it.
+        {t('What happened in PCBB, newest first: who did it, when, and from which internet address. Lines are added by the system and cannot be changed or removed here. Passwords, codes and full CNICs are never written to it.')}
       </p>
 
       <FilterLinks
-        label="Which part of the system"
-        options={GROUPS.map((value) => ({ value, label: GROUP_LABELS[value] }))}
+        label={t('Which part of the system')}
+        options={GROUPS.map((value) => ({ value, label: t(GROUP_LABELS[value]) }))}
         current={group}
         onChange={(value) => update({ group: value === 'ALL' ? '' : value })}
       />
@@ -94,16 +95,16 @@ export function Activity() {
       <form onSubmit={submit} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" role="search">
         <Field
           id="q"
-          label="Search"
+          label={t('Search')}
           type="search"
-          placeholder="A name, an action, a detail or an address"
+          placeholder={t('A name, an action, a detail or an address')}
           value={draft.q}
           onChange={(e) => setDraft({ ...draft, q: e.target.value })}
         />
-        <Field id="from" label="From day" type="date" max={draft.to || today()} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} />
-        <Field id="to" label="To day" type="date" min={draft.from || undefined} max={today()} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
+        <Field id="from" label={t('From day')} type="date" max={draft.to || today()} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} />
+        <Field id="to" label={t('To day')} type="date" min={draft.from || undefined} max={today()} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
         <Button type="submit" variant="secondary">
-          Search
+          {t('Search')}
         </Button>
       </form>
 
@@ -118,11 +119,11 @@ export function Activity() {
             }}
             className="h-5 w-5"
           />
-          Only what was refused or failed
+          {t('Only what was refused or failed')}
         </label>
         {narrowed && (
           <button type="button" onClick={clear} className="min-h-11 text-sm font-medium text-blue-800 underline">
-            Clear all filters
+            {t('Clear all filters')}
           </button>
         )}
       </div>
@@ -132,10 +133,11 @@ export function Activity() {
         {list.data && (
           <>
             <p className="mb-2 text-sm text-slate-700" role="status">
-              {list.data.total.toLocaleString('en-GB')} {list.data.total === 1 ? 'line' : 'lines'}
-              {userId ? ` by ${person ?? 'one account'}` : ''}. Days are counted in Pakistan time.
+              {list.data.total === 1 ? t('1 line') : t('{n} lines', { n: list.data.total.toLocaleString('en-GB') })}
+              {userId ? t(' by {name}', { name: person ? ltr(person) : t('one account') }) : ''}
+              {t('.')} {t('Days are counted in Pakistan time.')}
             </p>
-            <ActivityTable lines={list.data.items} linkPeople={admin} empty="No line matches. Try fewer filters." />
+            <ActivityTable lines={list.data.items} linkPeople={admin} empty={t('No line matches. Try fewer filters.')} />
             <Pager page={page} total={list.data.total} pageSize={list.data.pageSize} onChange={(next) => update({ page: String(next) })} />
           </>
         )}
