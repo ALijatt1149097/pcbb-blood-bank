@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The DEBUG build only. It replaces the strict file in src/main so that a
+  developer can:
+    - use a PCBB running on the laptop over plain http://
+    - watch the app's traffic through a testing proxy (Burp, mitmproxy) whose
+      certificate was added to the phone by hand
+  Neither is possible in the build people install.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
