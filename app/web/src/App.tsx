@@ -53,6 +53,7 @@ const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashb
 const Desk = lazyPage(() => import('./pages/Desk').then((m) => m.Desk));
 const DonorCard = lazyPage(() => import('./pages/DonorCard').then((m) => m.DonorCard));
 const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
+const Privacy = lazyPage(() => import('./pages/Privacy').then((m) => m.Privacy));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
 const InviteLanding = lazyPage(() => import('./pages/InviteLanding').then((m) => m.InviteLanding));
 const Leaderboard = lazyPage(() => import('./pages/Leaderboard').then((m) => m.Leaderboard));
@@ -123,6 +124,8 @@ export function App() {
         {/* Open to everyone: the home page, the donor guide, sign in, create an account, get back into one. */}
         <Route path="/" element={<Home />} />
         <Route path="/donate" element={<DonorGuide />} />
+        {/* What the site keeps about a person. Google's sign-in screen links here. */}
+        <Route path="/privacy" element={<Privacy />} />
         {/* The public board of blood appeals, and one appeal. What a signed-in person sees on top is decided by the server. */}
         <Route path="/appeals" element={<Appeals />} />
         <Route path="/appeals/:id" element={<AppealPage />} />
