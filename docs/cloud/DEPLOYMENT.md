@@ -62,7 +62,7 @@ flowchart TB
 | **SSM deploy command** | One fixed command GitHub is allowed to run on the server. | GitHub can say "deploy version X" and nothing else. |
 | **S3 bucket** | File storage. | Keeps 30 days of database backups away from the server. |
 | **CloudWatch** | AWS's logging and monitoring service. | Container logs survive even if the server dies. Alarms email you. |
-| **Parameter Store** | Encrypted storage for small secrets. | Holds a copy of the generated passwords. You read the demo password here. |
+| **Parameter Store** | Encrypted storage for small secrets. | Holds a copy of the generated passwords and of the two keys that encrypt personal data. You read the demo password here. |
 | **Budget** | A spending alert. | Emails you before the bill surprises you. |
 | **CloudFormation** | A service that builds everything above from one text file. | The whole setup is written down in `infra/aws/pcbb.yaml`, can be reviewed, and can be rebuilt or deleted in one step. This is called infrastructure as code. |
 
@@ -244,7 +244,8 @@ Useful for the Network Security report. Each line says where the measure is conf
 | Three separate container networks. The API, ID service and database cannot open connections to the internet | `networks:` in `infra/prod/docker-compose.yml` |
 | Containers run as non-root, with all Linux capabilities dropped, read-only where possible, and memory and process limits | `x-locked-down` in `infra/prod/docker-compose.yml` |
 | Containers cannot read the server's AWS credentials | `HttpPutResponseHopLimit: 1` in `infra/aws/pcbb.yaml` |
-| Secrets are generated on the server, never stored in GitHub | `infra/prod/setup-server.sh` |
+| Secrets are generated on the server, never stored in GitHub | `infra/prod/setup-server.sh`, `ensure_secret` in `infra/prod/deploy.sh` |
+| CNIC, phone, address, father's name and date of birth are encrypted inside the database, so the nightly backup files hold them encrypted too | `app/api/src/lib/pii.ts`, explained in [`docs/network-security/ACCOUNTS-AND-PII.md`](../network-security/ACCOUNTS-AND-PII.md) |
 | GitHub logs in with a one-hour token and may run one command on one server | `GitHubDeployRole` and `DeployCommand` in `infra/aws/pcbb.yaml` |
 | Only commits on `main` can be deployed | `infra/prod/deploy.sh` |
 | The audit log and the sign-in limiter see the visitor's real address, which cannot be faked | `TRUST_PROXY_HOPS` in `app/api/src/config.ts` |
@@ -264,13 +265,15 @@ Useful for the Network Security report. Each line says where the measure is conf
 | Browser warns about the certificate | The certificate has not arrived yet, or the free `sslip.io` name hit the certificate authority's weekly limit | Wait a few minutes. Check `sudo docker logs pcbb-caddy-1`. If it mentions a rate limit, use your own domain |
 | **Deploy to AWS** job says access denied | A variable has a typo, or the repository name in the stack does not match | Compare the five variables with the Outputs tab |
 | **Deploy to AWS** job says `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The two GitHub ID numbers in the stack do not match the repository. Repositories made since 15 July 2026 sign in to AWS as `repo:OWNER@OWNER_ID/NAME@REPO_ID:...` | Update the stack with the right ID numbers (see Step 3). To see exactly what GitHub sent, run in CloudShell: `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity --max-results 1` and look for `userName` |
+| **Deploy to AWS** job fails with `required variable PII_ENCRYPTION_KEY is missing a value` | The server was set up before personal data was encrypted, and this is its first deploy since. The key is created on the next run | Open the failed run and choose **Re-run failed jobs**. It passes the second time. This happens once per old server, never on a new one |
+| API container keeps restarting and its log says `PII_ENCRYPTION_KEY must be 64 hex characters` | Someone edited `/opt/pcbb/.env` by hand | Put the two keys back from Parameter Store (`/pcbb/prod/PII_ENCRYPTION_KEY` and `/pcbb/prod/PII_INDEX_KEY`). Do not make new ones: the data was encrypted with the old ones |
 | Site is slow or containers restart on `t3.micro` | 1 GB of memory is tight | Update the stack and change **Server size** to `t3.small`. The data on the disk is kept |
 | You wanted Mumbai but the console only offers Sydney | The account was made with the new AWS sign-up, which fixes the region | Use Sydney. Changing it needs "advanced features", which cannot be switched off again |
 
 ## Stopping and deleting
 
 - **Pause for a while.** EC2 console, select the server, **Instance state**, **Stop instance**. You stop paying for the server but still pay about $6 a month for the disk and the fixed address. **Start instance** brings everything back, data included.
-- **Delete everything.** CloudFormation, select the `pcbb` stack, **Delete**. The server, its disk and all data on it are removed. The backup bucket is kept on purpose. To remove that too, open S3, empty the bucket, then delete it. Also delete the parameters under `/pcbb/prod/` in Parameter Store. After that nothing is left that costs money.
+- **Delete everything.** CloudFormation, select the `pcbb` stack, **Delete**. The server, its disk and all data on it are removed. The backup bucket is kept on purpose. To remove that too, open S3, empty the bucket, then delete it. Also delete the parameters under `/pcbb/prod/` in Parameter Store. After that nothing is left that costs money. Careful: two of those parameters are the keys that encrypt personal data. A backup file is only readable with the keys it was made with, so delete them only when you no longer need any backup.
 - **Bring it back later.** Do Step 3 again, then Step 5, because the new server gets a new address and a new ID. Steps 1 and 2 are done once and stay done.
 
 ## AWS Academy Learner Lab

@@ -6,7 +6,8 @@ A web app that connects hospitals, a central blood bank and donors. One project,
 
 ## What it does
 
-- Donor registry with CNIC check against a simulated national ID service
+- Accounts for the public, verified against a simulated national ID service, one per CNIC
+- Donor registry and donation history kept against each person's CNIC
 - Blood inventory by group and component, with expiry tracking
 - Hospital blood request workflow (requested, approved, issued, delivered)
 - Low-stock and near-expiry alerts
@@ -38,16 +39,21 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 ## What works today
 
 - Sign in and sign out, with six roles and permission checks on the server
+- Create your own account: the CNIC, date of birth and card issue date are checked with the simulated ID service (NADRA). A person who is not in it is refused, and each CNIC can hold one account
+- Forgot password (with a recovery code, or a one-time code from staff) and forgot login ID
+- My account: change password, login ID, recovery code and mobile number
 - Donor registry: search, filter by blood group, pages
 - Register a donor in two steps, with the CNIC checked against the simulated ID service
-- Audit log of sign-ins, lookups and new records
-- 16 automated API tests, run on every pull request by GitHub Actions
+- Donation records kept against each person's CNIC, with rules for age, haemoglobin and time between donations
+- Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
+- Audit log of sign-ins, lookups, new records, registrations and resets
+- 54 automated API tests, run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 
 Next: blood inventory, hospital requests, simulated payment. See `docs/PLAN.md`.
 
-New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first.
+New to React, Node.js or PostgreSQL? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first. How accounts and personal data are protected is in [`docs/network-security/ACCOUNTS-AND-PII.md`](docs/network-security/ACCOUNTS-AND-PII.md).
 
 ## Run it with Docker (easiest)
 
@@ -56,10 +62,16 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 cp .env.example .env          # then open .env and replace every value
 docker compose up --build     # starts database, ID service, API and web
-docker compose run --rm seed  # once: creates demo accounts and 300 fake donors
+docker compose run --rm seed  # once: creates demo accounts, 300 fake donors and their donations
 ```
 
-Open http://localhost:8080 and sign in as one of the demo accounts below, using the `SEED_PASSWORD` you put in `.env`.
+Two of the values in `.env` are keys that encrypt personal data. Each must be 64 hex characters. `openssl rand -hex 32` prints one (run it twice, the two keys must differ).
+
+Open http://localhost:8080 and sign in as one of the demo accounts below, using the `SEED_PASSWORD` you put in `.env`. Or choose **Create an account** and register as one of the fake citizens.
+
+### The fake NADRA database
+
+The simulated ID service knows 500 made-up people. They are in `services/fake-nadra/data/`, as `citizens.json` (what the service reads) and `citizens.csv` (the same rows, to open in Excel). To create an account you need one person's CNIC, date of birth and card issue date from that file. The first 300 eligible people are already donors in the demo data; the others are free to register. A few are marked `BLOCKED` or `DECEASED` and are refused. `npm run generate` inside `services/fake-nadra` rebuilds both files.
 
 | Email | Role |
 | --- | --- |

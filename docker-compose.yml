@@ -38,11 +38,15 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       NADRA_URL: http://fake-nadra:4100
       NADRA_API_KEY: ${NADRA_API_KEY}
+      # The keys that keep CNICs, phone numbers and addresses encrypted in the database.
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?Set PII_ENCRYPTION_KEY in .env}
+      PII_INDEX_KEY: ${PII_INDEX_KEY:?Set PII_INDEX_KEY in .env}
       # Plain HTTP on localhost: allow the login cookie without HTTPS.
       # The cloud deployment sets NODE_ENV=production instead.
       NODE_ENV: development
-    # Create or update the tables, then start the server.
-    command: sh -c "npx prisma db push --skip-generate && node dist/server.js"
+    # Encrypt data left by an older version (if any), create or update the
+    # tables, then start the server.
+    command: sh -c "node dist/prepare-db.js && npx prisma db push --skip-generate && node dist/server.js"
 
   # Fills the database with demo data. Run once, on demand:
   #   docker compose run --rm seed
@@ -57,9 +61,11 @@ services:
       DATABASE_URL: postgresql://pcbb:${DB_PASSWORD}@db:5432/pcbb
       SEED_PASSWORD: ${SEED_PASSWORD:-}
       CITIZENS_FILE: /data/citizens.json
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY}
+      PII_INDEX_KEY: ${PII_INDEX_KEY}
     volumes:
       - ./services/fake-nadra/data:/data:ro
-    command: sh -c "npx prisma db push --skip-generate && node dist/seed.js"
+    command: sh -c "node dist/prepare-db.js && npx prisma db push --skip-generate && node dist/seed.js"
 
   web:
     image: ${IMAGE_PREFIX:-pcbb}/pcbb-web:${IMAGE_TAG:-dev}
