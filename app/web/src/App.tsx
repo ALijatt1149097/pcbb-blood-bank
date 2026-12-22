@@ -15,6 +15,7 @@ import { NotFound } from './pages/NotFound';
 // opened (see lib/lazyPage.ts).
 const Account = lazyPage(() => import('./pages/Account').then((m) => m.Account));
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
+const DonorGuide = lazyPage(() => import('./pages/DonorGuide').then((m) => m.DonorGuide));
 const DonorDetail = lazyPage(() => import('./pages/DonorDetail').then((m) => m.DonorDetail));
 const DonorNew = lazyPage(() => import('./pages/DonorNew').then((m) => m.DonorNew));
 const Donors = lazyPage(() => import('./pages/Donors').then((m) => m.Donors));
@@ -46,8 +47,9 @@ export function App() {
     // Shown for the moment it takes to fetch a screen that is opened for the first time.
     <Suspense fallback={<Loading />}>
       <Routes>
-        {/* Open to everyone: the home page, sign in, create an account, get back into one. */}
+        {/* Open to everyone: the home page, the donor guide, sign in, create an account, get back into one. */}
         <Route path="/" element={<Home />} />
+        <Route path="/donate" element={<DonorGuide />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/recover" element={<Recover />} />

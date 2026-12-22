@@ -88,17 +88,21 @@ Here is everything that happens when blood bank staff register a donor.
 
 ## The home page
 
-The first screen anyone sees, at the address `/`, is the home page (`app/web/src/pages/Home.tsx`). It needs no login. It says what PCBB is, offers the ways in (sign in, create an account, get back into an account), and has two small tools: a check of whether you can donate today, and a chart of which blood groups can give to which.
+The first screen anyone sees, at the address `/`, is the home page (`app/web/src/pages/Home.tsx`). It needs no login. It is an overview of the platform, the way a product's own website is: what PCBB does, who it is for, how it works, how it protects data and how it is run, with the ways in (sign in, create an account, get back into an account) always close by. It shows no records. Anything about a person is behind the sign-in.
 
-Three things about it are worth understanding.
+A second public page, the donor guide at `/donate` (`app/web/src/pages/DonorGuide.tsx`), holds the donation rules and two small tools: a check of whether you can donate today, and a chart of which blood groups can give to which. Both pages share one frame (`components/home/PublicShell.tsx`): the demo notice, the top bar and the footer.
+
+Three things about them are worth understanding.
 
 **It asks the API for two things, and both are safe to give a stranger.** `GET /api/public/summary` returns three totals (donors, donations, hospitals) and the donation rules. It never returns a name, a CNIC or anything about one person, and a test fails if someone adds such a field later. `GET /api/auth/session` answers "is somebody signed in on this browser?", so the page can show **Open dashboard** instead of **Sign in**.
 
 **The totals are counted once a minute, not once per visitor.** Anyone on the internet can open the home page, so the API keeps the answer for 60 seconds (`app/api/src/lib/remember.ts`) and also limits how often one address may ask. A flood of visitors cannot turn into a flood of database queries.
 
-**The rules have one home.** The age limits and the 84 days between donations live in `app/api/src/lib/rules.ts`. The home page receives them from the API instead of keeping its own copy, so what it tells visitors always matches what the server enforces. The "can I donate?" check itself runs in the browser: what you type there is never sent anywhere.
+**The rules have one home.** The age limits and the 84 days between donations live in `app/api/src/lib/rules.ts`. The two public pages receive them from the API instead of keeping their own copy, so what they tell visitors always matches what the server enforces. The "can I donate?" check itself runs in the browser: what you type there is never sent anywhere.
 
-Why the page looks and behaves the way it does (layout, wording, colours, keyboard and screen reader support, and how each was tested) is written up in [`docs/hci/HOME-PAGE.md`](hci/HOME-PAGE.md).
+The name of the system is written once too, in `app/web/src/lib/brand.ts` (short name PCBB, full name Pakistan Central Blood Bank).
+
+Why the pages look and behave the way they do (layout, wording, colours, keyboard and screen reader support, and how each was tested) is written up in [`docs/hci/HOME-PAGE.md`](hci/HOME-PAGE.md).
 
 ## Creating your own account
 
@@ -193,9 +197,9 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | --- | --- |
 | `app/web/src/App.tsx` | The map of addresses: which one shows which screen, and who may open it |
 | `app/web/src/pages/` | One file per screen |
-| `app/web/src/pages/Home.tsx`, `components/home/` | The public home page and its parts |
+| `app/web/src/pages/Home.tsx`, `DonorGuide.tsx`, `components/home/` | The two public pages (home and donor guide) and their parts |
 | `app/web/src/components/` | Reusable pieces (buttons, fields, layout) |
-| `app/web/src/lib/compatibility.ts`, `eligibility.ts` | The logic behind the two tools on the home page, each with its tests |
+| `app/web/src/lib/compatibility.ts`, `eligibility.ts` | The logic behind the two tools in the donor guide, each with its tests |
 | `app/web/src/api.ts` | The one helper every screen uses to call the API |
 | `app/web/src/auth.tsx` | Remembers who is signed in |
 | `app/web/src/pages/Stock.tsx`, `UnitDetail.tsx` | The stock screen, and the page of one bag with the lab's form |
@@ -212,7 +216,7 @@ The live copy on AWS runs the same four boxes, plus a fifth one (Caddy) that add
 | `app/api/prisma/schema.prisma` | The database design |
 | `app/api/src/seed.ts`, `seed-supply.ts` | Create the demo data: accounts and donors, then stock and requests |
 | `app/api/src/api.test.ts`, `accounts.test.ts`, `public.test.ts`, `stock.test.ts`, `requests.test.ts` | Automated tests of the API |
-| `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including an accessibility check of the home page |
+| `app/web/src/**/*.test.ts(x)` | Automated tests of the web app, including accessibility checks of the home page, the donor guide and the stock and request screens |
 | `services/fake-nadra/` | The simulated ID service and its data generator |
 | `services/fake-nadra/data/citizens.csv` | The 500 fake people, to open in Excel |
 | `.github/workflows/ci.yml` | Runs the tests on GitHub after every push |

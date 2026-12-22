@@ -1,6 +1,7 @@
 // Small reusable building blocks, so every screen looks and behaves the same.
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
+import { FULL_NAME, SHORT_NAME } from '../lib/brand';
 import { useDocumentTitle } from '../lib/hooks';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'onDark' | 'onDarkOutline';
@@ -203,9 +204,9 @@ export function AuthShell({ title, subtitle, wide, children }: { title: string; 
       <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} rounded-2xl border border-slate-200 bg-white p-8 shadow-sm`}>
         <div className="mb-6 text-center">
           {/* The logo leads back to the home page, as people expect of a logo. */}
-          <Link to="/" className="inline-flex flex-col items-center rounded-lg px-2" aria-label="PCBB Blood Bank, back to the home page">
+          <Link to="/" className="inline-flex flex-col items-center rounded-lg px-2" aria-label={`${FULL_NAME}, back to the home page`}>
             <img src="/drop.svg" alt="" className="h-12 w-12" />
-            <span className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">PCBB Blood Bank</span>
+            <span className="mt-2 text-sm font-semibold uppercase tracking-wide text-brand-700">{FULL_NAME}</span>
           </Link>
           <h1 className="mt-1 font-display text-2xl font-bold">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
@@ -242,7 +243,7 @@ export function RecoveryCodeBox({ code, account }: { code: string; account?: str
 
   function download() {
     const text = [
-      'PCBB Blood Bank recovery code',
+      `${FULL_NAME} (${SHORT_NAME}) recovery code`,
       ...(account ? [`Account: ${account}`] : []),
       `Code: ${code}`,
       '',
