@@ -21,6 +21,7 @@ import { mapRouter } from './routes/map.js';
 import { giftsRouter } from './routes/gifts.js';
 import { googleRouter } from './routes/google.js';
 import { familyRouter } from './routes/family.js';
+import { liveRouter } from './routes/live.js';
 import { publicRouter } from './routes/public.js';
 import { appealChecksRouter, shareRouter } from './routes/share.js';
 import { requestsRouter } from './routes/requests.js';
@@ -74,6 +75,7 @@ export function createApp() {
   app.use('/api/community', communityRouter);
   app.use('/api/invites', invitesRouter);
   app.use('/api/leaderboard', leaderboardRouter);
+  app.use('/api/live', liveRouter);
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 

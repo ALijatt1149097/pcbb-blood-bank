@@ -167,6 +167,7 @@ model User {
   appealOffers   AppealOffer[]
   appealReports  AppealReport[]
   appealChecks   AppealCheck[]
+  livePositions  LivePosition[]
   auditLogs      AuditLog[]
   alertsSent     DonorAlert[]
   familyMembers  FamilyMember[]
@@ -414,6 +415,7 @@ model Appeal {
   offers    AppealOffer[]
   reports   AppealReport[]
   check     AppealCheck?
+  livePositions LivePosition[]
   createdAt DateTime       @default(now())
 
   @@index([status, neededBy, urgency])
@@ -435,6 +437,8 @@ model AppealOffer {
   status    OfferStatus @default(OFFERED)
   // True when it began as a direct request from the person who posted the appeal.
   direct    Boolean     @default(false)
+  // Rides the person who posted the appeal sent for this donor.
+  rides     Ride[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
@@ -524,8 +528,21 @@ model Ride {
   events      RideEvent[]
   createdAt   DateTime    @default(now())
 
+  // A ride that the person who posted a public appeal sent for a donor who
+  // offered. It runs between where the donor is and the hospital named in
+  // the appeal, not a PCBB centre, so the place is kept here in words.
+  offer          AppealOffer? @relation(fields: [offerId], references: [id])
+  offerId        String?
+  placeName      String?
+  placeAddress   String?
+  // The two ends of such a ride as map positions ("latitude,longitude"),
+  // encrypted: one of them is where a person was standing.
+  pickupPointEnc String?
+  dropPointEnc   String?
+
   @@index([donorId, createdAt])
   @@index([status, pickupAt])
+  @@index([offerId])
 }
 
 // The history of a ride: one row each time it moved on, with the time the
@@ -1033,4 +1050,32 @@ model AppealCheck {
   checkedBy   User     @relation(fields: [checkedById], references: [id])
   checkedById String
   createdAt   DateTime @default(now())
+}
+
+// ---------------------------------------------------- Live map of an appeal
+//
+// Where a person in a public appeal is right now, so that the donor and the
+// person who asked for blood can find each other. See
+// docs/software-engineering/LIVE-MAP.md.
+//
+// Kept as little and as briefly as possible:
+//   - one row per person per appeal: the LATEST position only, no trail;
+//   - written only after the person agreed (consentAt);
+//   - the position itself is encrypted;
+//   - the row is deleted when the person stops sharing, when their offer is
+//     no longer accepted, when the appeal ends, or after 30 minutes of silence.
+model LivePosition {
+  id        String   @id @default(cuid())
+  appeal    Appeal   @relation(fields: [appealId], references: [id])
+  appealId  String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  // {"lat":..,"lng":..,"acc":..} encrypted. acc is the accuracy in metres.
+  pointEnc  String
+  // A donor's own tick: the person who posted the appeal may send a ride here.
+  rideOk    Boolean  @default(false)
+  consentAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@unique([appealId, userId])
 }

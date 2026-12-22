@@ -15,6 +15,7 @@ import { useAuth } from '../auth';
 import { AppealStateChip, BagsFound, GroupDrop, PostedBy, ShareAppeal } from '../components/appeals';
 import { CheckControl, CheckedBadge } from '../components/trust';
 import { Container } from '../components/home/parts';
+import { LivePanel } from '../components/live/LivePanel';
 import { PublicShell } from '../components/home/PublicShell';
 import { Facts, UrgencyChip } from '../components/supply';
 import { Alert, BloodBadge, Button, buttonClass, ButtonLink, Field, Select } from '../components/ui';
@@ -612,6 +613,11 @@ export function AppealPage() {
                 </p>
               </div>
             </div>
+
+            {/* Where everyone in this request is right now. Only for the people in it. */}
+            {open && user && viewer && (viewer.isOwner || viewer.offer?.status === 'OFFERED' || user.role === 'BANK_STAFF' || user.role === 'SUPER_ADMIN') && (
+              <LivePanel key={`${appeal.id}-${viewer.offer?.status ?? ''}`} appealId={appeal.id} />
+            )}
 
             {givers.length > 0 && (
               <div>
