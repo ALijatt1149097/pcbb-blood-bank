@@ -2,16 +2,19 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api';
+import { FULL_NAME, SHORT_NAME } from './brand';
 import type { DonationRules } from './eligibility';
 
-const SITE_NAME = 'PCBB Blood Bank';
+// The home page's tab reads "PCBB · Pakistan Central Blood Bank". Every other
+// screen puts its own name first: "Sign in · PCBB".
+const HOME_TITLE = `${SHORT_NAME} · ${FULL_NAME}`;
 
 /** Sets the browser tab title, so tabs, history and screen readers name the screen. */
 export function useDocumentTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+    document.title = title ? `${title} · ${SHORT_NAME}` : HOME_TITLE;
     return () => {
-      document.title = SITE_NAME;
+      document.title = HOME_TITLE;
     };
   }, [title]);
 }
