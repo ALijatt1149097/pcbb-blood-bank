@@ -102,14 +102,14 @@ const MODULES: { icon: LucideIcon; title: string; text: string; ready: boolean }
   {
     icon: Package,
     title: 'Blood stock',
-    text: 'Units in stock by blood group and component, with expiry dates, so nothing is wasted and shortages show early.',
-    ready: false,
+    text: 'Every bag is tested by the lab, then counted in stock by blood group with its expiry date, so nothing is wasted and shortages show early.',
+    ready: true,
   },
   {
     icon: Hospital,
     title: 'Hospital requests',
     text: 'A hospital requests blood for a patient and follows the request from approval to delivery.',
-    ready: false,
+    ready: true,
   },
 ];
 
@@ -171,7 +171,7 @@ const WORKSPACES: { role: Role; icon: LucideIcon; text: string; can: { text: str
     can: [
       { text: 'Look up donors by name, city or blood group', ready: true },
       { text: 'See records with identity details hidden', ready: true },
-      { text: 'Track stock by blood group and expiry date', ready: false },
+      { text: 'Track stock by blood group and expiry date', ready: true },
     ],
   },
   {
@@ -180,8 +180,8 @@ const WORKSPACES: { role: Role; icon: LucideIcon; text: string; can: { text: str
     text: 'Wards that need blood for their patients.',
     can: [
       { text: 'An account linked to your own hospital', ready: true },
-      { text: 'Request blood for a patient', ready: false },
-      { text: 'Follow a request from approval to delivery', ready: false },
+      { text: 'Request blood for a patient', ready: true },
+      { text: 'Follow a request from approval to delivery', ready: true },
     ],
   },
   {

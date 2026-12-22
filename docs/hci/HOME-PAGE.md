@@ -47,7 +47,7 @@ The order follows the questions a newcomer asks, most urgent first: What is this
 | 2 | Top bar | Logo with the full name under it. Links to the parts of the page and to the donor guide, **Sign in** and **Create account**. It stays in view while you scroll, and marks the part you are reading |
 | 3 | Headline | What PCBB is in two short sentences and one paragraph, and the two main actions. Beside it, a panel called "PCBB right now" with three totals counted from the database and the path blood takes: donors, blood bank, hospitals |
 | 4 | Five promises | One line: identity checked with NADRA, personal details encrypted, access by role, every action logged, HTTPS only. Each is explained further down |
-| 5 | The platform | Nine capabilities, from verified registration to the audit trail. The two that are not built yet, blood stock and hospital requests, are marked "Coming next" |
+| 5 | The platform | Nine capabilities, from verified registration to hospital requests. All nine are built. (Blood stock and hospital requests were marked "Coming next" until they shipped) |
 | 6 | Who it is for | One card for each of the six roles, with what that role can do. Things that are planned are marked "Coming next" |
 | 7 | How it works | Four numbered steps from sign-up to the next donation |
 | 8 | Security and privacy | Six safeguards in plain words, and one CNIC shown three ways: on the card, in staff lists, and as stored |
@@ -163,7 +163,7 @@ The text was written to these rules:
 - Buttons say what happens: "Become a donor", "Explore the platform", "Check". Never "Submit" or "Click here".
 - A link's own text says where it goes, so it still makes sense when a screen reader lists the links out of context.
 - Numbers come from the system. The age limits, the 84 days and the haemoglobin level are sent by the server, so the pages cannot disagree with what the server enforces.
-- Nothing is claimed that is not true today. Every line in "The platform", "Who it is for" and "Run like a production service" was checked against the code and the deployment. Stock tracking, hospital requests and on-screen management of staff accounts are planned, so they are marked "Coming next".
+- Nothing is claimed that is not true today. Every line in "The platform", "Who it is for" and "Run like a production service" was checked against the code and the deployment. On-screen management of staff accounts is planned, so it is marked "Coming next". Stock tracking and hospital requests carried the same label until they were built.
 - The name Pakistan Central Blood Bank sounds official, so the pages say plainly, in the first line, in the questions and in the footer, that the organisation is made up, that PCBB is a demo and cannot supply blood, and that anyone who needs blood should go to a hospital. The notice was kept in the second version, in a slimmer form, for that reason.
 
 ## Evidence
@@ -181,7 +181,7 @@ All figures were measured on 22 December 2026, on a production build of the site
 | Loading speed, home | Lighthouse | Main content painted in 0.2 seconds on a laptop, 0.8 seconds on the simulated phone |
 | Sideways scrolling | Chromium at 15 widths from 320 to 1920 pixels, both pages | None, and nothing in the top bar overlaps |
 | Links inside the page | Chromium | Every link to a part of the page has a part to land on. A link from the donor guide to a part of the home page lands on that part |
-| Web tests | Vitest 5 with Testing Library | 43 pass. They cover both tools' logic, the home page as a visitor and as a signed-in user, that the home page has no form or record on it, the "Coming next" labels, the six roles, the donor guide, the fallback when the totals cannot be loaded, the menu, the heading order, and an axe-core check of each page |
+| Web tests | Vitest 5 with Testing Library | 84 pass, 44 of them about the two public pages. Those cover both tools' logic, the home page as a visitor and as a signed-in user, that the home page has no form or record on it, the "Coming next" labels, the six roles, the donor guide, the fallback when the totals cannot be loaded, the menu, the heading order, and an axe-core check of each page |
 | API tests | Vitest with a real PostgreSQL database | 63 pass. The API did not change in the second version |
 | Check of a running copy | The project's smoke test (`infra/prod/smoke-test.sh`) | 16 checks pass, from the security headers to a donor seeing their own record |
 
@@ -198,7 +198,7 @@ Being open about limits is part of a good report.
 - **No test with real people yet.** One person, the project owner, reviewed the first version, and that changed the design. Everything else above is expert review and automated checking. Those find rule breaks. They do not show whether a first-time visitor understands the page. The plan in the next section fixes that.
 - **Not tried with a real screen reader.** The structure a screen reader needs is in place and tested, but nobody has listened to the pages with NVDA, JAWS or VoiceOver. Automated tools catch only some accessibility problems.
 - **English only.** A real service in Pakistan would need Urdu, which reads right to left and would need its own layout check.
-- **Three things are announced, not built.** Stock tracking, hospital requests and on-screen management of staff accounts are marked "Coming next".
+- **One thing is announced, not built.** On-screen management of staff accounts is marked "Coming next".
 - **No dark mode.** The pages are designed for a light background. A browser that forces dark colours onto websites will change how they look.
 
 ## A usability test you can run
@@ -247,7 +247,7 @@ Notes for the Software Engineering report. The plain-language tour of the code i
 
 **No outside requests.** Fonts and icons are part of the build. The pages load nothing from any other website, so the strict content security policy did not have to be loosened.
 
-**Checked on every change.** GitHub Actions runs the 43 web tests and 63 API tests on each pull request, and the deployment checks the live home page, the totals and the session address before it reports success.
+**Checked on every change.** GitHub Actions runs the 84 web tests and 126 API tests on each pull request, and the deployment checks the live home page, the totals and the session address before it reports success.
 
 To change something:
 
@@ -271,7 +271,7 @@ The images are in the project's `screenshots` folder, named by the project's `SU
 | --- | --- |
 | `HCI-01-home-desktop-full-page.png` | The whole home page on a laptop |
 | `HCI-02-home-desktop-first-screen.png` | What a visitor sees before scrolling |
-| `HCI-03-home-platform.png` | The nine capabilities, with "Coming next" labels |
+| `HCI-03-home-platform.png` | The nine capabilities |
 | `HCI-04-home-who-it-is-for.png` | The six roles and what each can do |
 | `HCI-05-home-how-it-works.png` | The four steps |
 | `HCI-06-home-security.png` | The dark section on security and privacy |

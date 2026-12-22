@@ -51,7 +51,7 @@ The app can run in a deliberately vulnerable mode (`LAB_MODE=vulnerable`) for co
 - Hospital requests: a ward asks for blood for a patient, the blood bank approves and reserves the oldest suitable bags, sends them, and the ward confirms delivery. A hospital sees only its own requests
 - Personal data protected: CNIC, phone, address, father's name and date of birth are encrypted in the database, lists show masked CNICs, and guessing is limited per CNIC
 - Audit log of sign-ins, lookups, new records, registrations, resets, lab results and every step of a request
-- 126 automated API tests and 83 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
+- 126 automated API tests and 84 web tests (including accessibility checks of the home page, the donor guide and the stock and request screens), run on every pull request by GitHub Actions
 - The Docker images are built and the whole system is started and checked on every pull request
 - Cloud deployment to AWS with HTTPS, backups and automatic deploys from `main`
 

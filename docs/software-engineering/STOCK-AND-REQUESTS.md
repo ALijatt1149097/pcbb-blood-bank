@@ -166,7 +166,7 @@ These are the points to use in the Network Security report.
 | Screen tests (the screens drawn in a stand-in browser, including an accessibility check of each) | `app/web/src/pages/Supply.test.tsx` | 40 |
 | Checks on a running system | `infra/prod/smoke-test.sh` | 10 new |
 
-With the tests that were already there, the project has 126 API tests and 74 web tests. GitHub Actions runs all of them on every pull request.
+With the tests that were already there, the project has 126 API tests and 84 web tests. GitHub Actions runs all of them on every pull request.
 
 Some of what the tests prove:
 
