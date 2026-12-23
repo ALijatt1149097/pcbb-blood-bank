@@ -26,8 +26,8 @@ The lab shows **defence**: a firewall, HTTPS, separate networks, login limits an
     |          |           |              |
  PCBB        STAFF-1     MONITOR        TESTER
  (Ubuntu     STAFF-2     (Wazuh)        (stands for a
-  server)    (hospital,                  stranger on
-              blood bank)                the internet)
+  server)    (hospital,  ADMIN           stranger on
+              blood bank) (browser)      the internet)
 ```
 
 Why four networks: a hospital's office PCs, its servers and the people who manage them should not sit in one room. Each network is a room, and the firewall decides which doors exist. This is called **segmentation**.
@@ -42,8 +42,11 @@ Why four networks: a hospital's office PCs, its servers and the people who manag
 | STAFF-1 | Hospital staff PC | Ubuntu Desktop 24.04 | 4 GB | 2 | 30 GB | 10.10.20.x (DHCP) |
 | STAFF-2 | Blood bank staff PC | Ubuntu Desktop 24.04 | 4 GB | 2 | 30 GB | 10.10.20.x (DHCP) |
 | TESTER | An outsider | Ubuntu Desktop 24.04 | 4 GB | 2 | 30 GB | 10.10.30.x (DHCP) |
+| ADMIN | The administrator's PC: a browser for the firewall and Wazuh screens | Ubuntu Desktop 24.04 | 4 GB | 2 | 30 GB | 10.10.40.20 |
 
-Total: about 25 GB of memory, so a 64 GB laptop runs all six with room to spare. STAFF-2 is optional. You need about 200 GB of free disk.
+Total: about 29 GB of memory, so a 64 GB laptop runs all seven with room to spare. STAFF-2 is optional. You need about 200 GB of free disk.
+
+MONITOR is a server with no desktop, and your own Windows cannot reach the lab networks. ADMIN is there so that you have a browser on MGMT.
 
 Downloads (all free): [pfSense CE](https://www.pfsense.org/download/), [Ubuntu Server and Desktop 24.04](https://ubuntu.com/download).
 
@@ -62,7 +65,7 @@ Screenshot: `NS-40-vmware-virtual-networks.png` (the editor showing the four net
 1. Create a VM (Other > FreeBSD 14 64-bit), attach the pfSense image, and give it **five network adapters** in this order: NAT (VMnet8), VMnet10, VMnet11, VMnet12, VMnet13.
 2. Install pfSense with the defaults. At the console, assign the interfaces: the first is WAN, then LAN, OPT1, OPT2, OPT3.
 3. Use console option 2 to give LAN the address 10.10.10.1/24. The other networks are set in the web screen.
-4. pfSense is managed from a browser. Build the MONITOR or a STAFF VM first, put it on VMnet10 for a moment, and open `https://10.10.10.1` (user `admin`, password `pfsense`). **Change the password at once.**
+4. pfSense is managed from a browser. Build the ADMIN VM first, put it on VMnet10 for a moment, and open `https://10.10.10.1` (user `admin`, password `pfsense`). **Change the password at once.** When MGMT has its address (next step), move ADMIN to VMnet12 with the fixed address 10.10.40.20/24, gateway and DNS 10.10.40.1, and use `https://10.10.40.1` from then on.
 5. In **Interfaces**, enable and name them:
 
 | Interface | Name | Address |
@@ -139,10 +142,33 @@ Screenshot: `NS-46-staff-pc-padlock.png` (the padlock and certificate details on
 Wazuh is a free, open monitoring system. Agents on the other machines send it their logs, and it raises alerts.
 
 1. Create the VM on **VMnet12** with Ubuntu Server 24.04, address 10.10.40.10/24, gateway and DNS 10.10.40.1.
-2. Install Wazuh with the single-machine quickstart. Copy the current command from the official page, because the version number changes: <https://documentation.wazuh.com/current/quickstart.html>. Write down the admin password it prints at the end.
-3. Open `https://10.10.40.10` from a browser on MGMT.
-4. In the dashboard choose **Deploy new agent**, pick Linux, and enter 10.10.40.10 as the server. It gives you one command. Run it on PCBB and on each staff PC.
-5. Send the firewall's log to it as well. In pfSense: **Status > System Logs > Settings > Remote Logging**, server `10.10.40.10:514`, tick "Everything". On MONITOR, add this inside `/var/ossec/etc/ossec.conf` and restart with `sudo systemctl restart wazuh-manager`:
+2. Install Wazuh **4.14** with the single-machine installer:
+
+```bash
+curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a
+sudo mv wazuh-install-files.tar /root/
+```
+
+   Write down the admin password it prints at the end. If you lose it: `sudo tar -xOf /root/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt`.
+
+   > **Use 4.x, not 5.** The "current" quickstart on the Wazuh site now installs Wazuh 5, which was rebuilt: it has no `/var/ossec`, no `local_rules.xml` and no `wazuh-logtest`, so steps 5 to 7 below do not work on it. This lab was built and tested on 4.14.12.
+
+3. Open `https://10.10.40.10` from the browser on ADMIN.
+4. Put the agent on PCBB and on each staff PC. The agent must be the **same version as the server** (a newer agent is refused). The staff network has no way to the internet, so download the package once on MONITOR and carry it to each machine (a VMware shared folder or USB image works):
+
+```bash
+# on MONITOR; use the version that "dpkg -l wazuh-manager" shows
+curl -O https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.14.12-1_amd64.deb
+
+# on PCBB and on each staff PC
+sudo WAZUH_MANAGER=10.10.40.10 dpkg -i wazuh-agent_4.14.12-1_amd64.deb
+sudo apt-mark hold wazuh-agent
+sudo systemctl enable --now wazuh-agent
+```
+
+   On MONITOR, `sudo /var/ossec/bin/agent_control -l` lists the agents. Each should say `Active` after a minute.
+5. Send the firewall's log to it as well. In pfSense: **Status > System Logs > Settings**, log message format **BSD (RFC 3164)**, then under **Remote Logging** choose source address MGMT, server `10.10.40.10:514`, and tick "Everything". On MONITOR, add this inside `/var/ossec/etc/ossec.conf` (inside `<ossec_config>`, next to the `<remote>` block that is already there):
 
 ```xml
 <remote>
@@ -152,6 +178,20 @@ Wazuh is a free, open monitoring system. Agents on the other machines send it th
   <allowed-ips>10.10.40.1</allowed-ips>
 </remote>
 ```
+
+   pfSense 2.9 sends its lines without a host name, so Wazuh's built-in pfSense and Suricata decoders do not recognise them. Two small files in this repo read the lines as they really arrive and turn them into alerts. Copy them to MONITOR and restart:
+
+```bash
+sudo install -o wazuh -g wazuh -m 660 lab/wazuh/pcbb_fw_decoders.xml /var/ossec/etc/decoders/
+sudo install -o wazuh -g wazuh -m 660 lab/wazuh/pcbb_fw_rules.xml /var/ossec/etc/rules/
+sudo systemctl restart wazuh-manager
+```
+
+   | Rule | Level | Alert |
+   | --- | --- | --- |
+   | 100111 | 4 | Firewall: a connection was blocked |
+   | 100112 | 10 | Firewall: many blocked connections from one address |
+   | 100120 | 6 | Suricata on the firewall: (the name of the Suricata rule) |
 
 6. So that sign-ins to PCBB are watched too, on the PCBB VM add this inside `/var/ossec/etc/ossec.conf` and restart the agent (`sudo systemctl restart wazuh-agent`). It reads the logs of the PCBB containers:
 
@@ -201,7 +241,7 @@ The firewall rules only look at addresses and ports. Suricata is a free **intrus
 3. **Interfaces > Add:** choose OUTSIDE, tick "Send Alerts to System Log", save. On its **Categories** tab tick `emerging-scan` and `emerging-policy` to begin with. Start the interface (the green arrow). Do the same for STAFF.
 4. Leave "Block Offenders" off. In a lab you want to see the alert, not lose your own test machine.
 
-Because alerts go to the system log, and the system log already goes to MONITOR, they appear in Wazuh too.
+Because alerts go to the system log, and the system log already goes to MONITOR, they appear in Wazuh too, as rule 100120.
 
 One honest limit to write in the report: the traffic to PCBB is encrypted, so Suricata sees who connects, how often and in what pattern, but not the pages inside. What happens inside is covered by PCBB's own checks and its log, which is why the three rules above exist.
 
@@ -222,7 +262,7 @@ Run each check, take the screenshot, and write two sentences in the report: what
 | 7 | Encryption on the wire | On PCBB: `sudo tcpdump -i any -A -c 40 port 443` while you sign in from STAFF-1 | Unreadable bytes. No email, no password, no CNIC in the capture | `NS-55-traffic-is-encrypted.png` |
 | 8 | Login limit | On STAFF-1, at the sign-in page, type a wrong password for `donor@pcbb.test` eleven times | After ten tries: "Too many sign-in attempts. Try again in a few minutes". The right password is refused too until the 15 minutes pass | `NS-56-login-limit.png` |
 | 9 | Activity log | Sign in as `auditor@pcbb.test`, open **Activity log**, filter on refused and failed | The failed sign-ins from check 8, with the time and STAFF-1's address | `NS-57-activity-log-failed-sign-ins.png` |
-| 10 | Monitoring | On MONITOR's dashboard, open the events of the PCBB agent and of the firewall after checks 1, 2 and 8 | The blocked connections from the firewall, and the alerts "PCBB: many refused sign-ins in a short time" and "PCBB: the sign-in limit is refusing requests", with time and source | `NS-58-monitor-alerts.png` |
+| 10 | Monitoring | On MONITOR's dashboard, open the events of the PCBB agent and of the firewall after checks 1, 2 and 8 | "Firewall: a connection was blocked" with the source and the port, and the alerts "PCBB: many refused sign-ins in a short time" and "PCBB: the sign-in limit is refusing requests", with time and source. In the dashboard search for `rule.groups: pcbb` | `NS-58-monitor-alerts.png` |
 | 11 | Roles | Sign in as `hospital@pcbb.test` and paste the address of another hospital's request (the main README explains how the demo data is laid out) | "Not found". A hospital sees only its own requests | already taken: `NS-01`, `NS-04` |
 | 12 | Encrypted personal data | On PCBB: `sudo docker exec pcbb-db-1 psql -U pcbb -d pcbb -c 'select * from "Donor" limit 3'` | CNIC, phone and address are unreadable text. Someone who steals the database file still cannot read them | `NS-59-database-pii-encrypted.png` |
 | 13 | Least privilege | On PCBB: `sudo docker inspect pcbb-api-1 --format '{{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}} {{.HostConfig.ReadonlyRootfs}}'` and `sudo docker network inspect pcbb_data --format '{{.Internal}}'` | All special permissions dropped, and the data network is internal (no internet) | `NS-60-container-lockdown.png` |
@@ -249,6 +289,8 @@ Take the steps from your course lab sheets and run them from TESTER, against 10.
 
 - **Snapshots.** When everything works, shut each VM down and take a VMware snapshot called "clean". Go back to it whenever a VM gets into a strange state.
 - **Starting.** Start FW first, then PCBB and MONITOR, then the PCs. PCBB starts its containers by itself.
+- **Clocks.** The lab networks have no time server. If your laptop is not on UTC, add the line `rtc.diffFromUTC = "0"` to each Ubuntu VM's `.vmx` file while it is off, or its clock runs hours ahead and the times in Wazuh do not match. After a suspend, check `date` on FW and set it again if it fell behind.
+- **Downloads that fail with "403 Forbidden".** Some networks refuse package downloads over plain HTTP. In `/etc/apt/sources.list.d/ubuntu.sources` change both `http://` addresses to `https://` and run `sudo apt-get update` again.
 - **Updating PCBB in the lab** to the newest version on GitHub: `sudo /opt/pcbb/app/infra/prod/deploy.sh latest` on the PCBB VM.
 - **Closing the way out.** After everything is installed you can disable the SERVERS "updates" rule on the firewall. Then the lab has no connection to the internet at all.
 

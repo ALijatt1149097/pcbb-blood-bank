@@ -1,0 +1,32 @@
+<!-- PCBB lab: the firewall's log (lab/README.md section 7, step 5).
+     pfSense 2.9 forwards its log lines without a host name, so Wazuh's own
+     pfSense and Suricata decoders (which look for the program name) do not
+     recognise them (the program name lands in the host name field). These two read the lines as they really arrive. -->
+
+<!-- filterlog[40264]: 1,113,,1766000004,em2,match,block,in,4,0x0,,64,599,0,DF,6,tcp,60,10.10.20.100,10.10.10.10,38180,5432,0,S,... -->
+<decoder name="pcbb-fw">
+  <prematch>^filterlog[\d+]: \d+,</prematch>
+</decoder>
+
+<decoder name="pcbb-fw-fields">
+  <parent>pcbb-fw</parent>
+  <regex>^filterlog[\d+]: \d+,\S*,\S*,(\d+),(\w+),match,(\w+),(\w+),4,\S*,\S*,\S*,\S*,\S*,\S*,\S*,(\w+),\S*,(\S+),(\S+),(\d+),(\d+),</regex>
+  <order>id,fw.interface,action,fw.direction,protocol,srcip,dstip,srcport,dstport</order>
+</decoder>
+
+<decoder name="pcbb-fw-fields">
+  <parent>pcbb-fw</parent>
+  <regex>^filterlog[\d+]: \d+,\S*,\S*,(\d+),(\w+),match,(\w+),(\w+),4,\S*,\S*,\S*,\S*,\S*,\S*,\S*,(\w+),\S*,(\S+),(\S+),</regex>
+  <order>id,fw.interface,action,fw.direction,protocol,srcip,dstip</order>
+</decoder>
+
+<!-- suricata[88163]: [1:2010937:3] ET SCAN Suspicious inbound to mySQL port 3306 [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 10.10.30.100:55555 -> 10.10.10.10:3306 -->
+<decoder name="pcbb-suricata">
+  <prematch>^suricata[\d+]: [\d+:\d+:\d+] </prematch>
+</decoder>
+
+<decoder name="pcbb-suricata-fields">
+  <parent>pcbb-suricata</parent>
+  <regex>^suricata[\d+]: [(\d+:\d+:\d+)] (\.+) [Classification: (\.+)] [Priority: (\d+)] {(\w+)} (\S+):(\d+) -> (\S+):(\d+)</regex>
+  <order>id,suricata.signature,suricata.classification,suricata.priority,protocol,srcip,srcport,dstip,dstport</order>
+</decoder>

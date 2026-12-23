@@ -1,0 +1,27 @@
+<!-- PCBB lab: alerts from the firewall's log (lab/README.md section 7, step 5) -->
+<group name="pcbb,firewall,">
+  <rule id="100110" level="0">
+    <decoded_as>pcbb-fw</decoded_as>
+    <description>Firewall: a line from the pfSense filter log</description>
+  </rule>
+  <!-- The firewall turned a connection away. -->
+  <rule id="100111" level="4">
+    <if_sid>100110</if_sid>
+    <action>block</action>
+    <description>Firewall: a connection was blocked</description>
+    <group>firewall_block,</group>
+  </rule>
+  <!-- Many blocked tries from one address in under a minute. -->
+  <rule id="100112" level="10" frequency="18" timeframe="45" ignore="240">
+    <if_matched_sid>100111</if_matched_sid>
+    <same_source_ip />
+    <description>Firewall: many blocked connections from one address</description>
+    <group>multiple_blocks,</group>
+  </rule>
+  <!-- Suricata on the firewall matched a known sign of trouble. -->
+  <rule id="100120" level="6">
+    <decoded_as>pcbb-suricata</decoded_as>
+    <description>Suricata on the firewall: $(suricata.signature)</description>
+    <group>ids,suricata,</group>
+  </rule>
+</group>
