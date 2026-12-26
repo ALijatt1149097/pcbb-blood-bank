@@ -105,7 +105,7 @@ export function Platform() {
 // ------------------------------------------------------------ How it works
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: IdCard, title: msg('Sign up'), text: msg('Your CNIC is checked with NADRA.') },
+  { icon: IdCard, title: msg('Sign up'), text: msg('One account for each CNIC.') },
   { icon: Droplet, title: msg('Give blood'), text: msg('Staff add the donation to your record.') },
   { icon: FlaskConical, title: msg('Tested'), text: msg('Five lab tests before a bag is released.') },
   { icon: Truck, title: msg('Delivered'), text: msg('A hospital asks, and the bank sends it.') },
@@ -148,7 +148,7 @@ export function HowItWorks() {
 // ---------------------------------------------------- Security and privacy
 
 const SAFEGUARDS: { icon: LucideIcon; text: string }[] = [
-  { icon: IdCard, text: msg('Identity checked with NADRA') },
+  { icon: IdCard, text: msg('One account per CNIC') },
   { icon: Lock, text: msg('AES-256 encryption') },
   { icon: ShieldCheck, text: msg('Access by role') },
   { icon: ScrollText, text: msg('Every action logged') },
@@ -254,7 +254,7 @@ export function Questions({ rules }: { rules: DonationRules }) {
             {t('No. The Pakistan Central Blood Bank is made up, and so is every person, hospital and record in this system. It is a university project and cannot supply blood. In an emergency, go to your nearest hospital.')}
           </Question>
           <Question question={t('What do I need to sign up?')}>
-            {t('Your CNIC number, your date of birth and the issue date on your card, plus an email address and a mobile number. In this demo NADRA is simulated, so only its made-up citizens can sign up.')}
+            {t('Your name, your CNIC number, your date of birth, an email address and a mobile number. You can also continue with a Google account. Each CNIC can hold one account.')}
           </Question>
           <Question question={t('How often can I give blood?')}>
             {rich('Every {gap}, from age {min} to {max}, with a haemoglobin of {hb} g/dL or more on the day. {link}.', {

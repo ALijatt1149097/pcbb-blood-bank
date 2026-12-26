@@ -109,7 +109,7 @@ export const UR: Words = {
   'From donor to ward in four steps': 'عطیہ دہندہ سے وارڈ تک، چار قدم',
   'Step {n}': 'قدم {n}',
   'Sign up': 'اکاؤنٹ بنائیں',
-  'Your CNIC is checked with NADRA.': 'آپ کا شناختی کارڈ نادرا سے تصدیق ہوتا ہے۔',
+  'One account for each CNIC.': 'ہر شناختی کارڈ پر ایک اکاؤنٹ۔',
   'Give blood': 'خون دیں',
   'Staff add the donation to your record.': 'عملہ عطیہ آپ کے ریکارڈ میں درج کرتا ہے۔',
   Tested: 'جانچ',
@@ -124,7 +124,7 @@ export const UR: Words = {
   'On your card': 'آپ کے کارڈ پر',
   'In staff lists': 'عملے کی فہرستوں میں',
   'In the database': 'ڈیٹابیس میں',
-  'Identity checked with NADRA': 'نادرا سے شناخت کی تصدیق',
+  'One account per CNIC': 'ایک شناختی کارڈ، ایک اکاؤنٹ',
   'AES-256 encryption': 'AES-256 خفیہ کاری',
   'Access by role': 'عہدے کے مطابق رسائی',
   'Every action logged': 'ہر عمل کا ریکارڈ',
@@ -146,8 +146,8 @@ export const UR: Words = {
   'No. The Pakistan Central Blood Bank is made up, and so is every person, hospital and record in this system. It is a university project and cannot supply blood. In an emergency, go to your nearest hospital.':
     'نہیں۔ پاکستان سنٹرل بلڈ بینک فرضی ہے، اور اس نظام کا ہر شخص، ہسپتال اور ریکارڈ بھی فرضی ہے۔ یہ یونیورسٹی کا ایک پراجیکٹ ہے اور خون فراہم نہیں کر سکتا۔ ایمرجنسی میں قریبی ہسپتال جائیں۔',
   'What do I need to sign up?': 'اکاؤنٹ بنانے کے لیے کیا چاہیے؟',
-  'Your CNIC number, your date of birth and the issue date on your card, plus an email address and a mobile number. In this demo NADRA is simulated, so only its made-up citizens can sign up.':
-    'آپ کا شناختی کارڈ نمبر، تاریخِ پیدائش، کارڈ جاری ہونے کی تاریخ، ایک ای میل اور ایک موبائل نمبر۔ اس نمونے میں نادرا بھی فرضی ہے، اس لیے صرف اس کے فرضی شہری ہی اکاؤنٹ بنا سکتے ہیں۔',
+  'Your name, your CNIC number, your date of birth, an email address and a mobile number. You can also continue with a Google account. Each CNIC can hold one account.':
+    'آپ کا نام، شناختی کارڈ نمبر، تاریخِ پیدائش، ایک ای میل اور ایک موبائل نمبر۔ آپ گوگل اکاؤنٹ سے بھی جاری رکھ سکتے ہیں۔ ایک شناختی کارڈ پر ایک ہی اکاؤنٹ ہو سکتا ہے۔',
   'How often can I give blood?': 'میں کتنی بار خون دے سکتا ہوں؟',
   'Every {gap}, from age {min} to {max}, with a haemoglobin of {hb} g/dL or more on the day. {link}.':
     'ہر {gap} بعد، {min} سے {max} سال کی عمر تک، بشرطیکہ اس دن ہیموگلوبن {hb} g/dL یا زیادہ ہو۔ {link}۔',
