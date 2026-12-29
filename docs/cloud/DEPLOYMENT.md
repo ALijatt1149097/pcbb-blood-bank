@@ -47,6 +47,19 @@ flowchart TB
     server --> params
 ```
 
+### Detailed diagrams (editable in draw.io)
+
+The same picture with every part drawn in, plus the second copy of PCBB (the live service on Vercel and Railway). Open the `.drawio` files at [app.diagrams.net](https://app.diagrams.net) to change them, then export a new PNG.
+
+| Copy | Picture | Editable source |
+| --- | --- | --- |
+| University project on AWS | [pcbb-deployment-aws.png](../images/pcbb-deployment-aws.png) | [pcbb-deployment-aws.drawio](pcbb-deployment-aws.drawio) |
+| Live service pakistanblood.com | [pcbb-deployment-live.png](../images/pcbb-deployment-live.png) | [pcbb-deployment-live.drawio](pcbb-deployment-live.drawio) |
+
+![PCBB on AWS, detailed](../images/pcbb-deployment-aws.png)
+
+![pakistanblood.com on Vercel and Railway, detailed](../images/pcbb-deployment-live.png)
+
 ## The pieces, and why each one exists
 
 | Piece | What it is | Why we use it |
